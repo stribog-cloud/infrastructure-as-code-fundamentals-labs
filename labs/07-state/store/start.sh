@@ -15,7 +15,8 @@ if ! versitygw --version 2>/dev/null | grep -q "$VGW_VERSION"; then
   sudo apt-get install -y "$tmp/$VGW_DEB"
   rm -rf "$tmp"
 fi
-versitygw --version | grep Version | sed -n 1p   # not grep -m1: it closes the pipe early (exit 141 under pipefail)
+# (sed, not grep -m1: grep would close the pipe early, and pipefail then fails the script)
+versitygw --version | grep Version | sed -n 1p
 
 # 2. Throwaway keys for this lab, made once on this machine: a key ID (like a user name)
 #    and a secret key (like a password). They are written to store/.env, readable by you

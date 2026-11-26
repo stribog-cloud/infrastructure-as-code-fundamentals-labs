@@ -1,0 +1,48 @@
+# Checks the settings of the dev environment, with no VM and no network created: a plan against a mock provider.
+# tofu test reads dev.auto.tfvars by itself, so these are the real dev settings. Run it in this folder:  tofu test
+# If someone changes a value in dev.auto.tfvars by mistake, a run below fails and says what is wrong.
+
+# A mock provider replaces libvirt for the whole file: nothing is sent to libvirt, every attribute it would
+# have filled in gets a made-up value. It checks the shape of what the code asks for, not whether libvirt accepts it.
+mock_provider "libvirt" {}
+
+# The lab's real public key is not needed (and may not exist, for example on a build server): a fake one.
+variables {
+  ssh_public_key_file = "tests/fake_key.pub"
+}
+
+run "dev_has_one_web_server" {
+  command = plan # work out what would be built; build nothing
+
+  assert {
+    condition     = keys(output.web_ips) == ["web-1"]
+    error_message = "dev must have exactly one web server, web-1"
+  }
+}
+
+run "dev_is_small" {
+  command = plan
+
+  assert {
+    condition     = output.settings.memory_mib == 1024 && output.settings.vcpu == 1
+    error_message = "dev web servers must have 1 GiB of memory and 1 vCPU"
+  }
+}
+
+run "dev_names_start_with_dev" {
+  command = plan
+
+  assert {
+    condition     = output.network_name == "dev-net"
+    error_message = "every dev object must start with dev-, so it can never be confused with prod"
+  }
+}
+
+run "dev_has_its_own_subnet" {
+  command = plan
+
+  assert {
+    condition     = output.settings.subnet == "10.20.9.0/24"
+    error_message = "dev must use 10.20.9.0/24 (prod uses 10.20.19.0/24: two environments must not overlap)"
+  }
+}

@@ -51,8 +51,8 @@ cd ..
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
 ```
 
-The practice task: write a second role, `tmux`, in `ansible/roles/tmux/`. It installs the package `tmux` and puts
-a config file `/etc/tmux.conf` on both VMs, with the VM's own name in it (use a template, like the nginx role).
+The practice task: write a second role, `ncdu`, in `ansible/roles/ncdu/`. It installs the package `ncdu` and puts
+a config file `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the nginx role).
 Add it to `ansible/site.yml`. Run the playbook twice: the second run must report `changed=0`.
 
 ```sh

@@ -61,13 +61,15 @@ resource "libvirt_domain" "web_1" {
   devices = {
     disks = [
       {
-        source = { volume = { pool = libvirt_volume.web_1_disk.pool, volume = libvirt_volume.web_1_disk.name } }
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
+        # only lets QEMU open disks it can see as files.
+        source = { file = { file = libvirt_volume.web_1_disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
       {
         device = "cdrom"
-        source = { volume = { pool = libvirt_volume.web_1_init.pool, volume = libvirt_volume.web_1_init.name } }
+        source = { file = { file = libvirt_volume.web_1_init.path } }
         target = { dev = "sda", bus = "sata" }
       },
     ]
@@ -148,13 +150,13 @@ resource "libvirt_domain" "web_2" {
   devices = {
     disks = [
       {
-        source = { volume = { pool = libvirt_volume.web_2_disk.pool, volume = libvirt_volume.web_2_disk.name } }
+        source = { file = { file = libvirt_volume.web_2_disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
       {
         device = "cdrom"
-        source = { volume = { pool = libvirt_volume.web_2_init.pool, volume = libvirt_volume.web_2_init.name } }
+        source = { file = { file = libvirt_volume.web_2_init.path } }
         target = { dev = "sda", bus = "sata" }
       },
     ]

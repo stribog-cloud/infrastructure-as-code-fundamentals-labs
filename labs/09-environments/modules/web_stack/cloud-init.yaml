@@ -1,6 +1,6 @@
 #cloud-config
-# What every web server does on its first boot. OpenTofu fills in the ${...} values: the key, the server's own name
-# and the environment it belongs to. The page says both, so a visitor can tell dev from prod.
+# What every web server does on its first boot. OpenTofu fills in the values marked with a dollar sign and braces: the
+# key, the server's own name and the environment it belongs to. The page says both, so a visitor can tell dev from prod.
 users:
   - name: learner
     shell: /bin/bash

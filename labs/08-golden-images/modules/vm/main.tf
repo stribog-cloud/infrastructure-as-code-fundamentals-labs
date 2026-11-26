@@ -2,7 +2,13 @@
 # there is no for_each any more (the root module calls this module once for each machine), and every value that
 # can differ between machines comes from a variable. The domain is called "this": the one VM this module describes.
 
-# The VM disk: a thin layer on top of the read-only Ubuntu image.
+# Unit 8: remembers which image the disk starts from. The provider cannot change a disk's base in place ("Storage
+# volumes cannot be updated"): when base_image changes, this is replaced, and so is the disk (replace_triggered_by below).
+resource "terraform_data" "base" {
+  triggers_replace = var.base_image
+}
+
+# The VM disk: a thin layer on top of the read-only base image.
 resource "libvirt_volume" "disk" {
   name     = "${var.name}-disk.qcow2"
   pool     = "default"
@@ -12,6 +18,10 @@ resource "libvirt_volume" "disk" {
   backing_store = {
     path   = var.base_image
     format = { type = "qcow2" }
+  }
+
+  lifecycle {
+    replace_triggered_by = [terraform_data.base] # a new base image: a new disk
   }
 }
 

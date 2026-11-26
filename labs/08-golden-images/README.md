@@ -9,8 +9,9 @@ What changed from unit 7: `packer/` (the Packer template, see `packer/README.md`
 timed comparison) are new; `base_image` now defaults to the golden image `golden-ubuntu-26.04-v1.qcow2`; a new
 variable `cloud_init_file` (used only by the timing); `backend.tf` is in place from the start, with this unit's own key
 `unit8/terraform.tfstate` (each unit keeps its own state); `cloud-init.yaml` has no nginx (it never had: the Ansible
-role installs it if it is missing); the module replaces a VM when its disk is replaced (`replace_triggered_by`), so a new
-image gives new VMs; `verify.sh` also checks that every disk starts from the image, that the build user is gone and
+role installs it if it is missing); the module replaces the disk when `base_image` changes (the provider cannot change a
+disk's base in place: a `terraform_data` block remembers the image, and `replace_triggered_by` follows it) and the VM
+when its disk is replaced, so a new image gives new VMs (two more objects per VM in the plan); `verify.sh` also checks that every disk starts from the image, that the build user is gone and
 that every VM has its own machine ID and host key; `check.sh` is the new practice check.
 
 The image is copied into `/var/lib/libvirt/images` with `sudo install -m 0644`, and the module takes its path
@@ -52,7 +53,7 @@ tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yam
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
 
 # 4. The fleet from the golden image.
-tofu apply                                    # type yes: Plan: 9 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
+tofu apply                                    # type yes: Plan: 11 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
 tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)   # Install nginx: ok (already there); the page: changed
 ./verify.sh                                   # RESULT: PASS

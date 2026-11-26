@@ -25,7 +25,8 @@ extra=tree
 prefix=$(tofu output -raw network_name 2>/dev/null); prefix=${prefix%-net}    # golden-net: the prefix is golden
 
 template_has_extra() { grep -E 'apt-get install' packer/ubuntu.pkr.hcl | grep -qw "$extra"; }
-template_valid() { (cd packer && packer validate -var version=2 . > /dev/null); }
+# Validate with a version that has no output folder yet: packer refuses a version whose output-N folder exists.
+template_valid() { (cd packer && packer validate -var version=check .); }
 v2_there() { qemu-img info -U "$v2" | grep -q 'file format: qcow2' && ! qemu-img info -U "$v2" | grep -q 'backing file'; }
 v2_readable() { [ "$(stat -c '%U %a' "$v2")" = "root 644" ]; }
 v1_kept() { [ -s "$v1" ] && [ "$v1" -ot "$v2" ] && ! cmp -s "$v1" "$v2"; }   # still there, older, and a different file

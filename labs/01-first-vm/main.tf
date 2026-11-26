@@ -82,7 +82,9 @@ resource "libvirt_domain" "web" {
 # The network hands out the address a few seconds after boot: wait for it.
 resource "terraform_data" "wait_for_ip" {
   depends_on       = [libvirt_domain.web]
-  triggers_replace = [libvirt_domain.web.id] # wait again whenever the VM is replaced
+  # Wait again whenever the VM is replaced or restarted with new settings: after a
+  # memory change libvirt restarts it, and it comes back with a new address.
+  triggers_replace = [libvirt_domain.web.id, libvirt_domain.web.memory, libvirt_domain.web.vcpu]
 
   provisioner "local-exec" {
     command = "timeout 120 sh -c 'until virsh -c qemu:///system domifaddr ${libvirt_domain.web.name} --source lease | grep -q ipv4; do sleep 2; done'"

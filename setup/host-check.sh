@@ -7,8 +7,10 @@
 #   HOSTCHECK_MIN_MEM_GIB=9999 bash setup/host-check.sh
 set -uo pipefail
 
+# Measured 2026-11-26 on Ubuntu 26.04 (phase E lab runs): the capstone's four VMs use about 5.8 GiB; unit 8's
+# two golden images add about 10.4 GiB under /var/lib. The limits leave room for the desktop and a margin.
 MIN_MEM_GIB=${HOSTCHECK_MIN_MEM_GIB:-8}
-MIN_DISK_GIB=${HOSTCHECK_MIN_DISK_GIB:-60}
+MIN_DISK_GIB=${HOSTCHECK_MIN_DISK_GIB:-25}
 DISK_PATH=${HOSTCHECK_DISK_PATH:-/var/lib}
 KVM=${HOSTCHECK_KVM:-/dev/kvm}
 OSREL=${HOSTCHECK_OSREL:-/etc/os-release}

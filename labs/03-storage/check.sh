@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh   The unit 3 practice check. Run it in this folder after `tofu apply`.
 # Read-only: it creates and changes nothing. Prints PASS or FAIL for each check, then RESULT.
-# It expects the proof file /data/proof.txt on web-1: write it yourself first (the lesson shows how).
+# It expects the proof file /data/proof.txt on web-1: write it yourself first (the lesson shows how, with sync).
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key and the OpenTofu state live in this folder
 source ./vm.sh              # defines vm(): ssh to the VM, uses $ip

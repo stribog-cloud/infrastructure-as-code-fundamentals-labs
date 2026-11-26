@@ -23,7 +23,7 @@ virsh -c qemu:///system vol-list storage-data
 
 ip=$(tofu output -raw web_1_ip); source vm.sh
 vm lsblk                                      # vdb is mounted at /data
-vm "echo 'written before the rebuild' | sudo tee /data/proof.txt"
+vm "echo 'written before the rebuild' | sudo tee /data/proof.txt; sync"   # sync: write it to the disk now
 
 # Rebuild web-1 and its OS disk. The plan must not mention the data volume.
 tofu apply -replace=libvirt_volume.web_1_disk -replace=libvirt_domain.web_1    # type yes
@@ -43,6 +43,8 @@ virsh -c qemu:///system vol-list default      # no storage-* volumes
 virsh -c qemu:///system list --all            # no storage-web-1, storage-web-2
 ```
 
+Why `sync`: a rebuild switches the old VM off like pulling the plug. A file still waiting in the VM's memory is lost,
+a file on the disk is not.
 "Survives" means survives the VM, not `tofu destroy`: destroy removes the data disk, its pool and the pool's folder.
 `virsh vol-resize` is not for a disk that a running VM uses; `virsh blockresize` is.
 If a VM fails to start, an unfinished copy of it can stay defined: `virsh -c qemu:///system undefine storage-web-1 --nvram`.

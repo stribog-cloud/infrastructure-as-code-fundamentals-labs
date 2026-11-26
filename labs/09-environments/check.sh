@@ -26,7 +26,15 @@ no_changes() { tofu -chdir="envs/$1" plan -detailed-exitcode -no-color > /dev/nu
 web_names=$(tofu -chdir=envs/dev output -json web_ips 2>/dev/null | jq -r 'keys[]')
 dev_vms() { [ "$(echo $web_names)" = "web-1 web-2" ] && for n in $web_names; do [ "$(virsh domstate "dev-$n")" = running ] || return 1; done; }
 wait_ssh() { local n; for n in $web_names; do for _ in $(seq 48); do vm dev "$n" true 2>/dev/null && break; sleep 5; done; done; }
-pages() { local n ip; for n in $web_names; do ip=$(tofu -chdir=envs/dev output -json web_ips | jq -r --arg n "$n" '.[$n]'); curl -fs "http://$ip" | grep -q "Hello from $n in dev" || return 1; done; }
+# A new VM answers ssh before cloud-init has installed nginx: ask for the page until it answers, for up to 4 minutes.
+pages() {
+  local n ip
+  for n in $web_names; do
+    ip=$(tofu -chdir=envs/dev output -json web_ips | jq -r --arg n "$n" '.[$n]')
+    for _ in $(seq 48); do curl -fs "http://$ip" | grep -q "Hello from $n in dev" && continue 2; sleep 5; done
+    return 1
+  done
+}
 prod_untouched() { [ "$(tofu -chdir=envs/prod output -json web_ips | jq -r 'keys | join(" ")')" = "web-1 web-2" ] && grep -q 'web *= *\["web-1", "web-2"\]' envs/prod/prod.auto.tfvars; }
 two_keys() { store/ls.sh | grep -qE ' unit9/dev/terraform.tfstate$' && store/ls.sh | grep -qE ' unit9/prod/terraform.tfstate$'; }
 

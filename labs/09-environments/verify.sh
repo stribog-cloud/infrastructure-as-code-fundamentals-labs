@@ -29,7 +29,8 @@ echo "dev: $(settings dev '.web | length') VMs, prod: $(settings prod '.web | le
 key_of() { jq -r .backend.config.key envs/$1/.terraform/terraform.tfstate; }
 own_object() { store/ls.sh | grep -qE " $(key_of "$1")\$" && echo "key $(key_of "$1")"; }
 different_keys() { [ "$(key_of dev)" != "$(key_of prod)" ] && echo "$(key_of dev) and $(key_of prod)"; }
-no_local_state() { [ -z "$(find envs -name 'terraform.tfstate' -size +0 2>/dev/null)" ] && echo "no terraform.tfstate with content under envs/"; }
+# (.terraform/terraform.tfstate is not the state: it records which backend init set up, so that folder is skipped)
+no_local_state() { [ -z "$(find envs -path '*/.terraform' -prune -o -name terraform.tfstate -size +0 -print)" ] && echo "no terraform.tfstate with content under envs/"; }
 no_drift() { tofu -chdir=envs/$1 plan -detailed-exitcode -no-color > /dev/null && echo "the code, the state and the VMs agree"; }   # exit 0: no changes
 for e in $envs; do
   check "$e: its state is an object in the store"       own_object $e

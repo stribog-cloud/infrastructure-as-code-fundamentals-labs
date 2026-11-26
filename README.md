@@ -22,5 +22,6 @@ bash setup/03-ubuntu-image.sh   # episode 03: the Ubuntu 26.04 cloud image, chec
 | `labs/02-networks` | 2, Virtual networks | A private NAT network with DHCP and DNS, two VMs on it that reach each other by name, then destroyed |
 | `labs/03-storage` | 3, Storage | The same two VMs, with a data disk of its own on `web-1`: rebuild the VM, keep the data, grow the disk, then destroy |
 | `labs/04-configuration` | 4, Configuration | The same two VMs, configured by an Ansible role instead of cloud-init: run it twice, the second run changes nothing, then destroy |
+| `labs/05-many-machines` | 5, Many machines from one definition | One `for_each` block for a fleet of identical VMs: grow from two to four, shrink back to two by changing the set of names, every VM checked, then destroy |
 
 Every object a lab creates carries the lab's name as a prefix, and `tofu destroy` removes all of it.

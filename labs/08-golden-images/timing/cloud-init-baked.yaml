@@ -1,6 +1,7 @@
-# cloud-config Path B, for the timing: the golden image. nginx is
-# already in it, so cloud-init does only the first-boot work: the user
-# and its key, and the page.
+#cloud-config
+# Path B, for the timing: the golden image. nginx is already in it, so
+# cloud-init does only the first-boot work: the user and its key, and
+# the page.
 users:
   - name: learner
     shell: /bin/bash

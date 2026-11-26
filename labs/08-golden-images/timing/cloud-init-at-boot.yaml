@@ -1,7 +1,8 @@
-# cloud-config Path A, for the timing: the plain Ubuntu cloud image.
-# On first boot cloud-init installs nginx (a download from Ubuntu's
-# package servers) and then starts it. ${ssh_public_key} is filled in
-# by OpenTofu, as in cloud-init.yaml.
+#cloud-config
+# Path A, for the timing: the plain Ubuntu cloud image. On first boot
+# cloud-init installs nginx (a download from Ubuntu's package servers)
+# and then starts it. ${ssh_public_key} is filled in by OpenTofu, as
+# in cloud-init.yaml.
 users:
   - name: learner
     shell: /bin/bash

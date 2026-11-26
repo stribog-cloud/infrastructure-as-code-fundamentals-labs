@@ -1,0 +1,9 @@
+#cloud-config
+# The first-boot settings of the build machine: one user for Packer, with the throwaway key.
+users:
+  - name: packer
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${pubkey}

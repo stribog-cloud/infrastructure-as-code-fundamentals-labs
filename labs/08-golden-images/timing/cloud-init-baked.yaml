@@ -1,0 +1,13 @@
+#cloud-config
+# Path B, for the timing: the golden image. nginx is already in it, so cloud-init does only the first-boot
+# work: the user and its key, and the page.
+users:
+  - name: learner
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+write_files:
+  - path: /var/www/html/index.html
+    content: "Hello from the first boot\n"

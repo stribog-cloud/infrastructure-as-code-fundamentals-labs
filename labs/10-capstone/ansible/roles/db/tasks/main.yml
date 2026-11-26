@@ -1,0 +1,52 @@
+# The database role: PostgreSQL, listening on the back network only, one database and one login (role) for the web
+# servers, and pg_hba.conf, the file that says who may connect. The package comes with the golden image: the back
+# network has no internet, so there is no update_cache here (it would fail); apt only checks the package is there.
+- name: PostgreSQL is installed (from the golden image)
+  ansible.builtin.apt:
+    name: postgresql
+    state: present
+
+# The settings live in /etc/postgresql/<version>/main/. The version comes with Ubuntu's package: read it, do not guess it.
+- name: Which PostgreSQL version the image has
+  ansible.builtin.command: ls /etc/postgresql
+  register: pg_version
+  changed_when: false
+  check_mode: false   # a dry run (--check) skips commands; this one only reads, so it runs then too
+
+# Listen on the database's own back-network address (and on this machine itself), nowhere else.
+# conf.d: Ubuntu's postgresql.conf reads every file in this folder, so the package's own file stays as it is.
+- name: Listen on the back network
+  ansible.builtin.template:
+    src: listen.conf.j2
+    dest: "/etc/postgresql/{{ pg_version.stdout }}/main/conf.d/listen.conf"
+    mode: "0644"
+  notify: Restart PostgreSQL
+
+# Who may connect: the whole file, written from the inventory. One line for each web server; nobody else from outside.
+- name: Only the web servers may connect (pg_hba.conf)
+  ansible.builtin.template:
+    src: pg_hba.conf.j2
+    dest: "/etc/postgresql/{{ pg_version.stdout }}/main/pg_hba.conf"
+    owner: postgres
+    group: postgres
+    mode: "0640"
+  notify: Restart PostgreSQL
+
+- name: PostgreSQL is running, and starts at boot
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+# The login "app" and the database "app". The SQL runs as the database's own admin user, postgres (runuser). Each
+# SELECT makes a CREATE command only if the object is missing, and \gexec runs it: a second run creates nothing.
+# The password comes from ansible/db_password (made on the first run, never shown): no_log keeps it off the screen.
+- name: The login and the database app
+  ansible.builtin.command:
+    cmd: runuser -u postgres -- psql -v ON_ERROR_STOP=1 -At
+    stdin: |
+      SELECT format('CREATE ROLE app LOGIN PASSWORD %L', '{{ db_password }}') WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app')\gexec
+      SELECT 'CREATE DATABASE app OWNER app' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'app')\gexec
+  register: sql
+  changed_when: "'CREATE' in sql.stdout"
+  no_log: true

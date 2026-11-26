@@ -1,0 +1,25 @@
+# Written by OpenTofu: do not edit. Make a new one with: tofu output -raw ansible_inventory > ansible/inventory.ini
+# Three groups: the playbook (ansible/site.yml) gives each group its role. A group cannot have the name of a host in it
+# (Ansible warns), so the groups are load_balancer, web and database, and the hosts are lb, web-1, web-2 and db.
+[load_balancer]
+%{ for name, ip in lb ~}
+${name} ansible_host=${ip}
+%{ endfor ~}
+
+[web]
+%{ for name, ip in web ~}
+${name} ansible_host=${ip}
+%{ endfor ~}
+
+[database]
+%{ for name, ip in db ~}
+${name} ansible_host=${ip}
+%{ endfor ~}
+
+# How Ansible logs in, on every machine (all: every group). Run Ansible from the ansible folder: the key path is relative to it.
+# python3 is named so that Ansible does not have to guess it (and warn). The host-key options are fine for a throwaway lab (as in vm.sh), never for real servers.
+[all:vars]
+ansible_user=learner
+ansible_ssh_private_key_file=../lab_key
+ansible_python_interpreter=/usr/bin/python3
+ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectionAttempts=60

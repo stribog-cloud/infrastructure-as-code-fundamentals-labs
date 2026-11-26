@@ -5,8 +5,9 @@ ${name} ansible_host=${ip}
 %{ endfor ~}
 
 # How Ansible logs in. Run Ansible from the ansible folder: the key path is relative to it.
-# The host-key options are fine for a throwaway lab (as in vm.sh), never for real servers.
+# python3 is named so that Ansible does not have to guess it (and warn). The host-key options are fine for a throwaway lab (as in vm.sh), never for real servers.
 [web:vars]
 ansible_user=learner
 ansible_ssh_private_key_file=../lab_key
+ansible_python_interpreter=/usr/bin/python3
 ansible_ssh_common_args=-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectionAttempts=30

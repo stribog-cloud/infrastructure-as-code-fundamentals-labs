@@ -25,5 +25,6 @@ bash setup/03-ubuntu-image.sh   # episode 03: the Ubuntu 26.04 cloud image, chec
 | `labs/05-many-machines` | 5, Many machines from one definition | One `for_each` block for a fleet of identical VMs: grow from two to four, shrink back to two by changing the set of names, every VM checked, then destroy |
 | `labs/06-modules` | 6, Modules | The VM blocks packaged once as a module, used for every machine: unit 5's running VMs moved into it with `moved` blocks (the plan changes nothing), the module taken from git at a tag, one more machine added from it, then destroyed |
 | `labs/07-state` | 7, State | The state moved from a local file to a bucket in an S3-compatible store on your machine, a VM shut down behind OpenTofu's back found by a plan and repaired, a second run refused while the first holds the lock, then destroyed |
+| `labs/08-golden-images` | 8, Golden images | A golden image built with Packer (nginx baked in), the fleet started from it with the state in the store, timed against the plain cloud image, then version 2 of the image built and the fleet moved to it, then destroyed |
 
 Every object a lab creates carries the lab's name as a prefix, and `tofu destroy` removes all of it.

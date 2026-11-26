@@ -1,0 +1,33 @@
+# shellcheck shell=bash disable=SC2034
+# store/lib.sh: the settings of the lab's state store, in one place. The other store/ scripts load it.
+# The store is Versity S3 Gateway (versitygw): a small server that speaks the S3 protocol (the way programs talk to
+# Amazon's object storage) and keeps every object as a plain file in a folder on this machine.
+# Everything that is special to this store is in this folder and in backend.tf.example. The rest of the lab only knows
+# "an S3-compatible store at 127.0.0.1:7070".
+
+VGW_VERSION=1.11.0
+VGW_DEB=versitygw_${VGW_VERSION}_linux_amd64.deb
+VGW_URL=https://github.com/versity/versitygw/releases/download/v${VGW_VERSION}/${VGW_DEB}
+# The sha256 of that file, from the release's checksums.txt: the download is refused if it does not match.
+VGW_SHA256=93210fa3fb055ef27a9d5910cba97d6eb8b5a409bbe59fb824ecc4a55242e9d3
+
+STORE_NAME=lab                         # the service is versitygw@lab; its settings are in /etc/versitygw.d/lab.conf
+STORE_CONF=/etc/versitygw.d/${STORE_NAME}.conf
+STORE_DATA=/srv/s3                     # the data folder: bucket tfstate is the folder /srv/s3/tfstate
+STORE_LISTEN=127.0.0.1:7070            # this machine only: nothing outside it can reach the store
+STORE_URL=http://${STORE_LISTEN}
+BUCKET=tfstate                         # the bucket that holds the state (backend.tf says the same)
+REGION=us-east-1                       # S3 always names a region; this store accepts any, and the backend needs one
+
+# The keys live in store/.env, next to this file. It is made by store/start.sh, is not in git, and is never shown.
+STORE_ENV=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.env
+
+# s3 <method> <path> [curl options...]: one signed S3 request to the store. curl signs it itself (--aws-sigv4).
+# The keys go to curl on its standard input, not on the command line, so they never show in a process list.
+s3() {
+  local method=$1 path=$2; shift 2
+  # shellcheck disable=SC1090
+  source "$STORE_ENV"
+  printf 'user = "%s:%s"\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY" |
+    curl -sS -K - --aws-sigv4 "aws:amz:${REGION}:s3" -X "$method" "$@" "${STORE_URL}/${path}"
+}

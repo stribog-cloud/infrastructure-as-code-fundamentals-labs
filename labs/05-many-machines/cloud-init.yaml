@@ -1,0 +1,10 @@
+#cloud-config
+users:
+  - name: learner
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+# nginx and the web page are installed by the Ansible role in ansible/ (since unit 4).
+# cloud-init does only first-boot work: the user and its key. Every VM of the fleet gets the same file.

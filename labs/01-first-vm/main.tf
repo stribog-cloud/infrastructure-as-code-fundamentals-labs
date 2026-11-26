@@ -54,13 +54,15 @@ resource "libvirt_domain" "web" {
   devices = {
     disks = [
       {
-        source = { volume = { pool = libvirt_volume.disk.pool, volume = libvirt_volume.disk.name } }
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
+        # only lets QEMU open disks it can see as files.
+        source = { file = { file = libvirt_volume.disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
       {
         device = "cdrom"
-        source = { volume = { pool = libvirt_volume.init.pool, volume = libvirt_volume.init.name } }
+        source = { file = { file = libvirt_volume.init.path } }
         target = { dev = "sda", bus = "sata" }
       },
     ]
@@ -79,7 +81,8 @@ resource "libvirt_domain" "web" {
 
 # The network hands out the address a few seconds after boot: wait for it.
 resource "terraform_data" "wait_for_ip" {
-  depends_on = [libvirt_domain.web]
+  depends_on       = [libvirt_domain.web]
+  triggers_replace = [libvirt_domain.web.id] # wait again whenever the VM is replaced
 
   provisioner "local-exec" {
     command = "timeout 120 sh -c 'until virsh -c qemu:///system domifaddr ${libvirt_domain.web.name} --source lease | grep -q ipv4; do sleep 2; done'"

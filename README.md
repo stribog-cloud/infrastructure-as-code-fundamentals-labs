@@ -1,0 +1,23 @@
+# Infrastructure as Code, Fundamentals: labs
+
+Lab code for the course "Infrastructure as Code, Fundamentals" by Stribog: OpenTofu with libvirt, QEMU and KVM,
+on your own computer.
+
+**Shown on Ubuntu 26.04 LTS** (64-bit Intel or AMD, with hardware virtualisation switched on). Other Linux systems
+with KVM and OpenTofu should work, but they are not covered. macOS and Windows are not supported.
+
+## Start here
+
+```sh
+bash setup/host-check.sh        # episode 00: five checks, read-only
+bash setup/02-install.sh        # episode 02: OpenTofu, QEMU, libvirt; then log out and back in
+bash setup/03-ubuntu-image.sh   # episode 03: the Ubuntu 26.04 cloud image, checked against SHA256SUMS
+```
+
+## Labs
+
+| Folder | Unit | What you build |
+|---|---|---|
+| `labs/01-first-vm` | 1, Your first VM from code | One Ubuntu VM with nginx, checked over ssh, then destroyed |
+
+Every object a lab creates carries the lab's name as a prefix, and `tofu destroy` removes all of it.

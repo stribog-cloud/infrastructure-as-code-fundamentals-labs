@@ -9,6 +9,7 @@
     - name: Wait until cloud-init is done
       ansible.builtin.command: cloud-init status --wait
       changed_when: false   # this only waits and looks; it never changes the machine
+      check_mode: false     # and so it also runs in a dry run (--check)
 
 - name: Database
   hosts: database   # the group in inventory.ini

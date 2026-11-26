@@ -11,6 +11,7 @@
   ansible.builtin.command: ls /etc/postgresql
   register: pg_version
   changed_when: false
+  check_mode: false   # a dry run (--check) skips commands; this one only reads, so it runs then too
 
 # Listen on the database's own back-network address (and on this machine itself), nowhere else.
 # conf.d: Ubuntu's postgresql.conf reads every file in this folder, so the package's own file stays as it is.

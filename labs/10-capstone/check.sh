@@ -70,7 +70,7 @@ check "$(echo "$webs" | head -n 1): no internet (the back network is isolated)" 
 # 6. A dry run of the playbook: every machine is already as the roles describe it.
 dry_run_clean() {
   local out total
-  out=$(cd ansible && ansible-playbook -i inventory.ini site.yml --check 2>&1) || { echo "$out" | tail -n 5; return 1; }
+  out=$(cd ansible && ansible-playbook -i inventory.ini site.yml --check 2>&1) || { echo "$out" | grep -E 'fatal|FAILED|ERROR|failed=[1-9]' | head -n 4; return 1; }
   total=$((count + 2))
   [ "$(echo "$out" | grep -cE 'changed=0 .*unreachable=0 .*failed=0')" -eq "$total" ] && echo "all $total machines: changed=0"
 }

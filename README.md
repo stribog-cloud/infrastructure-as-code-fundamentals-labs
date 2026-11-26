@@ -21,5 +21,6 @@ bash setup/03-ubuntu-image.sh   # episode 03: the Ubuntu 26.04 cloud image, chec
 | `labs/01-first-vm` | 1, Your first VM from code | One Ubuntu VM with nginx, checked over ssh, then destroyed |
 | `labs/02-networks` | 2, Virtual networks | A private NAT network with DHCP and DNS, two VMs on it that reach each other by name, then destroyed |
 | `labs/03-storage` | 3, Storage | The same two VMs, with a data disk of its own on `web-1`: rebuild the VM, keep the data, grow the disk, then destroy |
+| `labs/04-configuration` | 4, Configuration | The same two VMs, configured by an Ansible role instead of cloud-init: run it twice, the second run changes nothing, then destroy |
 
 Every object a lab creates carries the lab's name as a prefix, and `tofu destroy` removes all of it.

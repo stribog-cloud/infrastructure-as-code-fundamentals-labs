@@ -1,0 +1,24 @@
+# Each task calls a module. Run twice, each module reports "changed" only if it had to change something.
+- name: Wait until cloud-init is done
+  ansible.builtin.command: cloud-init status --wait
+  changed_when: false   # this only waits and looks; it never changes the machine
+
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Put our page in place
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+  notify: Restart nginx   # only runs the handler below if this task changed the file
+
+- name: nginx is running, and starts at boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

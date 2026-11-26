@@ -9,7 +9,7 @@ Before you start: `bash setup/host-check.sh`, `bash setup/02-install.sh` (then l
 ```sh
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init                                     # downloads the libvirt provider
-tofu plan                                     # Plan: 4 to add, 0 to change, 0 to destroy
+tofu plan                                     # Plan: 5 to add, 0 to change, 0 to destroy
 tofu apply                                    # type yes
 ./verify.sh "$(tofu output -raw vm_ip)"       # ssh, cloud-init, nginx, the web page
 tofu destroy                                  # type yes

@@ -15,7 +15,7 @@ if ! versitygw --version 2>/dev/null | grep -q "$VGW_VERSION"; then
   sudo apt-get install -y "$tmp/$VGW_DEB"
   rm -rf "$tmp"
 fi
-# (sed, not grep -m1: grep would close the pipe early, and pipefail then fails the script)
+# (sed, not grep -m1: grep would close the pipe early and pipefail would fail the run)
 versitygw --version | grep Version | sed -n 1p
 
 # 2. Throwaway keys for this lab, made once on this machine: a key ID (like a user name)

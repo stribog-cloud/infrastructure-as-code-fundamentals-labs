@@ -1,11 +1,14 @@
-# Where dev keeps its state: the S3 backend, in the lab's state store (units 7 and 8). The block is the same as prod's
-# except for one line, the key: each environment has its own state object, so applying or destroying one environment
-# can never touch the other. (A backend block cannot use variables, so each environment has its own copy of this file.)
-# No keys here: OpenTofu reads them from the environment (source store/.env). A key written in a .tf file would end up in git.
+# Where dev keeps its state: the S3 backend, in the lab's state store (units 7 and 8).
+# The block is the same as prod's except for one line, the key: each environment has its
+# own state object, so applying or destroying one environment can never touch the other.
+# (A backend block cannot use variables, so each environment has its own copy of this
+# file.) No keys here: OpenTofu reads them from the environment (source store/.env). A
+# key written in a .tf file would end up in git.
 terraform {
   backend "s3" {
+    # The key is the one line that differs between the environments.
     bucket = "tfstate"
-    key    = "unit9/dev/terraform.tfstate" # <- the one line that differs between the environments
+    key    = "unit9/dev/terraform.tfstate"
 
     endpoints = { s3 = "http://127.0.0.1:7070" }
     region    = "us-east-1"

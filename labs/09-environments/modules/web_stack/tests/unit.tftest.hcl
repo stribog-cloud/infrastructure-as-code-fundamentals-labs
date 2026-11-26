@@ -29,7 +29,7 @@ run "names_carry_the_environment" {
   command = plan
 
   assert {
-    condition     = alltrue([for key, m in module.web : startswith(m.name, "unit-")])
+    condition     = alltrue([for m in module.web : startswith(m.name, "unit-")])
     error_message = "every VM name must start with the environment's name, unit-"
   }
 

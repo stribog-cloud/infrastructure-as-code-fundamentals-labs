@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Usage: store/start.sh   Installs and starts the lab's state store, and makes the bucket for the state. Safe to run again.
-# The store is not built by this lab's OpenTofu code: it holds that code's state, and a store cannot keep the state of
-# the code that creates it (to build it, OpenTofu would first need the state that is inside it).
+# Usage: store/start.sh   Installs and starts the lab's state store, and makes the
+# bucket for the state. Safe to run again. The store is not built by this lab's OpenTofu
+# code: it holds that code's state, and a store cannot keep the state of the code that
+# creates it (to build it, OpenTofu would first need the state that is inside it).
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-# 1. Install versitygw from its release package, only if this version is not installed yet. The file is checked
-#    against its sha256 before it is installed.
+# 1. Install versitygw from its release package, only if this version is not installed
+#    yet. The file is checked against its sha256 before it is installed.
 if ! versitygw --version 2>/dev/null | grep -q "$VGW_VERSION"; then
   tmp=$(mktemp -d)
   curl -fsSL -o "$tmp/$VGW_DEB" "$VGW_URL"
@@ -16,13 +17,15 @@ if ! versitygw --version 2>/dev/null | grep -q "$VGW_VERSION"; then
 fi
 versitygw --version | grep -m1 Version
 
-# 2. Throwaway keys for this lab, made once on this machine: a key ID (like a user name) and a secret key (like a
-#    password). They are written to store/.env, readable by you only, and never printed.
+# 2. Throwaway keys for this lab, made once on this machine: a key ID (like a user name)
+#    and a secret key (like a password). They are written to store/.env, readable by you
+#    only, and never printed.
 if [ ! -f "$STORE_ENV" ]; then
   (
     umask 077
     {
-      echo "# Keys for the lab's state store, made by store/start.sh. Do not share, do not commit, do not show."
+      echo "# Keys for the lab's state store, made by store/start.sh."
+      echo "# Do not share, do not commit, do not show."
       echo "# Load them into a terminal with:  source store/.env"
       echo "export AWS_ACCESS_KEY_ID=lab-$(openssl rand -hex 6)"
       echo "export AWS_SECRET_ACCESS_KEY=$(openssl rand -hex 20)"
@@ -34,10 +37,12 @@ else
 fi
 source "$STORE_ENV"
 
-# 3. The service's settings: where the objects go (a folder: the posix backend), where it listens, and the keys.
+# 3. The service's settings: where the objects go (a folder: the posix backend), where
+#    it listens, and the keys.
 sudo install -d -m 700 "$STORE_DATA"
 sudo install -d -m 755 "$(dirname "$STORE_CONF")"
-sudo install -m 600 /dev/null "$STORE_CONF"     # an empty file, readable by root only; then fill it
+# an empty file, readable by root only; then fill it
+sudo install -m 600 /dev/null "$STORE_CONF"
 sudo tee "$STORE_CONF" > /dev/null <<CONF
 VGW_BACKEND=posix
 VGW_BACKEND_ARG=$STORE_DATA
@@ -46,13 +51,16 @@ ROOT_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
 ROOT_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
 CONF
 
-# 4. Start it now and at every boot (the package ships the service versitygw@<name>), then wait until it answers.
+# 4. Start it now and at every boot (the package ships the service versitygw@<name>),
+#    then wait until it answers.
 sudo systemctl enable versitygw@"$STORE_NAME" --quiet
 sudo systemctl restart versitygw@"$STORE_NAME"
 for _ in $(seq 30); do curl -s -o /dev/null "$STORE_URL" && break; sleep 1; done
-echo "service: versitygw@$STORE_NAME is $(systemctl is-active versitygw@"$STORE_NAME"), on $STORE_URL"
+state=$(systemctl is-active versitygw@"$STORE_NAME" || true)
+echo "service: versitygw@$STORE_NAME is $state, on $STORE_URL"
 
-# 5. The bucket for the state. 200: made now. 409: it is there already (from an earlier run), which is fine.
+# 5. The bucket for the state. 200: made now. 409: it is there already (from an earlier
+#    run), which is fine.
 code=$(s3 PUT "$BUCKET" -o /dev/null -w '%{http_code}')
 case $code in
   200) echo "bucket: $BUCKET made" ;;

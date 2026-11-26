@@ -1,6 +1,7 @@
-#cloud-config
-# What every web server does on its first boot. OpenTofu fills in the values marked with a dollar sign and braces: the
-# key, the server's own name and the environment it belongs to. The page says both, so a visitor can tell dev from prod.
+# cloud-config What every web server does on its first boot. OpenTofu
+# fills in the values marked with a dollar sign and braces: the key,
+# the server's own name and the environment it belongs to. The page
+# says both, so a visitor can tell dev from prod.
 users:
   - name: learner
     shell: /bin/bash
@@ -8,8 +9,9 @@ users:
     ssh_authorized_keys:
       - ${ssh_public_key}
 
-# The page is written first, then nginx is installed (a download from Ubuntu's package servers). If the image is the
-# golden image from unit 8, nginx is there already and the install changes nothing.
+# The page is written first, then nginx is installed (a download from
+# Ubuntu's package servers). If the image is the golden image from
+# unit 8, nginx is there already and the install changes nothing.
 write_files:
   - path: /var/www/html/index.html
     content: "Hello from ${hostname} in ${environment}\n"

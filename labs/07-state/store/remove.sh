@@ -3,7 +3,8 @@
 # every state file in it, and the keys in store/.env. Only when you are done with the course: it cannot be undone.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
-echo "This deletes $STORE_DATA (every object in the store), $STORE_CONF, the versitygw package and store/.env."
+echo "This deletes $STORE_DATA (every object in the store), $STORE_CONF,"
+echo "the versitygw package and store/.env."
 read -r -p "Type yes to delete them: " answer
 [ "$answer" = yes ] || { echo "Nothing deleted."; exit 1; }
 sudo systemctl disable --now versitygw@"$STORE_NAME" --quiet 2>/dev/null || true

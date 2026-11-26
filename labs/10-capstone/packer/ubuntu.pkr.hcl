@@ -13,13 +13,16 @@ packer {
   }
 }
 
-# The source: the machine Packer starts. Packer runs QEMU itself (no libvirt), so it needs /dev/kvm.
+# The source: the machine Packer starts. Packer runs QEMU itself (no libvirt), so it
+# needs /dev/kvm.
 source "qemu" "ubuntu" {
   # Start from the cloud image itself (a ready disk), not from an installer ISO.
+  # use_backing_file = false: the result is one standalone file, not a layer
+  # on top of the cloud image.
   iso_url          = var.cloud_image
   iso_checksum     = var.cloud_image_checksum
   disk_image       = true
-  use_backing_file = false # the result is one standalone file, not a layer on top of the cloud image
+  use_backing_file = false
   format           = "qcow2"
   disk_size        = "10G" # the same size as the disk of the lab VMs
   output_directory = "output-${var.version}"
@@ -32,8 +35,9 @@ source "qemu" "ubuntu" {
   memory      = 2048
   headless    = true
 
-  # How Packer gets in. A small disk labelled "cidata" is attached; cloud-init reads it on boot
-  # and creates the user "packer" with a throwaway key (the same seed idea as the lab VMs).
+  # How Packer gets in. A small disk labelled "cidata" is attached; cloud-init reads it
+  # on boot and creates the user "packer" with a throwaway key (the same seed idea as
+  # the lab VMs).
   cd_label = "cidata"
   cd_content = {
     "meta-data" = "instance-id: packer-build\n"
@@ -45,9 +49,14 @@ source "qemu" "ubuntu" {
   ssh_username         = "packer"
   ssh_private_key_file = "${path.root}/build_key"
 
-  # The last command of the build, run as the user "packer": delete that user and the sudo rule
-  # cloud-init made for it, then power off cleanly. (An empty shutdown_command makes Packer pull the plug.)
-  shutdown_command = "sudo sh -c 'rm -f /etc/sudoers.d/90-cloud-init-users; userdel --force --remove packer; shutdown -P now'"
+  # The last command of the build, run as the user "packer": delete that user and the
+  # sudo rule cloud-init made for it, then power off cleanly. (An empty shutdown_command
+  # makes Packer pull the plug.)
+  shutdown_command = <<-EOT
+    sudo sh -c 'rm -f /etc/sudoers.d/90-cloud-init-users
+    userdel --force --remove packer
+    shutdown -P now'
+  EOT
 }
 
 # The build: what happens inside the machine, step by step.
@@ -71,8 +80,9 @@ build {
     inline = ["sudo systemctl disable --now ${join(" ", var.services_off)}"]
   }
 
-  # Step 2: make the image safe to clone. Without this, every VM started from it would share
-  # one machine ID (and skip first-boot setup). "clean" resets what cloud-init remembers.
+  # Step 2: make the image safe to clone. Without this, every VM started from it would
+  # share one machine ID (and skip first-boot setup). "clean" resets what cloud-init
+  # remembers.
   provisioner "shell" {
     inline = [
       "sudo apt-get clean",

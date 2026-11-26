@@ -1,5 +1,6 @@
-# The dev environment: the whole of it. Everything that makes dev what it is comes from the values in dev.auto.tfvars;
-# everything the environments share is in modules/web_stack (and modules/vm under it). Compare with envs/prod/main.tf.
+# The dev environment: the whole of it. Everything that makes dev what it is comes from
+# the values in dev.auto.tfvars; everything the environments share is in
+# modules/web_stack (and modules/vm under it). Compare with envs/prod/main.tf.
 terraform {
   required_version = ">= 1.13"
 

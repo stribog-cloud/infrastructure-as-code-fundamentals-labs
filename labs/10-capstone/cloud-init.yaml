@@ -6,6 +6,9 @@ users:
     ssh_authorized_keys:
       - ${ssh_public_key}
 
-# nginx and PostgreSQL are already in the golden image (packer/ubuntu.pkr.hcl bakes them in, switched off). The back
-# network has no internet, so nothing is installed at boot. cloud-init does only first-boot work: the user and its key.
-# The network settings (DHCP on every card) come from the module (modules/vm/main.tf), not from this file.
+# nginx and PostgreSQL are already in the golden image
+# (packer/ubuntu.pkr.hcl bakes them in, switched off). The back
+# network has no internet, so nothing is installed at boot. cloud-init
+# does only first-boot work: the user and its key. The network
+# settings (DHCP on every card) come from the module
+# (modules/vm/main.tf), not from this file.

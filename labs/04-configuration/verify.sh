@@ -9,8 +9,9 @@ source ./vm.sh              # defines vm(): ssh to the VM, uses $ip
 fail=0
 
 check() { # check <label> <command...>
+  # cloud-init status --wait prints dots while it waits: drop them (one very long line)
   local label=$1; shift
-  if out=$("$@" 2>&1); then echo "PASS  $label"; [ -n "$out" ] && echo "      $out"
+  if out=$("$@" 2>&1); then out=${out#"${out%%[!.]*}"}; echo "PASS  $label"; [ -n "$out" ] && echo "      $out"
   else echo "FAIL  $label"; echo "      $out"; fail=1; fi
 }
 

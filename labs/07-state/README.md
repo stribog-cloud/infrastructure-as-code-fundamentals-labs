@@ -38,14 +38,17 @@ cp backend.tf.example backend.tf              # read it: where the state goes, a
 source store/.env                             # the keys, for this terminal: nothing is printed
 tofu init -migrate-state                      # "Do you want to copy existing state to the new backend?" type yes
 store/ls.sh                                   # lab/terraform.tfstate is in the bucket
-mv terraform.tfstate terraform.tfstate.before-store   # the old local copy, out of the way (not deleted)
+ls -l terraform.tfstate*                      # terraform.tfstate is now empty (0 bytes); the old state is in terraform.tfstate.backup
+rm terraform.tfstate                          # the empty file: nothing in it
+mv terraform.tfstate.backup terraform.tfstate.before-store   # the old local copy, out of the way (kept, not deleted)
 tofu plan                                     # No changes: the state in the store is the one in use
 ./verify.sh                                   # RESULT: PASS
 
 # 4. Drift: web-1 is shut down outside OpenTofu.
 virsh -c qemu:///system shutdown state-web-1
 virsh -c qemu:///system list --all            # state-web-1 shut off
-tofu plan -refresh-only                       # what changed outside OpenTofu: running true -> false
+tofu plan -refresh-only                       # changed outside OpenTofu: web-1 running true -> false (and each disk's
+                                              # physical size: the VMs wrote to their disks, which is normal)
 tofu plan                                     # ~ running = false -> true: Plan: 0 to add, 1 to change, 0 to destroy
 
 # 5. The lock: two terminals in this folder, both after source store/.env.

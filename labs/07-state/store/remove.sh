@@ -9,6 +9,6 @@ read -r -p "Type yes to delete them: " answer
 sudo systemctl disable --now versitygw@"$STORE_NAME" --quiet 2>/dev/null || true
 sudo rm -f "$STORE_CONF"
 sudo rm -rf "$STORE_DATA"
-if dpkg -s versitygw > /dev/null 2>&1; then sudo apt-get remove -y versitygw; fi
+if dpkg -s versitygw > /dev/null 2>&1; then sudo apt-get purge -y versitygw; fi   # purge: the package and its settings
 rm -f "$STORE_ENV"
 echo "store removed"

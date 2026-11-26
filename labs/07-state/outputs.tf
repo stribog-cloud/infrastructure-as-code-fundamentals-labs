@@ -20,5 +20,6 @@ output "web_ips" {
 # Save it with:  tofu output -raw ansible_inventory > ansible/inventory.ini
 output "ansible_inventory" {
   description = "Inventory file for Ansible: every web server, with how to log in"
-  value       = templatefile("${path.module}/inventory.tftpl", { hosts = local.web_ips })
+  # Only the VMs that have an address: a VM that is shut down has none (null), and a template cannot print null.
+  value = templatefile("${path.module}/inventory.tftpl", { hosts = { for name, ip in local.web_ips : name => ip if ip != null } })
 }

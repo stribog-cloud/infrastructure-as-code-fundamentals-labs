@@ -1,0 +1,18 @@
+# Written by Ansible (roles/lb): do not edit here.
+# The upstream: the group of servers that requests go to. One line for each web server in the inventory, by name:
+# nginx looks the names up on the back network's DNS (web-1 is web-1.cap-back.internal). Without other settings,
+# nginx takes them in turn: round-robin.
+upstream web {
+    zone web 64k;   # one shared memory area: every nginx worker process takes its turn from the same list
+{% for host in groups['web'] %}
+    server {{ host }};
+{% endfor %}
+}
+
+server {
+    listen 80 default_server;
+
+    location / {
+        proxy_pass http://web;   # send the request to the upstream "web", and its answer back
+    }
+}

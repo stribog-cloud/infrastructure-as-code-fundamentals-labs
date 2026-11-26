@@ -1,0 +1,5 @@
+# A handler runs once at the end, and only if a task notified it. reload: nginx reads its settings again, no downtime.
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

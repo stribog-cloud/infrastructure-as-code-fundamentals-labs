@@ -28,7 +28,8 @@ template_has_extra() { grep -E 'apt-get install' packer/ubuntu.pkr.hcl | grep -q
 # Validate with a version that has no output folder yet: packer refuses a version whose output-N folder exists.
 template_valid() { (cd packer && packer validate -var version=check .); }
 v2_there() { qemu-img info -U "$v2" | grep -q 'file format: qcow2' && ! qemu-img info -U "$v2" | grep -q 'backing file'; }
-v2_readable() { [ "$(stat -c '%U %a' "$v2")" = "root 644" ]; }
+# Only the mode: while a VM runs on the image, libvirt makes its own QEMU user the image's owner.
+v2_readable() { [ "$(stat -c '%a' "$v2")" = 644 ]; }
 v1_kept() { [ -s "$v1" ] && [ "$v1" -ot "$v2" ] && ! cmp -s "$v1" "$v2"; }   # still there, older, and a different file
 base_is_v2() { sed -n '/^variable "base_image"/,/^}/p' variables.tf | grep -qE "default += \"$v2\""; }
 names=$(tofu output -json web_ips 2>/dev/null | jq -r 'keys[]')
@@ -53,7 +54,7 @@ no_drift() { tofu plan -detailed-exitcode -no-color > /dev/null; }    # exit cod
 check "packer/ubuntu.pkr.hcl installs $extra"                  template_has_extra
 check "the template is valid (packer validate)"                 template_valid
 check "image v2 is in $images: qcow2, standalone"               v2_there
-check "image v2 belongs to root, readable by all (0644)"        v2_readable
+check "image v2 is readable by all (mode 0644)"                 v2_readable
 check "image v1 is still there, older, and not the same file"   v1_kept
 check "variables.tf: base_image is image v2"                    base_is_v2
 check "virsh: every VM disk starts from image v2"               disks_on_v2

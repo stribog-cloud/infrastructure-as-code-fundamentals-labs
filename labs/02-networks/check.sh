@@ -51,6 +51,13 @@ has_output() {
 }
 addr() { tofu output -raw "$1" 2> /dev/null || true; }
 
+# A VM that was just applied needs a minute: wait for ssh, then for cloud-init (nginx).
+for o in web_1_ip web_2_ip web_3_ip; do
+  ip=$(addr "$o"); [ -n "$ip" ] || continue
+  for _ in $(seq 48); do vm true 2> /dev/null && break; sleep 5; done
+  vm cloud-init status --wait > /dev/null 2>&1
+done
+
 check "network networks-net is active" \
   "virsh -c qemu:///system net-info networks-net; run tofu apply if it is missing" \
   net_active

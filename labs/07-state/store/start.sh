@@ -55,8 +55,9 @@ if [ ! -f "$STORE_DIR/passphrase.backup" ]; then
     sed -n 's/^export TF_VAR_state_passphrase=//p' "$STORE_ENV" \
       > "$STORE_DIR/passphrase.backup"
   )
-  echo "passphrase backup: store/passphrase.backup (not shown): without the passphrase"
-  echo "the encrypted state cannot be read. Keep a copy outside this folder, never in git."
+  echo "passphrase backup: store/passphrase.backup (not shown). Without the"
+  echo "passphrase the encrypted state cannot be read: keep a copy outside this"
+  echo "folder, and never in git."
 fi
 source "$STORE_ENV"
 

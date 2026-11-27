@@ -19,7 +19,9 @@ the domain's memory."
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"
   case "$n" in
-    1 | 2 | 3) h=${hints[$((n - 1))]}; echo "hint $n: ${h//$'\n'/ }"; exit 0 ;;
+    1 | 2 | 3)
+      h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 80 | sed 's/ *$//'; exit 0 ;;
   esac
   echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi
@@ -30,6 +32,13 @@ check() { # check <label> <hint> <command...>
   if "$@" > /dev/null 2>&1; then echo "PASS  $label"
   else echo "FAIL  $label"; echo "hint: $hint"; fail=1; fi
 }
+source ./vm.sh              # defines vm(): ssh to the VM, uses $ip
+# A VM that was just applied or restarted needs a minute: wait for ssh, then cloud-init.
+ip=$(tofu output -raw vm_ip 2> /dev/null) || ip=""
+if [ -n "$ip" ]; then
+  for _ in $(seq 48); do vm true 2> /dev/null && break; sleep 5; done
+  vm cloud-init status --wait > /dev/null 2>&1
+fi
 v="virsh -c qemu:///system"
 max_memory() {
   [ "$($v dominfo first-vm-web | awk '/^Max memory:/ {print $3}')" = 1572864 ]
@@ -44,8 +53,9 @@ no_changes() {
   [ $? -eq 0 ]
 }
 page_answers() {
-  curl -fs --max-time 10 "http://$(tofu output -raw vm_ip)" |
-    grep -q 'Hello from the first VM'
+  local page
+  page=$(curl -fs --max-time 10 "http://$(tofu output -raw vm_ip)") || return 1
+  grep -q 'Hello from the first VM' <<< "$page"
 }
 
 check "VM first-vm-web is running" \

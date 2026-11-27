@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh           The unit 9 practice check. Run it in this folder after the
 #        ./check.sh --hint N  practice task is done. --hint 1, 2 or 3 prints that hint
-#                             from solutions/09-environments/HINTS.md (one at a time).
+#                             of the ladder (open one at a time).
 # Read-only on your folder: it creates and changes nothing here (it reads the files,
 # runs the mocked tests, asks libvirt, the store and the VMs, and makes plans; one check
 # works on a throwaway copy under /tmp, removed at the end). Prints PASS or FAIL for
@@ -16,14 +16,23 @@
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, envs/ and store/ live in this folder
 
+hints=(
+  "The check wants dev with two web servers, a dev test that says two, one more test
+run that can fail, and prod untouched."
+  "Settings: envs/dev/dev.auto.tfvars; tests: envs/dev/tests/dev.tftest.hcl; a new run
+copies the shape of the others and asserts on output.settings."
+  "assert { condition = startswith(output.settings.subnet, \"10.20.9.\")
+error_message = \"dev must use 10.20.9.x\" }"
+)
 if [ "${1:-}" = "--hint" ]; then
-  f=../../solutions/09-environments/HINTS.md
-  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
-  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
-  exit 0
+  n="${2:-}"
+  case "$n" in
+    1 | 2 | 3)
+      h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 80 | sed 's/ *$//'; exit 0 ;;
+  esac
+  echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi
-source ./vm.sh              # defines vm(): ssh to a VM, by environment and name
-[ -f store/.env ] && source store/.env    # the store's keys, for tofu (never printed)
 fail=0
 virsh() { command virsh -c qemu:///system "$@"; }
 

@@ -1,0 +1,3 @@
+# The store keys (made by start.sh) and a passphrase backup. Never commit.
+.env
+passphrase.backup

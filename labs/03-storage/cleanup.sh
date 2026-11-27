@@ -21,7 +21,7 @@ for m in web-1 web-2; do
   domains+=("$name-$m")
   volumes+=("default/$name-$m-disk.qcow2" "default/$name-$m-init.iso")
 done
-volumes+=("$name-data/$name-web-1-data.qcow2")
+volumes+=("$name-data/$name-web-1-data.qcow2" "$name-data/$name-web-2-data.qcow2")
 networks=("$name-net")
 pools=("$name-data")     # its folder is /var/lib/libvirt/images/$name-data
 files=()

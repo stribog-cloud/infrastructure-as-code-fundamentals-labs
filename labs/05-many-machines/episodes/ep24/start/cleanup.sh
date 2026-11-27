@@ -17,7 +17,7 @@ images=/var/lib/libvirt/images
 name=fleet
 domains=()
 volumes=()
-for m in web-1 web-2 web-3 web-4; do
+for m in web-1 web-2 web-3 web-4 app-1 app-2 app-3 app-4; do
   domains+=("$name-$m")
   volumes+=("default/$name-$m-disk.qcow2" "default/$name-$m-init.iso")
 done

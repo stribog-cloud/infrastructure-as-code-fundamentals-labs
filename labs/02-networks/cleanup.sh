@@ -17,7 +17,7 @@ images=/var/lib/libvirt/images
 name=networks
 domains=()
 volumes=()
-for m in web-1 web-2; do
+for m in web-1 web-2 web-3; do
   domains+=("$name-$m")
   volumes+=("default/$name-$m-disk.qcow2" "default/$name-$m-init.iso")
 done

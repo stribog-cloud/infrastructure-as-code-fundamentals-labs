@@ -21,9 +21,10 @@ images=/var/lib/libvirt/images
 # way. (If you changed var.name or a machine name, tofu destroy still removes those;
 # only the sweep below goes by this list.)
 name=cap
-domains=("$name-lb" "$name-db")
+domains=("$name-lb" "$name-db" "$name-report")
 volumes=("default/$name-lb-disk.qcow2" "default/$name-lb-init.iso"
-  "default/$name-db-disk.qcow2" "default/$name-db-init.iso")
+  "default/$name-db-disk.qcow2" "default/$name-db-init.iso"
+  "default/$name-report-disk.qcow2" "default/$name-report-init.iso")
 for m in web-1 web-2 web-3 web-4; do
   domains+=("$name-$m")
   volumes+=("default/$name-$m-disk.qcow2" "default/$name-$m-init.iso")

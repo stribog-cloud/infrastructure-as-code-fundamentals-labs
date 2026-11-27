@@ -23,7 +23,7 @@ images=/var/lib/libvirt/images
 name=mod
 domains=()
 volumes=()
-for m in web-1 web-2 web-3 web-4; do
+for m in web-1 web-2 web-3 web-4 jump; do
   domains+=("$name-$m")
   volumes+=("default/$name-$m-disk.qcow2" "default/$name-$m-init.iso")
 done

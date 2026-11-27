@@ -1,5 +1,4 @@
 tofu output web_ips: the fleet is app-1, app-2, app-3
-tofu plan: No changes (the variable says app-1 to app-3)
 app-1: answers over ssh by name (vm app-1)
 app-1: page says Hello from app-1
 app-2: answers over ssh by name (vm app-2)

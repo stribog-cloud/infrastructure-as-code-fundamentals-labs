@@ -1,8 +1,9 @@
 # vm.sh: a tiny helper for the lab. Load it with:  source vm.sh
 # Two forms:
-#   vm web-3 <command>   by name: runs the command on web-3 (the address comes from tofu
-#   output web_ips) vm <command>         by address: runs the command on the VM whose
-#   address is in $ip (as in unit 1)
+#   vm web-3 <command>   by name: runs the command on web-3 (the address comes from
+#                        tofu output web_ips)
+#   vm <command>         by address: runs the command on the VM whose address is in $ip
+#                        (as in unit 1)
 # Needs: the key file lab_key in this folder, and jq for the name form. Works in bash
 # and zsh. Run it from the lab folder.
 

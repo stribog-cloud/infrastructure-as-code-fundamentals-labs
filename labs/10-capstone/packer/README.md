@@ -14,7 +14,7 @@ Packer runs QEMU itself, as you, so it needs `/dev/kvm` (the `kvm` group from un
 | File | What it is |
 |---|---|
 | `ubuntu.pkr.hcl` | The template: the QEMU plugin, the source (the machine Packer boots) and the build (what happens inside it) |
-| `variables.pkr.hcl` | The inputs: the image version, the packages, the services to switch off, the cloud image and its checksum |
+| `variables.pkr.hcl` | The inputs: the image version, the packages, the services to switch off, the cloud image and the dated release folder of its checksum list |
 | `seed-user-data.pkrtpl` | The cloud-init settings of the build machine: a user for Packer and a throwaway key |
 | `install-packer.sh` | Installs Packer from HashiCorp's apt repository and checks `/dev/kvm` |
 

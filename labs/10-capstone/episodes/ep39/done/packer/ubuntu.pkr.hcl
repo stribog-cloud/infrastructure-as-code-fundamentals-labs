@@ -23,7 +23,7 @@ source "qemu" "ubuntu" {
   # use_backing_file = false: the result is one standalone file, not a layer
   # on top of the cloud image.
   iso_url          = var.cloud_image
-  iso_checksum     = var.cloud_image_checksum
+  iso_checksum     = "${var.cloud_image_site}/${var.cloud_image_release}/SHA256SUMS"
   disk_image       = true
   use_backing_file = false
   format           = "qcow2"

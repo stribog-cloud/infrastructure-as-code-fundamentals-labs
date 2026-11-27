@@ -17,6 +17,7 @@ sol="$unit/../../solutions/$name"
 cd "$unit" || exit 1
 # shellcheck disable=SC1091
 source "$sol/negative.sh"
+ntmp=$(mktemp -d /tmp/neg.XXXXXX); trap 'rm -rf "$ntmp"' EXIT
 bad=0
 note() { echo "NEG  $*"; }
 
@@ -38,10 +39,10 @@ run_check() { ./check.sh > "$1" 2>&1; echo $?; }
 
 neg_baseline
 echo "=== 1. untouched lab"
-rc=$(run_check /tmp/neg-untouched.txt); cat /tmp/neg-untouched.txt
+rc=$(run_check $ntmp/neg-untouched.txt); cat $ntmp/neg-untouched.txt
 [ "$rc" -eq 1 ] || { note "exit code $rc, expected 1"; bad=1; }
-labels_ok /tmp/neg-untouched.txt "$sol/untouched.expect" || bad=1
-hints_ok /tmp/neg-untouched.txt || { note "a FAIL has no hint line"; bad=1; }
+labels_ok $ntmp/neg-untouched.txt "$sol/untouched.expect" || bad=1
+hints_ok $ntmp/neg-untouched.txt || { note "a FAIL has no hint line"; bad=1; }
 for n in 1 2 3; do [ -n "$(./check.sh --hint $n 2>&1)" ] || { note "no hint $n"; bad=1; }; done
 
 for patch in "$sol"/wrong/*.patch; do
@@ -51,19 +52,19 @@ for patch in "$sol"/wrong/*.patch; do
   neg_baseline
   patch -p1 -s < "$patch" || { note "patch $w does not apply"; bad=1; continue; }
   [ ! -f "$sol/wrong/$w.run" ] || (set -e; source "$sol/wrong/$w.run")
-  rc=$(run_check "/tmp/neg-$w.txt"); cat "/tmp/neg-$w.txt"
+  rc=$(run_check "$ntmp/neg-$w.txt"); cat "$ntmp/neg-$w.txt"
   [ "$rc" -eq 1 ] || { note "$w: exit code $rc, expected 1"; bad=1; }
-  labels_ok "/tmp/neg-$w.txt" "$sol/wrong/$w.expect" || bad=1
-  hints_ok "/tmp/neg-$w.txt" || { note "$w: a FAIL has no hint line"; bad=1; }
+  labels_ok "$ntmp/neg-$w.txt" "$sol/wrong/$w.expect" || bad=1
+  hints_ok "$ntmp/neg-$w.txt" || { note "$w: a FAIL has no hint line"; bad=1; }
   patch -R -p1 -s < "$patch" || { note "cannot undo $w"; bad=1; }
 done
 
 echo "=== 3. the shipped solution"
 neg_baseline
 neg_solve
-rc=$(run_check /tmp/neg-solution.txt); cat /tmp/neg-solution.txt
+rc=$(run_check $ntmp/neg-solution.txt); cat $ntmp/neg-solution.txt
 [ "$rc" -eq 0 ] || { note "exit code $rc, expected 0"; bad=1; }
-! grep -q '^FAIL  ' /tmp/neg-solution.txt || { note "a FAIL under the solution"; bad=1; }
-grep -qx 'RESULT: PASS' /tmp/neg-solution.txt || { note "no RESULT: PASS"; bad=1; }
+! grep -q '^FAIL  ' $ntmp/neg-solution.txt || { note "a FAIL under the solution"; bad=1; }
+grep -qx 'RESULT: PASS' $ntmp/neg-solution.txt || { note "no RESULT: PASS"; bad=1; }
 
 if [ "$bad" -eq 0 ]; then echo "NEGATIVE: PASS"; else echo "NEGATIVE: FAIL"; exit 1; fi

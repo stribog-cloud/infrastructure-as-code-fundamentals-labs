@@ -24,13 +24,28 @@ fi
 
 if [ -f ./terraform.tfstate ] || [ -n "${REMOTE:-}" ]; then
   echo "== tofu destroy in ."
-  (
+  log=$(mktemp)
+  destroy_here() (
     cd . || exit 1
     set -a; source store/.env; set +a
     [ -d .terraform ] || tofu init -input=false >/dev/null 2>&1
-    tofu destroy -auto-approve -input=false
-  ) || echo "tofu destroy did not finish: virsh cleans up next"
+    tofu destroy -auto-approve -input=false 2>&1 | tee "$log"
+    exit "${PIPESTATUS[0]}"
+  )
+  if ! destroy_here; then
+    id=$(sed -n 's/^ *ID: *\([0-9a-f-]*\).*/\1/p' "$log" | head -n 1)
+    if grep -q 'Error acquiring the state lock' "$log" && [ -n "$id" ]; then
+      echo "a killed run left the lock $id behind: releasing it"
+      ( set -a; source store/.env; set +a
+        tofu force-unlock -force "$id" ) >/dev/null 2>&1
+      destroy_here || echo "tofu destroy did not finish: virsh cleans up next"
+    else
+      echo "tofu destroy did not finish: virsh cleans up next"
+    fi
+  fi
+  rm -f "$log"
 fi
+v pool-refresh default >/dev/null 2>&1 || true
 echo "== libvirt objects named ${prefix}*"
 for d in $(v list --all --name | grep "^${prefix}" || true); do
   v destroy "$d" >/dev/null 2>&1 || true

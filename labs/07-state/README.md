@@ -166,7 +166,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 |---|---|---|
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | `ssh-keygen -N ''` above | a passphrase and an agent |
+| a key without a passphrase | the `ssh-keygen` line above | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf.example` | an encrypted, versioned bucket over `https` |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.

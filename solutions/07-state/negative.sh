@@ -29,7 +29,7 @@ neg_solve() {
   source store/.env
   tofu init -migrate-state -force-copy -input=false >/dev/null
   shutdown_wait state-web-2
-  ( { sleep 45; echo yes; } | tofu apply > /tmp/neg-apply.txt 2>&1 ) &
+  ( { sleep 45; echo yes; } | tofu apply > /dev/null 2>&1 ) &
   for _ in $(seq 60); do store/ls.sh | grep -q '\.tflock$' && break; sleep 1; done
   tofu plan 2>&1 | tee lock.txt >/dev/null
   wait

@@ -16,9 +16,9 @@
 set -uo pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
 export TF_CLI_ARGS="-no-color" TF_IN_AUTOMATION=1
-export TF_PLUGIN_CACHE_DIR=${TF_PLUGIN_CACHE_DIR:-/tmp/iacf-plugin-cache}
-mkdir -p "$TF_PLUGIN_CACHE_DIR"
 tmp=$(mktemp -d /tmp/skeleton.XXXXXX); trap 'rm -rf "$tmp"' EXIT
+export TF_PLUGIN_CACHE_DIR=$tmp/plugin-cache     # one download, shared by every init below
+mkdir -p "$TF_PLUGIN_CACHE_DIR"
 fail=0
 say() { # say <ok:0|1> <label>
   if [ "$1" -eq 0 ]; then echo "PASS  $2"; else echo "FAIL  $2"; fail=1; fi

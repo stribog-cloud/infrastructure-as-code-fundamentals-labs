@@ -8,7 +8,7 @@ terraform {
   backend "s3" {
     # The key is the one line that differs between the environments.
     bucket = "tfstate"
-    # TYPE HERE (1): the key: this environment's own state object
+    key    = "unit9/dev/terraform.tfstate"
 
     # Real prod: its own credentials or account, an encrypted bucket, reviewed plans.
     # LAB SHORTCUT: dev and prod share one host, one store (http) and one set of keys.

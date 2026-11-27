@@ -4,7 +4,10 @@ Starts from unit 8's folder. Until now the lab had one folder, one state and one
 two **environments**: `dev` (one small web server) and `prod` (two bigger ones). Each has its own folder (`envs/dev`,
 `envs/prod`), its own state object in the store, its own network and its own sizes. And the code is **tested**: `tofu test`
 checks the settings of both environments in seconds, with nothing built, and one more test really builds a VM and cleans
-up after itself. Every dev object is named `dev-*` and every prod object `prod-*`. Dev's network is `10.20.9.0/24` and
+up after itself. Before that, episode 34 shows the other way to keep environments apart, **CLI workspaces**, with a small throwaway demo
+in `workspaces-demo/` (one empty network named `ws-<workspace>`, its own state key in the store); the course then uses a
+folder per environment, for the reasons that episode gives. Every dev object is named `dev-*` and every prod object
+`prod-*`. Dev's network is `10.20.9.0/24` and
 prod's is `10.20.19.0/24`; the apply test uses `itest-*` and `10.20.99.0/24`.
 
 What changed from unit 8: the network and the fleet moved into one module, `modules/web_stack`, which calls unit 8's
@@ -19,13 +22,13 @@ written by cloud-init (the file `modules/web_stack/cloud-init.yaml`), and it say
 answered. The VMs start from the plain Ubuntu cloud image; to use unit 8's golden image instead, change the default of
 `base_image` in `envs/*/variables.tf` (nginx is installed on first boot only if the image does not have it).
 
-**Episodes, skeletons and restart points.** `episodes/ep34/` to `episodes/ep36/` each hold the episode's
+**Episodes, skeletons and restart points.** `episodes/ep34/` to `episodes/ep37/` each hold the episode's
 `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type` that you replace by your
 own lines; the rest of the code is ready-made), `answers/` (the typed lines for every gap, in order) and `done/`
-(the finished files). Start an episode with `cp -r episodes/ep34/start/. .`, type into the gaps, delete each
-marker line, and compare with `diff -r episodes/ep34/done/envs envs` (only what you typed wrong shows). Stuck at
-episode 34, 35 or 36: copy its `start/` set again. The folder you cloned is the finished state, equal to
-`episodes/ep36/done/`. `tests/skeleton.sh` proves that every skeleton plus its answers equals `done`.
+(the finished files). Start an episode with `cp -r episodes/ep35/start/. .`, type into the gaps, delete each
+marker line, and compare with `diff -r episodes/ep35/done/envs envs` (only what you typed wrong shows). Stuck at
+episode 34, 35, 36 or 37: copy its `start/` set again. The folder you cloned is the finished state, equal to
+`episodes/ep37/done/`. `tests/skeleton.sh` proves that every skeleton plus its answers equals `done`.
 
 Before you start: unit 7's host setup (the store's package, `jq`), 8 GiB of free memory (dev 1 GiB; prod 2 x 2 GiB; one more
 GiB during the apply test; the practice adds another dev server), 10 GiB free under `/var/lib/libvirt`, `/dev/kvm`
@@ -42,8 +45,29 @@ store/start.sh
 # the keys, for this terminal: nothing is printed
 source store/.env
 
-# 2. Unit tests of the module (episode 36 types the run too_many_servers and the integration
-#    test's provider, command and first assertion; episode 35 types dev's test file): a mock provider, so nothing is built.
+# 1b. Episode 34: workspaces, on a throwaway demo. Copy the start set (workspaces-demo/ with its
+#     key, a network and an output left to type), type, delete the marker lines.
+cp -r episodes/ep34/start/. .
+tofu -chdir=workspaces-demo init
+tofu -chdir=workspaces-demo workspace show    # default
+tofu -chdir=workspaces-demo apply             # type yes: ws-default
+tofu -chdir=workspaces-demo workspace new test
+tofu -chdir=workspaces-demo workspace list    # default and * test
+tofu -chdir=workspaces-demo plan              # Plan: 1 to add: the new workspace has its own empty state
+tofu -chdir=workspaces-demo apply             # type yes: ws-test, next to ws-default
+store/ls.sh                                   # the default key, and env:/test/ with the same key
+tofu -chdir=workspaces-demo workspace select default
+tofu -chdir=workspaces-demo workspace delete test   # refused: the workspace still holds a network
+# clean up: destroy the test copy, select default, delete test, destroy default
+tofu -chdir=workspaces-demo workspace select test
+tofu -chdir=workspaces-demo destroy           # type yes
+tofu -chdir=workspaces-demo workspace select default
+tofu -chdir=workspaces-demo workspace delete test
+tofu -chdir=workspaces-demo destroy           # type yes
+virsh -c qemu:///system net-list --all        # no ws-* network
+
+# 2. Unit tests of the module (episode 37 types the run too_many_servers and the integration
+#    test's provider, command and first assertion; episode 36 types dev's test file): a mock provider, so nothing is built.
 cd modules/web_stack
 tofu init
 tofu test -filter=tests/unit.tftest.hcl       # Success! 6 passed, 0 failed.
@@ -57,7 +81,7 @@ tofu -chdir=envs/dev test                     # Success! 4 passed, 0 failed.
 tofu -chdir=envs/prod init                    # key unit9/prod/terraform.tfstate
 tofu -chdir=envs/prod test                    # Success! 5 passed, 0 failed.
 
-# 4. A test that fails, on purpose (planned error of episode 36): make every VM name lose its environment prefix, read
+# 4. A test that fails, on purpose (planned error of episode 37): make every VM name lose its environment prefix, read
 #    the message, put it back.
 sed -i 's|name     = "${var.name}-${each.key}"|name     = each.key|' \
   modules/web_stack/main.tf
@@ -75,8 +99,8 @@ sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' \
 virsh -c qemu:///system list --all            # no itest-* VM
 virsh -c qemu:///system net-list --all        # no itest-net
 
-# 6. Build both environments. Episode 34 types dev's values and its state key (the start set:
-#    cp -r episodes/ep34/start/. .). Prod is applied from a saved plan: the plan is written to
+# 6. Build both environments. Episode 35 types dev's values and its state key (the start set:
+#    cp -r episodes/ep35/start/. .). Prod is applied from a saved plan: the plan is written to
 #    a file, then exactly that plan is applied.
 tofu -chdir=envs/dev apply                    # type yes: Plan: 6 to add
 tofu -chdir=envs/prod plan -out=prod.plan     # Plan: 11 to add; saved in envs/prod/prod.plan
@@ -112,8 +136,9 @@ virsh -c qemu:///system net-list --all        # no dev-net, prod-net or itest-ne
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or `./cleanup.sh --yes`):
-destroys both environments (after loading `store/.env`), removes every `dev-*`, `prod-*` and `itest-*` object that is
-still left in libvirt, removes saved plans, and prints the leftover check. It never touches the Ubuntu base image, your
+destroys both environments and the workspaces demo (every workspace, after loading `store/.env`), removes every `dev-*`,
+`prod-*`, `itest-*` and `ws-*` object that is still left in libvirt, removes the demo's state objects from the store and
+saved plans, and prints the leftover check (no object, no workspace key `env:/...` left). It never touches the Ubuntu base image, your
 `lab_key`, or the store and its data (`store/stop.sh` and `store/remove.sh` do that).
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console dev-web-1` shows the boot and the login prompt

@@ -4,7 +4,7 @@ The start set of episode 42 is a half-written solution: copy it into your own fo
 and fill the gaps.
 
 ```sh
-LAB=~/iac-labs/labs/10-capstone
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/10-capstone
 cd ~/capstone                                 # your own folder, with the stack applied
 cp -r $LAB/episodes/ep42/start/. .
 ```

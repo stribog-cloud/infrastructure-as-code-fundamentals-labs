@@ -22,6 +22,9 @@ written by cloud-init (the file `modules/web_stack/cloud-init.yaml`), and it say
 answered. The VMs start from the plain Ubuntu cloud image; to use unit 8's golden image instead, change the default of
 `base_image` in `envs/*/variables.tf` (nginx is installed on first boot only if the image does not have it).
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code episode has a start set: the files

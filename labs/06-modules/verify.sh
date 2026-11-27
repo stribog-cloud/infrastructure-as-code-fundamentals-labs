@@ -73,4 +73,6 @@ done
 check "$first: reaches the internet (NAT)" \
   vm "$first" curl -sI --max-time 15 https://cloud-images.ubuntu.com
 
+[ "$fail" -eq 0 ] ||
+  echo "Something failed? TROUBLESHOOTING.md in the labs repo (section 5: no internet)."
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

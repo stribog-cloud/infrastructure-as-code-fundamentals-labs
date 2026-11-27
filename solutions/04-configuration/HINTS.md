@@ -15,6 +15,7 @@ writes a file; the VM's name is inventory_hostname.
 
 ## Hint 3
 
-Task 1: ansible.builtin.apt with name: ncdu and state: present; task 2:
-ansible.builtin.template from ncdu.conf.j2 to /etc/ncdu.conf; the first line of
-the template is a comment: Managed by Ansible for {{ inventory_hostname }}
+The role has two tasks. Each is a name: and one module call with its arguments, in
+the shape of the nginx role's tasks. The first task installs a package, the second
+writes a file from a template. The template's first line is a comment that uses the
+variable that holds the VM's own name.

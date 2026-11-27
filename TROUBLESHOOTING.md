@@ -191,7 +191,26 @@ apt-mark showhold        # packer and tofu
 If a version is wrong (you installed OpenTofu another way, or released the hold), run
 `bash setup/02-install.sh` again: it puts back the exact versions and the hold.
 
-## 8. Where to ask
+## 8. The errors the course shows, and what each means
+
+Each of these is a planned error: an episode makes it on purpose, shows the message and
+fixes it. If you meet it without meaning to, this is the fix.
+
+| Message (the first line) | Where you meet it | What it means | The fix |
+|---|---|---|---|
+| `Cloud config schema errors: ... not valid YAML` | `cloud-init schema`, unit 1 | an indent in `cloud-init.yaml` is wrong (two spaces per level) | line the keys up, run `cloud-init schema --config-file cloud-init.yaml` again |
+| `Error: Resource instance cannot be destroyed` | `tofu destroy`, unit 3 | a `prevent_destroy` line protects the data volume | delete that line (a real data volume keeps it), then destroy |
+| `No inventory was parsed, only implicit localhost is available` | `ansible-playbook`, unit 4 | Ansible does not know which machines to use | `ansible-playbook -i inventory.ini site.yml` |
+| `Error: Invalid value for variable` | `tofu plan`, unit 5 | a `validation` rule of the variable refuses your value | give a value the rule's message allows, then plan again |
+| `Error: Module not installed` | `tofu validate`, unit 6 | a new `module` block needs its code fetched | `tofu init` |
+| `Error: No valid credential sources found` | `tofu plan`, unit 7 | this terminal has no keys for the state store | `source store/.env`, then plan again |
+| `decryption failed for all provided methods` | `tofu plan`, unit 7 | the state passphrase is wrong | `source store/.env` (it sets `TF_VAR_state_passphrase`) |
+| `Backend initialization required` | `tofu plan`, units 7 to 10 | the backend block changed or is new | `tofu init` (add `-migrate-state` to move existing state) |
+| `Output directory 'output-1' already exists` | `packer build`, unit 8 | Packer never writes over an earlier build | build a new version: `-var version=2` |
+| `Test assertion failed` | `tofu test`, unit 9 | a check in a `.tftest.hcl` file is false: the code or the check is wrong | read the assertion's `error_message`, fix the code, run the test again |
+| `no pg_hba.conf entry for host` | `psql` on a web server, unit 10 | the database does not list this machine as allowed | run the playbook again after the inventory is rebuilt |
+
+## 9. Where to ask
 
 Open an issue in the labs repository, with the lab's name, the command you ran, and the
 text of the error (copy it; do not send a photo):

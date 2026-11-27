@@ -15,6 +15,9 @@ Before you start: unit 1's host setup is done, 5 GiB are free under
 `/var/lib/libvirt`, and `10.20.3.0/24` is free: `ip -4 route` must not show
 `10.20.3.0`.
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code

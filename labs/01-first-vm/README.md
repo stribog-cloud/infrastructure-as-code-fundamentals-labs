@@ -7,6 +7,9 @@ creates is named `first-vm-*`. This folder is the finished, proven lab.
 Before you start: `bash setup/host-check.sh`, `bash setup/02-install.sh` (then log out
 and back in) and `bash setup/03-ubuntu-image.sh`, from the top folder of this repo.
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code
@@ -52,6 +55,22 @@ virsh -c qemu:///system vol-list default
 
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
 plan has four resources and no helper script.
+
+### The order of work: references, and `depends_on` (episode 07)
+
+OpenTofu does not build in the order of the file. It reads what each block refers to: the
+domain uses the disk volume and the cloud-init volume, so those are built first, and a
+destroy runs backwards. These references are the arrows of the dependency graph:
+
+```sh
+# after tofu init: one line for every arrow; "A -> B" means B is built before A
+tofu graph | grep -- '->'
+```
+
+When one resource needs another but never mentions it (a rule that must exist before a
+VM starts, say), a `depends_on = [libvirt_domain.web]` line adds the arrow by hand. This
+lab needs none: every order here follows from a reference. Use `depends_on` rarely, with a
+comment that says why (the OpenTofu documentation, "depends_on", has the rules).
 
 ### A change is shown as `~`: it is not "no restart" (episode 10)
 

@@ -42,4 +42,6 @@ check "web-2: web-1 resolves to its address"          vm getent hosts web-1
 check "web-2: ping web-1 by name"                     vm ping -c 2 -W 2 web-1
 check "web-2: web-1's page, by name"                  vm curl -fs http://web-1
 
+[ "$fail" -eq 0 ] ||
+  echo "Something failed? TROUBLESHOOTING.md in the labs repo (section 5: no internet)."
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

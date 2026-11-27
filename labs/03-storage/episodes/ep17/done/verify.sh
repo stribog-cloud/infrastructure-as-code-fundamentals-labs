@@ -62,4 +62,6 @@ check "web-1: /data is writable (with sudo)"      data_writable
 ip=$ip2
 check "web-2: has no data disk"                   no_vdb
 
+[ "$fail" -eq 0 ] ||
+  echo "Something failed? TROUBLESHOOTING.md in the labs repo (section 5: no internet)."
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

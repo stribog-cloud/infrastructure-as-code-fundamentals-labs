@@ -4,9 +4,9 @@
 # machine and decrypts it when it reads it: the store only ever holds ciphertext.
 #
 # key_provider pbkdf2: turns a passphrase into an encryption key. method aes_gcm: the
-# cipher that uses the key. state: encrypt the state with that method. The passphrase is
-# the input variable passphrase, read from the environment (TF_VAR_state_passphrase) after
-# source store/.env: it is never written in a .tf file.
+# cipher that uses the key. state: encrypt the state with that method. The passphrase
+# is the input variable passphrase, read from the environment (TF_VAR_state_passphrase)
+# after source store/.env: it is never written in a .tf file.
 #
 # Migration: while the state in the store is still plain JSON, the state block names a
 # fallback (the plain method, used to read the old state once), and the method

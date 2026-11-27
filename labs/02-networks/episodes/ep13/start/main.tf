@@ -176,7 +176,7 @@ resource "libvirt_domain" "web_2" {
         model  = { type = "virtio" }
         source = { network = { network = libvirt_network.lab.name } }
 
-        # TYPE HERE (3): the card's MAC address, the same as the reservation in network.tf
+        # TYPE HERE (3): the card's MAC address, as in the reservation (network.tf)
         wait_for_ip = { source = "lease", network = "10.20.2.0/24" }
       },
     ]

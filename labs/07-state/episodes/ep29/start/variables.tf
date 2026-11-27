@@ -38,9 +38,9 @@ variable "ssh_public_key_file" {
   default     = "lab_key.pub"
 }
 
-# A stand-in for a secret (a token, a password), to see what "sensitive" does and what it
-# does not do. The default is a made-up value for this lab: never put a real secret in a
-# default or in a .tfvars file that goes into git.
+# A stand-in for a secret (a token, a password), to see what "sensitive" does and what
+# it does not do. The default is a made-up value for this lab: never put a real secret
+# in a default or in a .tfvars file that goes into git.
 variable "demo_token" {
   description = "A made-up token, to see where a sensitive value shows up"
   type        = string

@@ -126,4 +126,6 @@ for e in $envs; do
   done
 done
 
+[ "$fail" -eq 0 ] ||
+  echo "Something failed? TROUBLESHOOTING.md in the labs repo (section 5: no internet)."
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

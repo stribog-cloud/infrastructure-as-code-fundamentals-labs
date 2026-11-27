@@ -8,6 +8,9 @@ Then the running VMs of unit 5 are moved into the module without rebuilding anyt
 and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `10.20.6.0/24` so that it does not clash
 with unit 5's. Everything it creates is named `mod-*`.
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code episode has a
@@ -100,6 +103,32 @@ tofu validate
 cd ..
 ```
 
+```sh
+# 6. Moving a pin on purpose. bump/ is a tiny folder that holds only a provider pin
+#    (0.9.8, one release behind the labs): nothing is built, only tofu init runs.
+cp -r $LAB/bump .
+cd bump
+# Installing dmacvicar/libvirt v0.9.8; the lock file .terraform.lock.hcl is written
+tofu init
+cp .terraform.lock.hcl lock-before.hcl
+sed -i 's/"0.9.8"/"0.9.9"/' versions.tf       # the on-purpose bump: edit the pin
+# Error: ... locked provider ... 0.9.8 does not match configured version constraint
+# 0.9.9; must use tofu init -upgrade to allow selection of new versions
+tofu init
+# Installing dmacvicar/libvirt v0.9.9; the lock file is rewritten
+tofu init -upgrade
+# the lock file in git says exactly what changed: the version line and the hashes
+diff lock-before.hcl .terraform.lock.hcl
+cd ..
+```
+
+The pin in `versions.tf` says what you accept, and `.terraform.lock.hcl` records what was
+installed (version and checksums). `tofu init` never moves a locked provider by itself;
+`tofu init -upgrade` does, within the pin. A real project changes the pin on purpose,
+runs `tofu init -upgrade`, reads `git diff .terraform.lock.hcl`, re-runs its plan and its
+tests, and only then commits the new lock file. The labs ship no lock file, so each
+learner's first `tofu init` writes one; a team commits it.
+
 In the lab the module is local: `source = "./modules/vm"`. A team that shares a module keeps it in a git repository
 and names a tag in `?ref=`: the code then gets the module as it was at that tag, and a later change to the module
 cannot reach it until the ref is changed on purpose. `pinned/main.tf` is such a source (`git::` says it is a git
@@ -117,6 +146,7 @@ A worked solution is in `$LAB/../../solutions/06-modules/` at the top of this re
 tofu destroy
 rm ansible/inventory.ini                      # generated files
 rm -r pinned/.terraform pinned/.terraform.lock.hcl
+rm -r bump                                    # the throwaway folder of step 6
 virsh -c qemu:///system list --all            # no mod-* VMs
 virsh -c qemu:///system vol-list default      # no mod-* volumes
 virsh -c qemu:///system net-list --all        # no mod-net

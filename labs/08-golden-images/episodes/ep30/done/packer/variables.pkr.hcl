@@ -11,12 +11,16 @@ variable "cloud_image" {
   default     = "file:///var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
 }
 
-# The checksum list of the dated release folder that setup/03-ubuntu-image.sh downloads
-# from (the moving "release/" folder changes every few weeks).
-variable "cloud_image_checksum" {
-  description = "Ubuntu's checksum list; Packer finds the line for the image file"
+# The dated release folder that setup/03-ubuntu-image.sh downloads from (the moving
+# "release/" folder changes every few weeks). Its checksum list names the image file.
+variable "cloud_image_release" {
+  description = "Ubuntu's dated release folder; Packer reads SHA256SUMS in it"
   type        = string
-  default     = "file:https://cloud-images.ubuntu.com/releases/26.04/release-20261108/SHA256SUMS"
+  default     = "https://cloud-images.ubuntu.com/releases/26.04/release-20261108"
+}
+
+locals {
+  cloud_image_checksum = "file:${var.cloud_image_release}/SHA256SUMS"
 }
 
 variable "ssh_timeout" {

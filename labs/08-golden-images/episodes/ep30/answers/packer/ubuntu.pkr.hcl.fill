@@ -1,7 +1,7 @@
 source "qemu" "ubuntu" {
 @@
   iso_url          = var.cloud_image
-  iso_checksum     = var.cloud_image_checksum
+  iso_checksum     = local.cloud_image_checksum
   disk_image       = true
 @@
   accelerator = "kvm"

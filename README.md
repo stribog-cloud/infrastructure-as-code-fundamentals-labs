@@ -28,6 +28,13 @@ bash setup/04-ansible.sh
 
 Something failed? Read [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+**An editor.** The labs ask you to type into files: use `nano` (it is on Ubuntu already):
+`nano main.tf` opens a file, `Ctrl+O` then Enter saves, `Ctrl+X` leaves. Any editor that saves
+plain text is fine; the course shows `nano`.
+
+**Time.** Plan for about 15 to 20 hours in all, with pauses: each episode is 10 to 12
+minutes, and the practice at the end of a unit takes 30 to 60 minutes on its own.
+
 **OpenTofu and Packer are held on purpose.** The labs ask for exactly OpenTofu 1.13.10
 and Packer 1.16.3, so `setup/02-install.sh` installs those versions and tells apt to
 keep them (`apt-mark hold`). A routine `sudo apt upgrade`, or the desktop's Software

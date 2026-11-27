@@ -7,6 +7,9 @@ behind OpenTofu's back (**drift**), a plan finds it, and the apply that repairs 
 a second run, in a second terminal, is refused. The network moves to `10.20.7.0/24` so that it does not clash with
 unit 6's. Everything it creates is named `state-*`.
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code episode has a

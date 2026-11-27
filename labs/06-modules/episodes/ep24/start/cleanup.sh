@@ -7,7 +7,7 @@
 #   2. if this lab has state, tofu destroy -auto-approve (.);
 #   3. removes those libvirt objects if they are still there;
 #   4. removes the files this lab generates: ansible/inventory.ini, pinned/.terraform,
-#      pinned/.terraform.lock.hcl;
+#      pinned/.terraform.lock.hcl, and the files bump/ makes;
 #   5. prints the leftover check and exits 1 if anything is left.
 # It never touches the shared Ubuntu base image or your lab_key. Safe to run
 # again.
@@ -30,7 +30,8 @@ done
 networks=("$name-net")
 pools=()
 files=()
-generated=(ansible/inventory.ini pinned/.terraform pinned/.terraform.lock.hcl)
+generated=(ansible/inventory.ini pinned/.terraform pinned/.terraform.lock.hcl
+  bump/.terraform bump/.terraform.lock.hcl bump/lock-before.hcl)
 
 present() {   # present KIND NAME [POOL]: does this exact object exist?
   case $1 in

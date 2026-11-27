@@ -18,6 +18,9 @@ you (the host) --> lb 10.20.10.10 (front, NAT)
 Everything this lab creates is named `cap-*`. The state is in the store from unit 7, under the key
 `unit10/terraform.tfstate`.
 
+Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
+section 8 lists the errors the course shows on purpose.
+
 ## Follow the episodes in your own folder
 
 Work in an empty folder, not in this one (the finished files are here). Each code episode has a start set: a complete

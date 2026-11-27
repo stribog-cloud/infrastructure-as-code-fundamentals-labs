@@ -78,6 +78,7 @@ The practice task: QA needs a second web server in dev. Add `"web-2"` to `web` i
 `tofu -chdir=envs/dev test`: it fails, because the dev test says dev has exactly one web server. That is the test doing its job.
 The change is deliberate, so change the test to say two (`dev_has_one_web_server` in `envs/dev/tests/dev.tftest.hcl`), run
 the test again (it passes), then apply dev (the plan adds one VM and leaves the network alone). Prod must not change.
+A worked solution is in `solutions/09-environments/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

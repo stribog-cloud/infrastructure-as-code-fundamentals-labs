@@ -86,6 +86,7 @@ Never on a lock that a running apply holds.
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
 and repair it with OpenTofu.
+A worked solution is in `solutions/07-state/` at the top of this repo: try the task first.
 
 ```sh
 virsh -c qemu:///system shutdown state-web-2  # after the state has moved to the new key

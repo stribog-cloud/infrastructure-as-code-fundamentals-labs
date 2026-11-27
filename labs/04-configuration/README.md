@@ -61,6 +61,7 @@ cd ..
 The practice task: write a second role, `ncdu`, in `ansible/roles/ncdu/`. It installs the package `ncdu` and puts
 a config file `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the nginx role).
 Add it to `ansible/site.yml`. Run the playbook twice: the second run must report `changed=0`.
+A worked solution is in `solutions/04-configuration/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

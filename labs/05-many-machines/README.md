@@ -68,6 +68,7 @@ tofu plan -var 'web=["a","b","c","d","e"]'    # Error: Invalid value for variabl
 The practice task: change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable only
 (`fleet.auto.tfvars` or the default in `variables.tf`; `main.tf` stays as it is), and change the validation rule so
 that it refuses a fourth VM. Apply it, make a new inventory, and run the playbook.
+A worked solution is in `solutions/05-many-machines/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

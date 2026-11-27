@@ -83,6 +83,7 @@ This shows the pattern, not a production database: backups, TLS and monitoring a
 The practice task: add a third web server through the variable only (`web` in `variables.tf`: add `"web-3"`), apply,
 write the inventory again and run the playbook again. The load balancer and `pg_hba.conf` are written from the
 inventory, so both take in `web-3` without any other change. `./check.sh` then checks all three in turn.
+A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
 
 ```sh
 # type yes: Destroy complete! Resources: 22 destroyed

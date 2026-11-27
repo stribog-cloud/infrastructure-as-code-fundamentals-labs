@@ -73,6 +73,7 @@ The practice task: build version 2 of the image with one extra package, `tree`, 
 `apt-get install` line in `packer/ubuntu.pkr.hcl`, build with `-var version=2`, copy it as for v1, change the default of
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
+A worked solution is in `solutions/08-golden-images/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

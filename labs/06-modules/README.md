@@ -74,6 +74,7 @@ repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
 the root module prints as the output `jump_hostname`. Apply it.
+A worked solution is in `solutions/06-modules/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

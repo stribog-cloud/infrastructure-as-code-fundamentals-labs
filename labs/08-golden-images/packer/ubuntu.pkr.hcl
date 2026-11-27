@@ -59,11 +59,6 @@ source "qemu" "ubuntu" {
   EOT
 }
 
-# The command that installs the packages, without any question asked.
-locals {
-  install = "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y"
-}
-
 # The build: what happens inside the machine, step by step.
 build {
   sources = ["source.qemu.ubuntu"]

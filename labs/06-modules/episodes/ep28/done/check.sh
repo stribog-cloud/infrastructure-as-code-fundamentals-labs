@@ -70,6 +70,7 @@ hostname_output() { grep -qE '^output "hostname"' modules/vm/outputs.tf; }
 root_prints_it() { [ "$(tofu output -raw jump_hostname)" = jump ]; }
 jump_answers() {
   local ip; ip=$(jump_ip); [ -n "$ip" ] || return 1
+  # LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh); never for real.
   [ "$(ssh -i lab_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
     -o ConnectionAttempts=60 "learner@$ip" hostname)" = jump ]

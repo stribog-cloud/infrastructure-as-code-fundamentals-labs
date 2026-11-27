@@ -78,6 +78,7 @@ web2_answers() {
   local ip
   ip=$(tofu output -json web_ips | jq -r '.["web-2"]')
   { [ -n "$ip" ] && [ "$ip" != null ]; } || return 1
+  # LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh); never for real.
   [ "$(ssh -i lab_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
     -o ConnectionAttempts=60 "learner@$ip" hostname)" = web-2 ]

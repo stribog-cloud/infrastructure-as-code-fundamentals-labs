@@ -7,6 +7,8 @@ terraform {
     bucket = "tfstate"
     # TYPE HERE (1): the key: this demo's own state object
 
+    # LAB SHORTCUT: the store listens on plain http, on this computer only. A real state
+    # store is an encrypted, versioned bucket reached over https.
     endpoints = { s3 = "http://127.0.0.1:7070" }
     region    = "us-east-1"
 

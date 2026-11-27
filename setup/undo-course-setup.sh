@@ -88,6 +88,8 @@ if [ "$packages" = yes ]; then
   echo "       /usr/share/keyrings/hashicorp-archive-keyring.gpg"
 fi
 echo "It will not touch:"
+# LAB SHORTCUT: the libvirt group (root-equivalent on this computer) came from
+# setup/02-install.sh; leaving it is left to you, so it is only explained here.
 echo "  - your libvirt and kvm group membership (to leave the groups yourself:"
 echo "      sudo gpasswd -d \$USER libvirt; sudo gpasswd -d \$USER kvm)"
 echo "  - QEMU, libvirt, git, xorriso and the other tools (sudo apt remove them"

@@ -25,9 +25,9 @@ cp ansible/site.yml "$backup"/site.yml
 apply() { (cd ansible && ansible-playbook -i inventory.ini site.yml 2>&1 | tail -n 4); }
 reset() {
   (cd ansible && ansible web -i inventory.ini -b -m ansible.builtin.apt \
-    -a "name=ncdu state=absent purge=true" 2>&1 | tail -n 2
+    -a "name=ncdu state=absent purge=true" > /dev/null 2>&1
    ansible web -i inventory.ini -b -m ansible.builtin.file \
-    -a "path=/etc/ncdu.conf state=absent" 2>&1 | tail -n 2)
+    -a "path=/etc/ncdu.conf state=absent" > /dev/null 2>&1)
 }
 # run_check <title> <expected-FAIL-labels-file|none>
 run_check() {

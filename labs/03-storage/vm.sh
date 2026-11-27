@@ -4,14 +4,10 @@
 # Works in bash and zsh. Run it from the lab folder.
 
 vm() {
-  # -i lab_key                   log in with the private key we generated
-  # StrictHostKeyChecking=no     do not ask "are you sure?" on first connect
-  # UserKnownHostsFile=/dev/null do not save the host key (the VM is throwaway)
-  # LogLevel=ERROR               hide the "Permanently added" warning
-  # These host-key options are fine for a throwaway lab, never for real servers.
-  ssh -i lab_key \
-    -o StrictHostKeyChecking=no \
-    -o UserKnownHostsFile=/dev/null \
-    -o LogLevel=ERROR \
-    "learner@$ip" "$@"
+  # LAB SHORTCUT: no host-key check and no known_hosts file. Lab VMs are rebuilt on
+  # the same address with new host keys, which ssh would refuse. Never for real servers.
+  local opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
+  # -i lab_key     log in with the private key we generated
+  # LogLevel=ERROR hide the "Permanently added" warning
+  ssh -i lab_key "${opts[@]}" -o LogLevel=ERROR "learner@$ip" "$@"
 }

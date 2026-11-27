@@ -1,0 +1,34 @@
+#cloud-config
+users:
+  - name: learner
+    shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo, so the lab never asks for a password. On real
+    # servers sudo asks, or its rules name the commands that are allowed.
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+packages:
+  - nginx
+
+write_files:
+  - path: /var/www/html/index.html
+    content: |
+      <h1>Hello from ${hostname}</h1>
+
+runcmd:
+  - systemctl enable --now nginx
+%{ if data_disk ~}
+
+# The data disk (vdb): make an ext4 filesystem labelled "data", only
+# if the disk has none yet. partition: auto is the safe line. When a
+# VM is rebuilt, the old filesystem is found and kept. Never use
+# "partition: none" or "overwrite: true" here: they format the disk
+# again and the data is gone.
+# TYPE HERE (5): the fs_setup block: ext4, label data, /dev/vdb, partition auto
+
+# Mount it at /data now and at every boot. nofail: the VM still boots
+# if the disk is missing.
+mounts:
+  - [LABEL=data, /data, ext4, "defaults,nofail", "0", "2"]
+%{ endif ~}

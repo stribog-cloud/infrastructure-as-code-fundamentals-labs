@@ -1,21 +1,51 @@
 # Unit 3 lab: a data disk that outlives its VM
 
-Starts from unit 2's folder. Adds a second disk to `web-1`: a data disk of its own (2 GiB), in a storage pool of its
-own, formatted and mounted at `/data` by cloud-init. Rebuild `web-1` and the data on the disk is still there.
-The network moves to `10.20.3.0/24` so that it does not clash with unit 2's. Everything it creates is named `storage-*`.
+Starts from unit 2's folder. Adds a second disk to `web-1`: a data disk of its own
+(2 GiB), in a storage pool of its own, formatted and mounted at `/data` by cloud-init.
+Rebuild `web-1` and the data on the disk is still there. The network moves to
+`10.20.3.0/24` so that it does not clash with unit 2's. Everything it creates is named
+`storage-*`. This folder is the finished, proven lab.
 
-What changed from unit 2: new `storage.tf` (pool of type `dir`, the data volume); `web-1` has a second `disks` entry
-(`vdb`); `cloud-init.yaml` gains `fs_setup` and `mounts`, for `web-1` only; variable `data_disk_gib`; `verify.sh`
-checks the disk; `check.sh` is the practice check.
+What changed from unit 2: new `storage.tf` (pool of type `dir`, the data volume);
+`web-1` has a second `disks` entry (`vdb`); `cloud-init.yaml` gains `fs_setup` and
+`mounts`, for `web-1` only; variable `data_disk_gib`; `verify.sh` checks the disk;
+`check.sh` is the practice check.
 
-Before you start: unit 1's host setup is done, 5 GiB are free under `/var/lib/libvirt`, and `10.20.3.0/24` is free:
-`ip -4 route` must not show `10.20.3.0`.
+Before you start: unit 1's host setup is done, 5 GiB are free under
+`/var/lib/libvirt`, and `10.20.3.0/24` is free: `ip -4 route` must not show
+`10.20.3.0`.
+
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code
+episode has a start set: the files with gaps (`TYPE HERE` lines) that you fill, and
+every ready-made file the episode needs. Delete a `TYPE HERE` line after you typed its
+lines. The finished files are in `episodes/epNN/done`, the typed lines in
+`episodes/epNN/answers`.
 
 ```sh
+LAB=~/iac-labs/labs/03-storage                # the lab in your clone of this repo
+mkdir -p ~/storage && cd ~/storage
+cp -r $LAB/episodes/ep15/start/. .            # episode 15
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
+it holds every file the earlier episodes built, so you continue from a known state.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 15 | `ep15` | the pool and the volume, web-1's second disk, `fs_setup` |
+| 16 | `ep16` | the `lifecycle` block of the data volume |
+| 17 | `ep17` | the practice task (below); `check.sh` comes ready-made |
+
+## Commands
+
+```sh
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init
 tofu test                                     # plan-only checks, nothing is created
-# Plan: 11 to add, 0 to change, 0 to destroy
+# Plan: 11 to add, 0 to change, 0 to destroy (unit 2: 9; the pool and the volume)
 tofu plan
 tofu apply                                    # type yes
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
@@ -37,18 +67,75 @@ vm cat /data/proof.txt                        # still: written before the rebuil
 virsh -c qemu:///system blockresize storage-web-1 vdb 4G
 vm sudo resize2fs /dev/vdb
 vm df -h /data                                # about 3.9G
-# No changes: storage.tf ignores the size after creation
-tofu plan -var data_disk_gib=4
+# Without `ignore_changes` in storage.tf this plan would show the size change
+tofu plan -var data_disk_gib=4                # No changes
+```
 
-./check.sh                                    # the practice check: RESULT: PASS
-tofu destroy                                  # type yes: the data disk goes too
+## Planned error (episode 16): prevent_destroy
+
+Add `prevent_destroy = true` to the `lifecycle` block of the data volume and run
+`tofu destroy`: it stops at the plan with `Error: Instance cannot be destroyed` and
+nothing is deleted. The fixture is `episodes/ep16/error/` (the broken `storage.tf`,
+the real output in `expected.txt`, the fix in `fix.txt`). A real data volume keeps
+this line; the lab does not, so that `tofu destroy` and `./cleanup.sh` work.
+
+## Practice (episode 17)
+
+Give `web-2` its own data disk, rebuild it, and grow the disk:
+
+1. In `storage.tf` add the volume `libvirt_volume.data_2` (1 GiB, the same pool, name
+   `storage-web-2-data.qcow2`). In `main.tf` give `web-2` a second disk entry for it
+   and set `data_disk = true` for `web-2`.
+2. Build `web-2` anew with its disk, with the `-replace` flags of episode 16 (for
+   `libvirt_volume.web_2_disk` and `libvirt_domain.web_2`): a plain `tofu apply` would
+   attach the disk to the running VM, and cloud-init formats a disk only on a new OS
+   disk. Read the plan first and predict its summary line.
+3. On `web-2`: write `/data/proof.txt` and run `sync`. In `before.txt` (lab folder) save
+   three lines: the output of `virsh -c qemu:///system domuuid storage-web-2`, the proof
+   text, and web-1's data filesystem UUID (`sudo blkid -s UUID -o value /dev/vdb` on
+   web-1).
+4. Rebuild `web-2` and its OS disk only, with the same `-replace` flags. Grow its data
+   disk to 2 GiB (`blockresize`, then `resize2fs`).
+5. `./check.sh`. It fails on an untouched lab, with a hint under every FAIL.
+
+Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
+`solutions/03-storage/HINTS.md`). A worked solution is in `solutions/03-storage/`: try
+the task first.
+
+## Lab shortcuts
+
+Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one carries a
+`LAB SHORTCUT:` comment where it sits.
+
+| Habit | Where | The real way |
+|---|---|---|
+| Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
+| No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
+| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+
+## Clean up
+
+`./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
+every `storage-*` VM, volume, network and pool that is left (the pool's folder too),
+deletes `before.txt`, and lists what remains. If `prevent_destroy` is still in
+`storage.tf` it removes that line first and says so. It never touches the Ubuntu image
+or `lab_key`. By hand: `tofu destroy` (type yes: the data disk goes too).
+
+```sh
 virsh -c qemu:///system pool-list --all       # no storage-data
 virsh -c qemu:///system vol-list default      # no storage-* volumes
 virsh -c qemu:///system list --all            # no storage-web-1, storage-web-2
 ```
 
-Why `sync`: a rebuild switches the old VM off like pulling the plug. A file still waiting in the VM's memory is lost,
-a file on the disk is not.
-"Survives" means survives the VM, not `tofu destroy`: destroy removes the data disk, its pool and the pool's folder.
-`virsh vol-resize` is not for a disk that a running VM uses; `virsh blockresize` is.
-If a VM fails to start, an unfinished copy of it can stay defined: `virsh -c qemu:///system undefine storage-web-1 --nvram`.
+Why `sync`: a rebuild switches the old VM off like pulling the plug. A file still
+waiting in the VM's memory is lost, a file on the disk is not.
+"Survives" means survives the VM, not `tofu destroy`: destroy removes the data disk,
+its pool and the pool's folder. `virsh vol-resize` is not for a disk that a running VM
+uses; `virsh blockresize` is. If a VM fails to start, an unfinished copy of it can stay
+defined: `virsh -c qemu:///system undefine storage-web-1 --nvram`.
+
+## Tests of the lab itself
+
+`tests/skeleton.sh` (start sets plus answers equal the finished files),
+`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
+practice check tells right from wrong) and `tofu test`.

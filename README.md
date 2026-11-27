@@ -11,11 +11,10 @@ with KVM and OpenTofu should work, but they are not covered. macOS and Windows a
 ```sh
 # episode 00: git comes first, because you need it to get this folder
 sudo apt install -y git
-# clone into your home folder: every lab README says
-# LAB=~/infrastructure-as-code-fundamentals-labs/labs/NN-...
-cd ~
-git clone https://github.com/stribog-cloud/infrastructure-as-code-fundamentals-labs.git
-cd infrastructure-as-code-fundamentals-labs
+# clone into ~/iac-labs: every lab README says LAB=~/iac-labs/labs/NN-...
+git clone \
+  https://github.com/stribog-cloud/infrastructure-as-code-fundamentals-labs.git ~/iac-labs
+cd ~/iac-labs
 
 bash setup/host-check.sh        # episode 00: eight checks, read-only, no password
 # episode 02: OpenTofu, Packer, QEMU, libvirt and the small tools; then log out and in

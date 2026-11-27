@@ -92,7 +92,7 @@ build_fake() {
     touch "$fake/domain/$b" "$fake/network/$b-net" "$fake/volume/default/$b-disk.qcow2"
   done
   for p in "${pools[@]}" ; do touch "$fake/volume/$p/${p}-mine.qcow2"; done
-  touch "$fake/volume/default/ubuntu-26.04-server-cloudimg-amd64.img"
+  touch "$fake/volume/default/ubuntu-26.04-cloudimg-20261108.img"
   for b in dev-pool config-datastore storage-datastore; do
     echo "/srv/$b" > "$fake/pool/$b"; mkdir -p "$fake/volume/$b"
   done
@@ -124,7 +124,7 @@ bystanders_left() {   # 0 when every look-alike is still there
   for p in dev-pool config-datastore storage-datastore; do
     [ -e "$fake/pool/$p" ] || { echo "gone: pool $p"; missing=1; }
   done
-  [ -e "$fake/volume/default/ubuntu-26.04-server-cloudimg-amd64.img" ] ||
+  [ -e "$fake/volume/default/ubuntu-26.04-cloudimg-20261108.img" ] ||
     { echo "gone: the base image"; missing=1; }
   [ -e "$fake/images/mine.qcow2" ] && [ -e "$fake/images/golden-ubuntu-26.04-v9.qcow2" ] ||
     { echo "gone: an image file that is not this unit's"; missing=1; }

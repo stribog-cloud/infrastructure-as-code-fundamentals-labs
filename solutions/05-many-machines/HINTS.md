@@ -6,7 +6,7 @@ Try for 15 minutes before you open hint 1, and wait again before the next one.
 ## Hint 1
 
 The check wants three machines named app-1 to app-3, a limit of three, and a rule
-that refuses a fleet of one.
+that refuses a memory outside 512 to 4096.
 
 ## Hint 2
 
@@ -15,5 +15,6 @@ a second block in the same variable.
 
 ## Hint 3
 
-The second block has the shape of the first: a condition that compares
-length(var.web) with a number, and an error_message that says what is wrong.
+The second rule has the shape of the first one: a condition that compares a value
+with numbers (here the variable memory_mib, in its own validation block), and an
+error_message that says what is wrong.

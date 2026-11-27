@@ -34,7 +34,7 @@ variable "base_image" {
   # The plain Ubuntu cloud image, or a golden image from unit 8.
   description = "Disk image the VM disks start from"
   type        = string
-  default     = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  default     = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }
 
 variable "ssh_public_key_file" {

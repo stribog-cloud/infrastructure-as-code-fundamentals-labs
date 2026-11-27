@@ -21,7 +21,7 @@ compare with `diff` against the finished file.
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/07-state
+LAB=~/iac-labs/labs/07-state
 mkdir -p ~/state && cd ~/state
 cp -r $LAB/episodes/ep29/start/. .            # episode 29: the backend block
 ```

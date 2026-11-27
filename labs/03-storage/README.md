@@ -28,7 +28,7 @@ lines. The finished files are in `episodes/epNN/done`, the typed lines in
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/03-storage
+LAB=~/iac-labs/labs/03-storage
 mkdir -p ~/storage && cd ~/storage
 cp -r $LAB/episodes/ep15/start/. .            # episode 15
 ```

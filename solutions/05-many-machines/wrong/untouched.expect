@@ -7,4 +7,4 @@ app-3: answers over ssh by name (vm app-3)
 app-3: page says Hello from app-3
 a fourth VM is refused by the validation rule
 without app-2: only app-2's 4 objects would be destroyed
-a single name is refused by a second rule (at least two)
+a memory of 8192 MiB is refused by a second rule (512 to 4096)

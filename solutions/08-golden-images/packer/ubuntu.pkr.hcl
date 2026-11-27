@@ -23,7 +23,7 @@ packer {
 # ssh_private_key_file are how Packer gets in.
 source "qemu" "ubuntu" {
   iso_url          = var.cloud_image
-  iso_checksum     = local.cloud_image_checksum
+  iso_checksum     = var.cloud_image_checksum
   disk_image       = true
   use_backing_file = false
   format           = "qcow2"

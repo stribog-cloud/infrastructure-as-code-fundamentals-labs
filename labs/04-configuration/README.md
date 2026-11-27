@@ -28,7 +28,7 @@ the ready-made files that episode needs. It also holds the finished files
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/04-configuration
+LAB=~/iac-labs/labs/04-configuration
 mkdir -p ~/config-lab && cd ~/config-lab
 cp -r $LAB/episodes/ep18/start/. .            # episode 18
 ```

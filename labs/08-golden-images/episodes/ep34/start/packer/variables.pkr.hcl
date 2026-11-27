@@ -8,19 +8,15 @@ variable "version" {
 variable "cloud_image" {
   description = "The Ubuntu 26.04 cloud image from unit 1 (setup/03-ubuntu-image.sh)"
   type        = string
-  default     = "file:///var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  default     = "file:///var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }
 
-# The dated release folder that setup/03-ubuntu-image.sh downloads from (the moving
-# "release/" folder changes every few weeks). Its checksum list names the image file.
-variable "cloud_image_release" {
-  description = "Ubuntu's dated release folder; Packer reads SHA256SUMS in it"
+# The SHA256 of the image file: the same value setup/03-ubuntu-image.sh checks (build
+# release-20261108). Packer refuses an image whose checksum differs.
+variable "cloud_image_checksum" {
+  description = "SHA256 of the Ubuntu cloud image file"
   type        = string
-  default     = "https://cloud-images.ubuntu.com/releases/26.04/release-20261108"
-}
-
-locals {
-  cloud_image_checksum = "file:${var.cloud_image_release}/SHA256SUMS"
+  default     = "7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9"
 }
 
 variable "ssh_timeout" {

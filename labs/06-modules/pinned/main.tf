@@ -12,5 +12,5 @@ module "web" {
   hostname   = "web"
   network    = "pinned-net"
   user_data  = "#cloud-config"
-  base_image = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  base_image = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }

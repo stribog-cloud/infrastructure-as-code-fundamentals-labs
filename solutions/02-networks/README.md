@@ -11,7 +11,7 @@ changed and no `mac` line) and `outputs.tf` (the output `web_3_ip`). From your l
 folder:
 
 ```sh
-patch -p1 < ~/infrastructure-as-code-fundamentals-labs/solutions/02-networks/solution.patch
+patch -p1 < ~/iac-labs/solutions/02-networks/solution.patch
 tofu plan                                     # Plan: 4 to add, 0 to change, ...
 tofu apply                                    # type yes
 ./check.sh                                    # RESULT: PASS

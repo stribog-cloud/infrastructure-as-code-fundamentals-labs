@@ -11,7 +11,7 @@ Copy the files over yours with `cp`, from your lab folder (the path is the top f
 your clone of this repo):
 
 ```sh
-S=~/infrastructure-as-code-fundamentals-labs/solutions/08-golden-images
+S=~/iac-labs/solutions/08-golden-images
 cp $S/packer/ubuntu.pkr.hcl packer/ubuntu.pkr.hcl
 cp $S/variables.tf variables.tf
 ```

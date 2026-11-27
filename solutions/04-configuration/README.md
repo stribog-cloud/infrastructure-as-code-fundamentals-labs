@@ -10,7 +10,7 @@ Copy the files over yours with `cp`, from your lab folder (the path is the top f
 of this repo):
 
 ```sh
-S=~/infrastructure-as-code-fundamentals-labs/solutions/04-configuration
+S=~/iac-labs/solutions/04-configuration
 cp -r $S/ansible/roles/ncdu ansible/roles/
 cp $S/ansible/site.yml ansible/site.yml
 ```

@@ -18,23 +18,23 @@ variable "web" {
     condition     = length(var.web) >= 1 && length(var.web) <= 3
     error_message = "The fleet must have 1 to 3 web servers: this host fits at most 3."
   }
-
-  validation {
-    condition     = length(var.web) >= 2
-    error_message = "A fleet needs at least 2 web servers."
-  }
 }
 
 variable "memory_mib" {
   description = "Memory of each VM, in MiB"
   type        = number
   default     = 1024
+
+  validation {
+    condition     = var.memory_mib >= 512 && var.memory_mib <= 4096
+    error_message = "Memory must be 512 to 4096 MiB: the host fits at most four VMs."
+  }
 }
 
 variable "base_image" {
   description = "Ubuntu cloud image, the read-only backing file of the VM disks"
   type        = string
-  default     = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  default     = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }
 
 variable "ssh_public_key_file" {

@@ -19,7 +19,7 @@ variables {
   web            = ["web-1"]
   memory_mib     = 1024
   vcpu           = 1
-  base_image     = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  base_image     = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
   ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForTestsOnly tests-only"
 }
 

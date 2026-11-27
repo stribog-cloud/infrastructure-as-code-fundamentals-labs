@@ -21,8 +21,8 @@ images=/var/lib/libvirt/images
 # builds. Nothing else is touched, not even a VM or disk that merely starts the same
 # way. (If you changed var.name or a machine name, tofu destroy still removes those;
 # only the sweep below goes by this list.)
-# dev and prod: the two environments; itest: the apply test of episode 40; ws-default
-# and ws-test: the networks of the workspaces demo (episode 37).
+# dev and prod: the two environments; itest: the apply test of episode 37; ws-default
+# and ws-test: the networks of the workspaces demo (episode 34).
 domains=()
 volumes=()
 networks=(ws-default ws-test)
@@ -123,29 +123,11 @@ for e in dev prod; do
   fi
 done
 echo "== workspaces demo"
-if [ -d workspaces-demo/.terraform ] && [ -f store/.env ]; then
-  (
-    cd workspaces-demo || exit 1
-    for w in $(tf workspace list 2> /dev/null | tr -d '* ' | grep -v '^$'); do
-      tf workspace select "$w" > /dev/null 2>&1
-      tf destroy -auto-approve -input=false > /dev/null 2>&1 &&
-        echo "destroyed the demo in workspace $w"
-    done
-    tf workspace select default > /dev/null 2>&1
-    for w in $(tf workspace list 2> /dev/null | tr -d '* ' | grep -v '^default$'); do
-      tf workspace delete -force "$w" > /dev/null 2>&1 && echo "deleted workspace $w"
-    done
-  )
+if [ -x workspaces-demo/cleanup.sh ]; then
+  workspaces-demo/cleanup.sh --yes
 fi
 echo "== exact libvirt objects of this unit"
 sweep
-echo "== demo state objects in the store"
-if [ -f store/.env ] && store/ls.sh > /dev/null 2>&1; then
-  for key in $(store/ls.sh | awk '/workspaces-demo/ {print $2}'); do
-    ( source store/lib.sh; s3 DELETE "$BUCKET/$key" -o /dev/null ) &&
-      echo "removed $key from the store"
-  done
-fi
 echo "== generated files"
 for f in "${generated[@]}"; do [ -e "$f" ] && rm -rf -- "$f" && echo "removed $f"; done
 echo "== stale state"

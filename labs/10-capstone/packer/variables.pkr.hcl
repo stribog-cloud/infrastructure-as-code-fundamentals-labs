@@ -26,21 +26,13 @@ variable "services_off" {
 variable "cloud_image" {
   description = "The Ubuntu 26.04 cloud image from unit 1 (setup/03-ubuntu-image.sh)"
   type        = string
-  default     = "file:///var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  default     = "file:///var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }
 
-# Ubuntu's checksum list sits next to the image, in a dated release folder, not in the
-# moving "release/" folder (setup/03-ubuntu-image.sh downloads the same one). The
-# template builds "<site>/<release>/SHA256SUMS" from these two; Packer finds the image's
-# line.
-variable "cloud_image_site" {
-  description = "Where Ubuntu publishes the 26.04 cloud images"
+# The SHA256 of the image file: the same value setup/03-ubuntu-image.sh checks (build
+# release-20261108). Packer refuses an image whose checksum differs.
+variable "cloud_image_checksum" {
+  description = "SHA256 of the Ubuntu cloud image file"
   type        = string
-  default     = "file:https://cloud-images.ubuntu.com/releases/26.04"
-}
-
-variable "cloud_image_release" {
-  description = "The dated release folder of the image, locked 2026-11-27"
-  type        = string
-  default     = "release-20261108"
+  default     = "7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9"
 }

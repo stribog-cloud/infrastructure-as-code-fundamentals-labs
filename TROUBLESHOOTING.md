@@ -174,7 +174,7 @@ virsh -c qemu:///system net-destroy NETWORK
 virsh -c qemu:///system net-undefine NETWORK
 ```
 
-Never delete the Ubuntu image (`ubuntu-26.04-server-cloudimg-amd64.img`) or the golden
+Never delete the Ubuntu image (`ubuntu-26.04-cloudimg-20261108.img`) or the golden
 images you built yourself in `/var/lib/libvirt/images`: the labs start from them.
 
 ## 7. "Unsupported OpenTofu Core version" or a Packer version error

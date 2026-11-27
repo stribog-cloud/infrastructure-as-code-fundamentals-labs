@@ -18,7 +18,7 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/08-golden-images
+LAB=~/iac-labs/labs/08-golden-images
 mkdir -p ~/golden && cd ~/golden
 cp -r $LAB/episodes/ep33/start/. .            # episode 33: the template, with its source to type
 ```
@@ -91,10 +91,10 @@ tofu init                                     # Successfully configured the back
 # 3. Time it: the plain cloud image (nginx installed at boot) against the golden image.
 #    One VM each time.
 tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-at-boot.yaml \
-  -var base_image=/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img
+  -var base_image=/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img
 ./time-to-page.sh $(tofu output -json web_ips | jq -r '.["web-1"]')
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-at-boot.yaml \
-  -var base_image=/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img
+  -var base_image=/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img
 tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
 ./time-to-page.sh $(tofu output -json web_ips | jq -r '.["web-1"]')
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
@@ -119,7 +119,7 @@ provisioner's `inline` list that writes `golden-` and the version into `/etc/gol
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
 Episode 36's start set brings `check.sh` (`cp -r $LAB/episodes/ep36/start/. .`). A worked solution is in
-`solutions/08-golden-images/` at the top of your clone (`~/infrastructure-as-code-fundamentals-labs`): try the task first.
+`solutions/08-golden-images/` at the top of your clone (`~/iac-labs`): try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS

@@ -25,7 +25,7 @@ ready-made files that episode needs. It also holds the finished files
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/02-networks
+LAB=~/iac-labs/labs/02-networks
 mkdir -p ~/networks && cd ~/networks
 cp -r $LAB/episodes/ep12/start/. .            # episode 12: the network and web-1
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.

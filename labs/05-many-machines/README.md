@@ -38,7 +38,7 @@ ready-made files that episode needs. It also holds the finished files
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/05-many-machines
+LAB=~/iac-labs/labs/05-many-machines
 mkdir -p ~/fleet && cd ~/fleet
 cp -r $LAB/episodes/ep22/start/. .            # episode 22: variables.tf, main.tf
 ```
@@ -111,7 +111,9 @@ tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value 
 Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in
 `variables.tf`). Lower the limit in the validation rule from four to three, and add a
-second `validation` block to the variable `web`: a fleet needs at least two names.
+second `validation` block, on the variable `memory_mib`: it refuses a value outside 512 to 4096
+(the rule has the shape of the one you know: a condition built with comparisons and `&&`, and an
+`error_message`).
 Apply it, make a new inventory, run the playbook, then `./check.sh`: it shows FAIL
 lines first, each with a `hint:` line, and PASS when you are done. Stuck for 15 minutes:
 open hint 1 with `./check.sh --hint 1` (or read `solutions/05-many-machines/HINTS.md`).

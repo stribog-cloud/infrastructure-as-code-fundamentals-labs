@@ -29,7 +29,7 @@ variable "memory_mib" {
 # Unit 8: the VMs start from the golden image that Packer built (packer/), not from the
 # plain Ubuntu cloud image. A new image gets a new file name (v2, v3...): change this
 # default to move the fleet to it. The plain cloud image is still there: -var
-# base_image=/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img
+# base_image=/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img
 variable "base_image" {
   description = "Disk image every VM disk starts from (its read-only backing file)"
   type        = string

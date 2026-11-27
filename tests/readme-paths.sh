@@ -2,9 +2,9 @@
 # Usage: tests/readme-paths.sh   The first command of every code episode is
 # "cp -r $LAB/episodes/..." with LAB set from the README. That path must exist after the
 # steps of the root README: it is the folder "git clone" makes. Checks that the root
-# README clones into your home folder, that every LAB= and S= path of every README starts
-# with ~/infrastructure-as-code-fundamentals-labs (the clone's folder name), that the
-# folder behind each path exists in the repo, and that no old folder name is left.
+# README clones into ~/iac-labs, that every LAB= and S= path of every README starts with
+# ~/iac-labs (the course's clone folder, decision D25), that the folder behind each path
+# exists in the repo, and that no README tells you another folder name.
 # Static: no tofu, no libvirt.
 set -o pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -12,18 +12,17 @@ cd "$repo" || exit 1
 fail=0
 ok()  { echo "PASS  $*"; }
 bad() { echo "FAIL  $*"; fail=1; }
-clone=infrastructure-as-code-fundamentals-labs
+clone=iac-labs
 
-url=$(sed -n 's|^git clone \(.*\)$|\1|p' README.md | head -n 1)
-base=$(basename "${url%.git}")
-[ "$base" = "$clone" ] && ok "root README: git clone makes the folder $clone" ||
-  bad "root README: git clone makes '$base', not $clone"
-grep -q '^cd ~$' README.md && ok "root README: clones from the home folder (cd ~)" ||
-  bad "root README: no 'cd ~' before the clone"
-
-old=$(git grep -n 'iac-labs' -- README.md TROUBLESHOOTING.md labs solutions setup || true)
-[ -z "$old" ] && ok "no README or script names the old folder iac-labs" ||
-  { bad "old folder name iac-labs:"; echo "$old" | sed 's/^/      /'; }
+# the root README clones into ~/iac-labs, on one logical line (a backslash may continue it)
+flat=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' README.md)
+echo "$flat" | grep -qE '^git clone +[^ ]+ +~/iac-labs$' &&
+  ok "root README: git clone ... ~/iac-labs" || bad "root README: no 'git clone <url> ~/iac-labs'"
+echo "$flat" | grep -q '^cd ~/iac-labs$' && ok "root README: then cd ~/iac-labs" ||
+  bad "root README: no 'cd ~/iac-labs' after the clone"
+long=$(git grep -n 'infrastructure-as-code-fundamentals-labs' -- 'labs/*.md' 'solutions/*.md' | grep -v 'github.com' || true)
+[ -z "$long" ] && ok "no README tells you to use another folder name for the clone" ||
+  { bad "another clone folder name:"; echo "$long" | sed 's/^/      /'; }
 
 n=0
 while IFS= read -r line; do

@@ -30,7 +30,7 @@ file that episode needs (code, modules, roles, scripts, packer and store files).
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/10-capstone
+LAB=~/iac-labs/labs/10-capstone
 mkdir -p ~/capstone && cd ~/capstone
 cp -r $LAB/episodes/ep43/start/. .            # episode 43: network.tf, main.tf
 ```
@@ -175,7 +175,7 @@ QEMU or libvirt: it prints how to do those yourself.
 | the OpenTofu and HashiCorp apt sources and keys | `/etc/apt/sources.list.d/`, `/etc/apt/keyrings/`, `/usr/share/keyrings/` | `--packages` |
 | QEMU, libvirt, UEFI firmware, git, xorriso and the small tools | apt packages | by hand (`sudo apt remove`) |
 | the `libvirt` and `kvm` groups for your user | your account | by hand (`sudo gpasswd -d $USER libvirt`) |
-| the Ubuntu cloud image | `/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img` | by hand |
+| the Ubuntu cloud image | `/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img` | by hand |
 | Ansible and the `ansible-core` package | `pipx` | `pipx uninstall ansible-core` |
 | the state store: service, package, data, keys | `versitygw`, `/srv/s3`, `store/.env` | always (`store/remove.sh`) |
 | the lab's ssh keys | `lab_key`, `packer/build_key` | always |

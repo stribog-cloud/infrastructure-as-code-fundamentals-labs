@@ -13,7 +13,7 @@ variable "memory_mib" {
 variable "base_image" {
   description = "Ubuntu cloud image, the read-only backing file of the VM disk"
   type        = string
-  default     = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  default     = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
 }
 
 variable "ssh_public_key_file" {

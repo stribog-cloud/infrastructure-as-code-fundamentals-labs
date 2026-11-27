@@ -8,28 +8,22 @@
 # of infrastructure as code. Packer's template (unit 8) names the same folder.
 # Locked 2026-11-27 (release-20261108 was the current build). To move to a newer
 # build on purpose: change RELEASE and SHA256 here, and in the Packer template.
-# Keep the old image until every lab that uses it is destroyed: the VM disks of a lab
-# are thin layers on top of this file, so a different file under the same name breaks
-# them. That is why this script stops, and does not replace a different image, unless
-# you set REPLACE=1 (after ./cleanup.sh in every lab you started).
+# The file in libvirt's pool carries the build's serial in its name (the labs name that
+# file in variables.tf), so a newer build is a new file next to the old one. Keep the
+# old file until every lab that uses it is destroyed: a VM disk is a thin layer on top
+# of its image, and deleting the image breaks it.
 set -euo pipefail
 RELEASE=release-20261108
 SHA256=7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9
 URL=https://cloud-images.ubuntu.com/releases/26.04/$RELEASE
-IMG=ubuntu-26.04-server-cloudimg-amd64.img
+IMG=ubuntu-26.04-server-cloudimg-amd64.img                        # its name at Ubuntu
+LOCAL=ubuntu-26.04-cloudimg-${RELEASE#release-}.img                 # its name here
 DIR=/var/lib/libvirt/images
 
-if [ -r "$DIR/$IMG" ] && [ "$(sha256sum "$DIR/$IMG" | awk '{print $1}')" = "$SHA256" ]
-then
-  echo "$IMG ($RELEASE) is already in $DIR and matches its SHA256."
+if [ -r "$DIR/$LOCAL" ] &&
+  [ "$(sha256sum "$DIR/$LOCAL" | awk '{print $1}')" = "$SHA256" ]; then
+  echo "$LOCAL ($RELEASE) is already in $DIR and matches its SHA256."
   exit 0
-fi
-
-if [ -e "$DIR/$IMG" ] && [ "${REPLACE:-0}" != 1 ]; then
-  echo "$DIR/$IMG exists and is a different build. VM disks of your labs may sit on" >&2
-  echo "top of it. Destroy them first (./cleanup.sh in each lab), then run:" >&2
-  echo "  REPLACE=1 bash setup/03-ubuntu-image.sh" >&2
-  exit 1
 fi
 
 # Ubuntu's own list for that folder must agree with the checksum above.
@@ -46,5 +40,5 @@ want=$(awk -v f="*$IMG" '$2 == f {print $1}' SHA256SUMS)
 
 curl -fL --progress-bar -o "$IMG" "$URL/$IMG"
 echo "$SHA256  $IMG" | sha256sum -c -
-sudo install -m 0644 "$IMG" "$DIR/$IMG"
-echo "Installed $DIR/$IMG ($RELEASE)"
+sudo install -m 0644 "$IMG" "$DIR/$LOCAL"
+echo "Installed $DIR/$LOCAL ($RELEASE)"

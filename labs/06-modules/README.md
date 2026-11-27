@@ -21,7 +21,7 @@ under it and delete the marker line; compare with `diff` against the finished fi
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/06-modules
+LAB=~/iac-labs/labs/06-modules
 mkdir -p ~/mod && cd ~/mod
 cp -r $LAB/before/. .                         # unit 5's code, with this unit's names
 ```

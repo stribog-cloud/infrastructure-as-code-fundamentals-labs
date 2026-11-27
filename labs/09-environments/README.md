@@ -33,7 +33,7 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
 # the lab in your clone of this repo
-LAB=~/infrastructure-as-code-fundamentals-labs/labs/09-environments
+LAB=~/iac-labs/labs/09-environments
 mkdir -p ~/environments && cd ~/environments
 cp -r $LAB/episodes/ep37/start/. .            # episode 37: the workspaces demo
 ```
@@ -47,7 +47,7 @@ episodes built, so you continue from a known state. Your `lab_key` and the state
 | 38 | `ep38` | dev's five values in `envs/dev/dev.auto.tfvars` and its state key in `envs/dev/backend.tf` |
 | 39 | `ep39` | `envs/dev/tests/dev.tftest.hcl`: the mock provider, the variables block, the first run |
 | 40 | `ep40` | the run `too_many_servers` (unit tests of the module, a failing assertion) |
-| 41 | `ep41` | the apply test: the `provider` block, `command = apply` and the first assertion |
+| 41 | `ep41` | the apply test: the `provider` block, `command = apply` and two assertions |
 | 42 | `ep42` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.
@@ -77,12 +77,9 @@ tofu -chdir=workspaces-demo apply             # type yes: ws-test, next to ws-de
 store/ls.sh                                   # the default key, and env:/test/ with the same key
 tofu -chdir=workspaces-demo workspace select default
 tofu -chdir=workspaces-demo workspace delete test   # refused: the workspace still holds a network
-# clean up: destroy the test copy, select default, delete test, destroy default
-tofu -chdir=workspaces-demo workspace select test
-tofu -chdir=workspaces-demo destroy           # type yes
-tofu -chdir=workspaces-demo workspace select default
-tofu -chdir=workspaces-demo workspace delete test
-tofu -chdir=workspaces-demo destroy           # type yes
+# clean up in one command: it destroys the network of every workspace, deletes the test
+# workspace and removes the demo's state objects (list first, then type yes)
+workspaces-demo/cleanup.sh
 virsh -c qemu:///system net-list --all        # no ws-* network
 
 # Episode 38: both environments. Copy the next start set (it holds episode 37's files too); it has dev's
@@ -130,6 +127,24 @@ cd ../..
 virsh -c qemu:///system list --all            # no itest-* VM
 virsh -c qemu:///system net-list --all        # no itest-net
 ```
+
+## Checks that need no libvirt (episode 42's recap)
+
+`tofu validate` and `tofu test` with a mock provider build nothing, so they can run where there is no
+libvirt and no store, for example in a CI job. `tofu init` would ask for the store (the backend), so the job
+runs `init -backend=false`. Try it in a throwaway copy of this folder, away from the store:
+
+```sh
+rm -rf /tmp/ci && mkdir /tmp/ci && cp -r envs modules /tmp/ci && cd /tmp/ci/envs/dev
+# OpenTofu has been successfully initialized! (no backend: nothing reads the store)
+tofu init -backend=false
+tofu validate                                 # Success! The configuration is valid.
+tofu test                                     # Success! 4 passed, 0 failed.
+cd - && rm -rf /tmp/ci
+```
+
+The apply test (`modules/web_stack/tests/integration.tftest.hcl`) builds real VMs, so it needs libvirt: a CI job
+that has none leaves it out with `-filter=tests/unit.tftest.hcl`.
 
 ## Episode 42: the practice
 

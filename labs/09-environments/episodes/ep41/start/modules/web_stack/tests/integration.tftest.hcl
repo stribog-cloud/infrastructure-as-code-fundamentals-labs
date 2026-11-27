@@ -17,7 +17,7 @@ variables {
   web            = ["web-1"]
   memory_mib     = 1024
   vcpu           = 1
-  base_image     = "/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
+  base_image     = "/var/lib/libvirt/images/ubuntu-26.04-cloudimg-20261108.img"
   ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForTestsOnly tests-only"
 }
 
@@ -27,8 +27,5 @@ run "the_vm_gets_an_address_in_its_subnet" {
 
   # TYPE HERE (3): the first assertion: the address starts with 10.20.99.
 
-  assert {
-    condition     = output.network_name == "itest-net"
-    error_message = "the network must be named itest-net"
-  }
+  # TYPE HERE (4): the second assertion: the network is named itest-net
 }

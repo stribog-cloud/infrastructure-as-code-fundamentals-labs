@@ -73,6 +73,18 @@ tofu output                                   # demo_token = <sensitive>
 tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
 tofu state pull | grep demo_token             # the state holds it in plain text
 tests/gitignore.sh                            # the state and the keys are never committed
+# Episode 28, second part: encrypt the state at rest. store/cat.sh shows the state in the
+# store as plain JSON, demo_token included. Copy the start set (encryption.tf with three
+# gaps and the migration fallback), type into the gaps, delete the marker lines.
+store/cat.sh lab/terraform.tfstate
+cp -r episodes/ep28b/start/. .
+tofu apply -refresh-only                      # type yes: the state is written encrypted
+store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
+# Now the fallback has done its job: delete the fallback block and the method "unencrypted"
+# line, add enforced = true (compare: diff episodes/ep28b/after/encryption.tf encryption.tf)
+tofu plan                                     # No changes: tofu decrypts for you
+# Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
+TF_VAR_passphrase=wrong-passphrase-0123456789 tofu plan
 # Planned error, in a second terminal where store/.env was NOT sourced:
 # Error: No valid credential sources found. The fix: source store/.env
 tofu plan
@@ -151,11 +163,14 @@ does not answer.
 | the store listens on plain `http` on `127.0.0.1`, with throwaway keys | the bucket is encrypted, reached over `https`, with keys that are rotated |
 | the bucket has no versioning | the bucket keeps old versions of the state, so a bad write can be rolled back |
 | `backend.tf` has no `encrypt` setting | `encrypt = true` on the S3 backend |
-| the state is plain JSON in the store | OpenTofu can also encrypt the state itself (named here, not taught) |
+| the state is encrypted by OpenTofu itself (`encryption.tf`), with a passphrase from `store/.env` | the same, with the key in a secrets manager or a KMS (OpenTofu has key providers for them), and a bucket that encrypts too |
 | `demo_token` is a made-up value with a default | a real secret never has a default and never goes into git |
 
 The state holds every value of every resource, secrets included, in plain text: `sensitive = true`
-only hides a value in plans and in `tofu output`. That is why `.gitignore` lists `*.tfstate`,
+only hides a value in plans and in `tofu output`. Episode 28 then encrypts the state at rest with
+OpenTofu's own encryption (`encryption.tf`): the store only ever holds ciphertext, while `tofu`
+decrypts it for you. The passphrase is `TF_VAR_passphrase` in `store/.env`: lose it and the state
+cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,
 `store/.env` and the other generated files, and `tests/gitignore.sh` asks git about each one.
 
 ### Lab shortcuts
@@ -168,6 +183,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
 | a key without a passphrase | the `ssh-keygen` line above | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf.example` | an encrypted, versioned bucket over `https` |
+| the state's passphrase kept in `store/.env`, next to the store's keys | `store/start.sh`, `encryption.tf.example` | a secrets manager or a KMS |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 

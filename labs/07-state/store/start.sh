@@ -36,6 +36,14 @@ if [ ! -f "$STORE_ENV" ]; then
 else
   echo "keys: already in store/.env (not shown)"
 fi
+# The passphrase that encrypts the state (episode 28; OpenTofu needs 16 characters or
+# more), added if it is not in store/.env yet (a new file, or an older one).
+# LAB SHORTCUT: the passphrase lives in store/.env, next to the store's keys (git-ignored,
+# readable by you only, never shown). A real team keeps it in a secrets manager or a KMS.
+if ! grep -q '^export TF_VAR_passphrase=' "$STORE_ENV"; then
+  echo "export TF_VAR_passphrase=$(openssl rand -hex 16)" >> "$STORE_ENV"
+  echo "passphrase: added to store/.env (not shown)"
+fi
 source "$STORE_ENV"
 
 # 3. The service's settings: where the objects go (a folder: the posix backend), where

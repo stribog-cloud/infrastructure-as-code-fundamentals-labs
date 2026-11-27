@@ -16,8 +16,8 @@ with the VM's own name, the nginx page."
   "Look at the nginx role next to it: the apt module installs, the template module
 writes a file; the VM's name is inventory_hostname."
   "Task 1: ansible.builtin.apt with name: ncdu and state: present; task 2:
-ansible.builtin.template from ncdu.conf.j2 to /etc/ncdu.conf; the template line:
-# Managed by Ansible for {{ inventory_hostname }}"
+ansible.builtin.template from ncdu.conf.j2 to /etc/ncdu.conf; the first line of
+the template is a comment: Managed by Ansible for {{ inventory_hostname }}"
 )
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"

@@ -9,7 +9,7 @@ Copy the two files over yours with `cp`, from your lab folder (the path is the t
 folder of this repo):
 
 ```sh
-S=~/iac-labs/solutions/01-first-vm
+S=~/infrastructure-as-code-fundamentals-labs/solutions/01-first-vm
 cp $S/variables.tf $S/outputs.tf .
 tofu apply                                    # type yes: one change, in place
 ./check.sh                                    # RESULT: PASS

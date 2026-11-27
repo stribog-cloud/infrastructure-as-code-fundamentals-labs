@@ -17,7 +17,8 @@ episode needs. It also holds the finished files (`episodes/epNN/done`) and the t
 under it and delete the marker line; compare with `diff` against the finished file.
 
 ```sh
-LAB=~/iac-labs/labs/06-modules                # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/06-modules
 mkdir -p ~/mod && cd ~/mod
 cp -r $LAB/episodes/ep24/start/. .            # episode 24: the module and the call
 ```
@@ -128,8 +129,9 @@ virsh -c qemu:///system net-list --all        # no mod-net
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or
-`./cleanup.sh --yes`): destroys what OpenTofu knows, removes every `mod-*` object that is still
-left in libvirt, removes the generated files, and prints the leftover check. It never touches
+`./cleanup.sh --yes`): destroys what OpenTofu knows, removes the objects of this unit that are
+still left in libvirt, by exact name (`mod-web-1` to `mod-web-4`, their disks and
+`mod-net`; it prints the list first and asks), removes the generated files, and prints the leftover check. It never touches
 the Ubuntu base image or your `lab_key`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console mod-web-1` shows the

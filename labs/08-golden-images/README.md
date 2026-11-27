@@ -14,7 +14,8 @@ with gaps (`TYPE HERE` lines) that you fill, and the ready-made files that episo
 files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/08-golden-images          # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/08-golden-images
 mkdir -p ~/golden && cd ~/golden
 cp -r $LAB/episodes/ep30/start/. .            # episode 30: the template, with its source to type
 ```
@@ -115,7 +116,7 @@ provisioner's `inline` list that writes `golden-` and the version into `/etc/gol
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
 Episode 33's start set brings `check.sh` (`cp -r $LAB/episodes/ep33/start/. .`). A worked solution is in
-`solutions/08-golden-images/` at the top of your clone (`~/iac-labs`): try the task first.
+`solutions/08-golden-images/` at the top of your clone (`~/infrastructure-as-code-fundamentals-labs`): try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
@@ -141,8 +142,10 @@ open hint 2 and then hint 3 only if you are still stuck. `check.sh` prints one `
 saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or `./cleanup.sh --yes`):
-destroys what OpenTofu knows (after loading `store/.env`), removes every `golden-*` object that is still left in libvirt,
-the image files `/var/lib/libvirt/images/golden-ubuntu-26.04-v*.qcow2`, `packer/output-*` and `ansible/inventory.ini`,
+destroys what OpenTofu knows (after loading `store/.env`), removes the objects of this unit that are still left in libvirt, by exact
+name (`golden-web-1` to `golden-web-4`, their disks and `golden-net`; it prints the list first and asks),
+the image files `golden-ubuntu-26.04-v1.qcow2` and `-v2.qcow2` in `/var/lib/libvirt/images`, `packer/output-1`,
+`packer/output-2` and `ansible/inventory.ini`,
 refreshes the default pool, and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
 store and its data.
 

@@ -11,7 +11,7 @@ Copy the two files over yours with `cp`, from your lab folder (the path is the t
 folder of this repo):
 
 ```sh
-S=~/iac-labs/solutions/05-many-machines
+S=~/infrastructure-as-code-fundamentals-labs/solutions/05-many-machines
 cp $S/fleet.auto.tfvars $S/variables.tf .
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini

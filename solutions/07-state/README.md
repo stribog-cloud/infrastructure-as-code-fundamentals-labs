@@ -5,7 +5,7 @@ Try the practice task first. This is one correct answer, not the only one.
 The task: move the state to a new key in the same bucket, `practice/terraform.tfstate`:
 `backend.tf` with the new key.
 
-Copy the files over yours with `cp`, in your own working folder, with `LAB=~/iac-labs/labs/07-state`:
+Copy the files over yours with `cp`, in your own working folder, with `LAB=~/infrastructure-as-code-fundamentals-labs/labs/07-state`:
 
 ```sh
 cp $LAB/../../solutions/07-state/backend.tf backend.tf

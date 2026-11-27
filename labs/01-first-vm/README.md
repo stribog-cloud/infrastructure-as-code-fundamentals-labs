@@ -15,7 +15,8 @@ the ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/01-first-vm               # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/01-first-vm
 mkdir -p ~/first-vm && cd ~/first-vm
 cp -r $LAB/episodes/ep05/start/. .            # episode 05: versions.tf, variables.tf
 ```
@@ -93,8 +94,10 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 ## Clean up
 
 `./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
-every `first-vm-*` VM and volume that is left, and lists what remains. It never touches
-the Ubuntu image or `lab_key`.
+the objects this unit creates, by their exact names (`first-vm-web`, `first-vm-disk.qcow2`,
+`first-vm-init.iso`: it prints the list first and asks), and lists what remains. A VM or
+disk of yours that merely starts with `first-vm-` stays. It never touches the Ubuntu image
+or `lab_key`.
 
 ## Tests of the lab itself
 

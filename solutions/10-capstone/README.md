@@ -9,7 +9,7 @@ balancer is still refused by the database.
 The start set of episode 42 (`$LAB/episodes/ep42/start`) is the half-written version you
 complete. This folder holds the lines for each gap in `answers/` and the finished folder
 in `done/` (the same files as the start set, with the gaps filled). Copy the finished
-files over yours, from your own folder (`LAB=~/iac-labs/labs/10-capstone`):
+files over yours, from your own folder (`LAB=~/infrastructure-as-code-fundamentals-labs/labs/10-capstone`):
 
 ```sh
 cp -r $LAB/../../solutions/10-capstone/done/. .

@@ -24,7 +24,8 @@ the ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/04-configuration          # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/04-configuration
 mkdir -p ~/config-lab && cd ~/config-lab
 cp -r $LAB/episodes/ep18/start/. .            # episode 18
 ```
@@ -118,8 +119,10 @@ Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 ./cleanup.sh                                  # type yes, or ./cleanup.sh --yes
 ```
 
-It runs `tofu destroy`, removes every `config-*` VM, volume, network and pool that is
-left, removes `ansible/inventory.ini` (a generated file; never edit it by hand, make a
+It runs `tofu destroy`, removes the objects this unit creates, by their exact names
+(`config-web-1`, `config-web-2`, their disks, `config-net`, the pool `config-data` with
+its volume; it prints the list first and asks; anything of yours that merely starts
+with `config-` stays), removes `ansible/inventory.ini` (a generated file; never edit it by hand, make a
 new one instead) and your copy `ansible/roles/ncdu`, and lists what remains. It never
 touches the Ubuntu image, `lab_key` or `practice/`. Check by hand:
 

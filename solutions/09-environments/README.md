@@ -8,7 +8,7 @@ and the dev test changed to say two.
 Copy the files over yours with `cp`, from your own folder (the one you work in):
 
 ```sh
-LAB=~/iac-labs/labs/09-environments
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/09-environments
 SOL=$LAB/../../solutions/09-environments
 cp $SOL/envs/dev/dev.auto.tfvars envs/dev/dev.auto.tfvars
 cp $SOL/envs/dev/tests/dev.tftest.hcl envs/dev/tests/dev.tftest.hcl

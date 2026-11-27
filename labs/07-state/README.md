@@ -17,7 +17,8 @@ episode needs (the store's scripts, the encryption settings). It also holds the 
 compare with `diff` against the finished file.
 
 ```sh
-LAB=~/iac-labs/labs/07-state                  # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/07-state
 mkdir -p ~/state && cd ~/state
 cp -r $LAB/episodes/ep27/start/. .            # episode 27: the backend block
 ```
@@ -166,8 +167,9 @@ virsh -c qemu:///system net-list --all        # no state-net
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or
-`./cleanup.sh --yes`): destroys what OpenTofu knows (after loading `store/.env`), removes every
-`state-*` object that is still left in libvirt, removes `lock.txt` and `ansible/inventory.ini`,
+`./cleanup.sh --yes`): destroys what OpenTofu knows (after loading `store/.env`), removes the objects of this unit that
+are still left in libvirt, by exact name (`state-web-1` to `state-web-4`, their disks and
+`state-net`; it prints the list first and asks), removes `lock.txt` and `ansible/inventory.ini`,
 and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
 store and its data (`store/stop.sh` and `store/remove.sh` do that).
 

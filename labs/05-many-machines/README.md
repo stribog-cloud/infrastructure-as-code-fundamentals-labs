@@ -34,7 +34,8 @@ ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/05-many-machines          # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/05-many-machines
 mkdir -p ~/fleet && cd ~/fleet
 cp -r $LAB/episodes/ep21/start/. .            # episode 21: variables.tf, main.tf
 ```
@@ -144,7 +145,8 @@ defined: `virsh -c qemu:///system undefine fleet-web-3 --nvram`. The VMs have a 
 console: `virsh -c qemu:///system console fleet-web-1` (leave with `Ctrl` and `]`).
 
 `./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
-every `fleet-*` VM, volume and network that is left, deletes `fleet.auto.tfvars` and
+the objects this unit creates, by their exact names (`fleet-web-1` to `fleet-web-4`,
+their disks and `fleet-net`: it prints the list first and asks), deletes `fleet.auto.tfvars` and
 `ansible/inventory.ini`, and lists what remains. It never touches the Ubuntu image or
 `lab_key`.
 

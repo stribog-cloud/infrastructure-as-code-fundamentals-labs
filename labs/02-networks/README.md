@@ -21,7 +21,8 @@ ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/02-networks               # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/02-networks
 mkdir -p ~/networks && cd ~/networks
 cp -r $LAB/episodes/ep12/start/. .            # episode 12: the network and web-1
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
@@ -98,8 +99,10 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 ## Clean up
 
 `./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
-every `networks-*` VM, volume and network that is left, and lists what remains. It never
-touches the Ubuntu image or `lab_key`.
+the objects this unit creates, by their exact names (`networks-web-1`, `networks-web-2`,
+their disks and `networks-net`: it prints the list first and asks), and lists what
+remains. Anything of yours with another name stays. It never touches the Ubuntu image or
+`lab_key`.
 
 ## Tests of the lab itself
 

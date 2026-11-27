@@ -24,7 +24,8 @@ lines. The finished files are in `episodes/epNN/done`, the typed lines in
 `episodes/epNN/answers`.
 
 ```sh
-LAB=~/iac-labs/labs/03-storage                # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/03-storage
 mkdir -p ~/storage && cd ~/storage
 cp -r $LAB/episodes/ep15/start/. .            # episode 15
 ```
@@ -116,7 +117,9 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 ## Clean up
 
 `./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
-every `storage-*` VM, volume, network and pool that is left (the pool's folder too),
+the objects this unit creates, by their exact names (it prints the list first and asks):
+the two VMs and their disks, `storage-net`, the pool `storage-data` with its volume (the
+pool's folder too, but only the folder `/var/lib/libvirt/images/storage-data`),
 deletes `before.txt`, and lists what remains. If `prevent_destroy` is still in
 `storage.tf` it removes that line first and says so. It never touches the Ubuntu image
 or `lab_key`. By hand: `tofu destroy` (type yes: the data disk goes too).

@@ -10,7 +10,7 @@ Stuck? `HINTS.md` has three hints, one at a time.
 over yours, from your lab folder (the path is the top folder of this repo):
 
 ```sh
-S=~/iac-labs/solutions/03-storage
+S=~/infrastructure-as-code-fundamentals-labs/solutions/03-storage
 cp $S/main.tf $S/storage.tf .
 tofu plan                                     # read the summary line
 # a new OS disk, so that cloud-init formats and mounts the new data disk

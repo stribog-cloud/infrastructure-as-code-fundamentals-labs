@@ -26,7 +26,8 @@ file that episode needs (code, modules, roles, scripts, packer and store files).
 `episodes/epNN/done` and the typed lines in `episodes/epNN/answers`; the practice's are in `solutions/10-capstone/`.
 
 ```sh
-LAB=~/iac-labs/labs/10-capstone               # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/10-capstone
 mkdir -p ~/capstone && cd ~/capstone
 cp -r $LAB/episodes/ep39/start/. .            # episode 39: network.tf, main.tf
 ```
@@ -148,8 +149,9 @@ virsh -c qemu:///system net-list --all        # no cap-front, no cap-back
 ```
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or `./cleanup.sh --yes`):
-destroys what OpenTofu knows (after loading `store/.env`), removes every `cap-*` object that is still left in
-libvirt, removes `ansible/inventory.ini`, `ansible/db_password`, `packer/output-3` and the golden image file, and prints
+destroys what OpenTofu knows (after loading `store/.env`), removes the objects of this unit that are still left
+in libvirt, by exact name (`cap-lb`, `cap-web-1` to `cap-web-4`, `cap-db`, their disks, `cap-front` and
+`cap-back`; it prints the list first and asks), removes `ansible/inventory.ini`, `ansible/db_password`, `packer/output-3` and the golden image file, and prints
 the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the store and its data.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console cap-db` shows the boot and the login prompt

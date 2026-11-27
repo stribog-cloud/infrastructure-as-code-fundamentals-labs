@@ -29,7 +29,8 @@ with gaps (`TYPE HERE` lines) that you fill, and the ready-made files that episo
 files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-LAB=~/iac-labs/labs/09-environments           # the lab in your clone of this repo
+# the lab in your clone of this repo
+LAB=~/infrastructure-as-code-fundamentals-labs/labs/09-environments
 mkdir -p ~/environments && cd ~/environments
 cp -r $LAB/episodes/ep34/start/. .            # episode 34: the workspaces demo
 ```
@@ -147,8 +148,10 @@ virsh -c qemu:///system net-list --all        # no dev-net, prod-net, itest-net 
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or `./cleanup.sh --yes`):
-destroys both environments and the workspaces demo (every workspace, after loading `store/.env`), removes every `dev-*`,
-`prod-*`, `itest-*` and `ws-*` object that is still left in libvirt, removes the demo's state objects from the store and
+destroys both environments and the workspaces demo (every workspace, after loading `store/.env`), removes the
+objects of this unit that are still left in libvirt, by exact name (`dev-web-1` to `dev-web-4`, the same for
+`prod-` and `itest-`, their disks and networks `dev-net`, `prod-net`, `itest-net`, and `ws-default` and
+`ws-test`; it prints the list first and asks), removes the demo's state objects from the store and
 saved plans, and prints the leftover check (no object, no workspace key `env:/...` left). It never touches the Ubuntu base image, your
 `lab_key`, or the store and its data (`store/stop.sh` and `store/remove.sh` do that).
 

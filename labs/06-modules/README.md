@@ -86,8 +86,8 @@ cp -r $LAB/episodes/ep26/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
-tofu validate
-tofu test                                     # plan-only checks, nothing is created
+tofu validate   # on your own
+tofu test                                     # on your own: plan-only checks, nothing is created
 # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
 tofu plan
 
@@ -179,6 +179,10 @@ virsh -c qemu:///system net-list --all        # no mod-net
 still left in libvirt, by exact name (`mod-web-1` to `mod-web-4`, their disks and
 `mod-net`; it prints the list first and asks), removes the generated files, and prints the leftover check. It never touches
 the Ubuntu base image or your `lab_key`.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console mod-web-1` shows the
 boot and the login prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh

@@ -24,7 +24,7 @@ fix it. The same fixes, a little longer:
 | 5 memory, cpus, disk | Less than 10 GiB of memory available, fewer than 4 processor cores, less than 25 GiB free in `/var/lib`, or less than 8 GiB free in your home folder | Close the browser tabs and apps you do not need, or free disk space. The labs stop with an out-of-memory error without the margin. |
 | 6 docker | Docker set the firewall's FORWARD policy to DROP, and libvirt uses nftables | See section 5. |
 | 7 ufw | Ubuntu's firewall is on, libvirt uses nftables, and ufw has no rules for the labs | See section 5. |
-| 8 networks | Another network on your computer uses an address range the labs use | Disconnect the VPN or other network while you do the labs, or ask for help. |
+| 8 networks | Another network on your computer uses an address range the labs use, or a VM, disk, network or pool already has the exact name of a lab's object | Disconnect the VPN or other network while you do the labs, or ask for help. A name: if an earlier lab made it, run that lab's `./cleanup.sh`; if it is yours, rename it (the lab's `cleanup.sh` removes objects by these names). |
 
 Rows 6 and 7 can read the firewall only as root. They use `sudo -n`, which never asks
 for a password. If the row says it cannot read the firewall, run `sudo -v` (it asks for
@@ -177,6 +177,11 @@ virsh -c qemu:///system net-undefine NETWORK
 Never delete the Ubuntu image (`ubuntu-26.04-cloudimg-20261108.img`) or the golden
 images you built yourself in `/var/lib/libvirt/images`: the labs start from them.
 
+Each lab's `./cleanup.sh` does all of this for you, by the lab's exact names: it prints
+the list, marks what OpenTofu's state does not know, and asks. `./cleanup.sh --yes`
+does not ask, but stops, deleting nothing, when an object of the list is not in the
+state: after a stopped run or a deleted state file, run `./cleanup.sh` and type `yes`.
+
 ## 7. "Unsupported OpenTofu Core version" or a Packer version error
 
 The labs ask for exactly OpenTofu 1.13.10 and Packer 1.16.3. `setup/02-install.sh`
@@ -228,6 +233,8 @@ episode's finished one: `diff $LAB/episodes/epNN/done/main.tf main.tf` (any file
 | `UNREACHABLE!` with `Permission denied (publickey)` or `Connection timed out` | `ansible ... ping` or `ansible-playbook`, right after `tofu apply` | the VM is still booting: cloud-init has not installed your key yet | wait a minute, run it again; still failing: run Ansible from the `ansible` folder (the key path `../lab_key` is relative to it) |
 | `Could not match supplied host pattern, ignoring: web`, or `inventory.ini` is empty | `ansible`, unit 4 and later | the inventory was saved before your template was applied: `tofu output` reads the state, not the file | `tofu apply` again (it changes no VM), then `tofu output -raw ansible_inventory > ansible/inventory.ini` |
 | `ansible: command not found` | after `pipx install`, unit 4 | the new `PATH` is not loaded in this terminal | open a new terminal (or log out and back in) after `pipx ensurepath` |
+| `--yes deletes only what this lab's state knows, so it stops here` | `./cleanup.sh --yes`, after a stopped apply or a deleted state file | an object in the list is not in OpenTofu's state, so the script cannot tell it is the lab's | read the list; if every object is the lab's, run `./cleanup.sh` and type `yes` |
+| `/srv/s3 is there with files in it, and this store did not make it` (or the same for `lab.conf`) | `store/start.sh`, unit 7 and later | a folder or settings file of someone else's is where the store keeps its data; nothing was changed | move it away (`sudo mv /srv/s3 /srv/s3.mine`), then `store/start.sh` again |
 | `No value for required variable` | `tofu plan`, units 7 to 10, in a new terminal | this terminal has not loaded the store's settings (the passphrase is one) | `source store/.env`, then plan again |
 | `An argument named "enforced" is not expected here` | `tofu plan`, unit 7 | `enforced = true` is outside the `state { }` block | move it inside `state { }` (compare with `episodes/ep31/after/encryption.tf`) |
 | a message about an unencrypted state, with `enforced` or no `unencrypted` method | `tofu plan` or `apply`, unit 7 | the edit came before the state was written encrypted: the plain state cannot be read without the fallback | put the `fallback` block and `method "unencrypted"` line back (copy `encryption.tf.migrating`), run `tofu apply -refresh-only`, then make the edit |

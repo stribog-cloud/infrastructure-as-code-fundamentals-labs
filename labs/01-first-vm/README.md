@@ -174,6 +174,10 @@ the objects this unit creates, by their exact names (`first-vm-web`, `first-vm-d
 `first-vm-init.iso`: it prints the list first and asks), and lists what remains. A VM or
 disk of yours that merely starts with `first-vm-` stays. It never touches the Ubuntu image
 or `lab_key`.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 ## Tests of the lab itself
 

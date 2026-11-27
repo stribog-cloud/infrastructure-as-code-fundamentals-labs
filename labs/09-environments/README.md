@@ -71,7 +71,7 @@ ssh-keygen -t ed25519 -N '' -f lab_key        # a throwaway key for this lab onl
 # workspaces-demo/ with its key, a network and an output left to type: type, delete the marker lines.
 store/start.sh
 source store/.env                             # the keys, for this terminal: nothing is printed
-tofu fmt -check -recursive                    # no output: every file is formatted
+tofu fmt -check -recursive                    # on your own: no output: every file is formatted
 tofu -chdir=workspaces-demo init
 tofu -chdir=workspaces-demo workspace show    # default
 tofu -chdir=workspaces-demo apply             # type yes: ws-default
@@ -85,7 +85,7 @@ tofu -chdir=workspaces-demo workspace delete test   # refused: the workspace sti
 # clean up in one command: it destroys the network of every workspace, deletes the test
 # workspace and removes the demo's state objects (list first, then type yes)
 workspaces-demo/cleanup.sh
-virsh -c qemu:///system net-list --all        # no ws-* network
+virsh -c qemu:///system net-list --all        # on your own: no ws-* network
 
 # Episode 38: both environments. Copy the next start set (it holds episode 37's files too); it has dev's
 # values and state key left to type. Prod is applied from a saved plan: the plan is written to a file,
@@ -185,6 +185,10 @@ objects of this unit that are still left in libvirt, by exact name (`dev-web-1` 
 `ws-test`; it prints the list first and asks), removes the demo's state objects from the store and
 saved plans, and prints the leftover check (no object, no workspace key `env:/...` left). It never touches the Ubuntu base image, your
 `lab_key`, or the store and its data (`store/stop.sh` and `store/remove.sh` do that).
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console dev-web-1` shows the boot and the login prompt
 (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not answer.

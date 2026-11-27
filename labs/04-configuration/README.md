@@ -145,10 +145,15 @@ Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 
 It runs `tofu destroy`, removes the objects this unit creates, by their exact names
 (`config-web-1`, `config-web-2`, their disks, `config-net`, the pool `config-data` with
-its volume; it prints the list first and asks; anything of yours that merely starts
+its volume and its own folder (a pool of that name with another folder is left alone);
+it prints the list first and asks; anything of yours that merely starts
 with `config-` stays), removes `ansible/inventory.ini` (a generated file; never edit it by hand, make a
 new one instead) and your copy `ansible/roles/ncdu`, and lists what remains. It never
-touches the Ubuntu image, `lab_key` or `practice/`. Check by hand:
+touches the Ubuntu image, `lab_key` or `practice/`.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`. Check by hand:
 
 ```sh
 virsh -c qemu:///system pool-list --all       # no config-data

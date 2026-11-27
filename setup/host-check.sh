@@ -16,6 +16,7 @@
 #   HOSTCHECK_UFW=on HOSTCHECK_UFW_STATUS=/path/to/ufw-status.txt \
 #     bash setup/host-check.sh
 #   HOSTCHECK_NETS="10.0.0.0/8 192.168.122.0/24" bash setup/host-check.sh
+#   HOSTCHECK_LAB_NAMES="network dev-net" bash setup/host-check.sh
 set -uo pipefail
 
 # Measured 2026-11-26 on Ubuntu 26.04 (phase E lab runs): the capstone's four VMs use
@@ -48,6 +49,7 @@ LIBVIRT_BACKEND=${HOSTCHECK_LIBVIRT_BACKEND:-}  # nftables | iptables
 UFW=${HOSTCHECK_UFW:-}                        # on | off
 UFW_STATUS=${HOSTCHECK_UFW_STATUS:-}          # a file holding "ufw status verbose" text
 NETS=${HOSTCHECK_NETS:-}                      # CIDRs to treat as present on the host
+LAB_NAMES=${HOSTCHECK_LAB_NAMES:-}            # "<kind> <name>" to treat as present
 
 # Every network the labs build (unit 2 to 10), plus libvirt's own default network.
 # 10.20.9 / 10.20.19 / 10.20.99 are unit 9's dev, prod and test; 10.20.10 and
@@ -299,8 +301,30 @@ while read -r cidr where; do
     fi
   done
 done <<<"$present"
-if [ "${#clashes[@]}" -eq 0 ]; then
+# ...and no VM, volume, network or pool here has the exact name of a lab's object: each
+# lab's cleanup.sh removes its objects by name. cleanup.sh --list prints the ones that
+# exist; it changes nothing and asks for no password.
+named=()
+if [ -n "$LAB_NAMES" ]; then
+  named+=("$LAB_NAMES (HOSTCHECK_LAB_NAMES)")
+else
+  for c in "$(dirname "$0")"/../labs/[0-9]*/cleanup.sh; do
+    [ -f "$c" ] || continue
+    u=$(basename "$(dirname "$c")")
+    while read -r kind name; do named+=("$kind $name (a name of $u)"); done < <(
+      bash "$c" --list 2>/dev/null |
+        awk '$1 ~ /^(VM|volume|network|pool)$/ && (NF == 2 || $3 == "has") {
+          print $1, $2 }')
+  done
+fi
+if [ "${#clashes[@]}" -eq 0 ] && [ "${#named[@]}" -eq 0 ]; then
   row PASS "8 networks" "nothing here overlaps 10.20.x.0/24 or 192.168.122.0/24"
+elif [ "${#clashes[@]}" -eq 0 ]; then
+  row FAIL "8 networks" "a lab's name is in use: ${named[0]}"
+  for c in "${named[@]:1}"; do fix "and ${c}"; done
+  fix "That lab's cleanup.sh removes objects by these names. If an earlier lab of this"
+  fix "  course made them, run that lab's ./cleanup.sh; if they are yours, rename them"
+  fix "  or move them to another machine before you do the labs."
 else
   row FAIL "8 networks" "${clashes[0]}"
   for c in "${clashes[@]:1}"; do fix "and $c"; done
@@ -310,6 +334,7 @@ else
   fix "  ip -4 route; ip -4 addr"
   fix "If you cannot, ask for help (see TROUBLESHOOTING.md): the labs use these ranges"
   fix "  in their code, so they cannot be changed from here."
+  for c in "${named[@]}"; do fix "Also, a lab's name is in use: $c"; done
 fi
 
 if [ "$failed" -eq 0 ]; then

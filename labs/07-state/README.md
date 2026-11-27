@@ -126,7 +126,7 @@ tofu apply                                    # type yes: the output demo_token 
 tofu output                                   # demo_token = <sensitive>
 tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
 tofu state pull | jq .outputs.demo_token       # the state holds it in plain text
-tests/gitignore.sh                            # the state and the keys are never committed
+tests/gitignore.sh                            # on your own: the state and the keys are never committed
 # Second part: encrypt the state at rest. store/cat.sh shows the state in the store as
 # plain JSON, demo_token included. encryption.tf.migrating, ready-made, is the migration
 # form (a fallback reads the old plain state once): read it, do not type it.
@@ -143,7 +143,7 @@ store/cat.sh lab/terraform.tfstate            # ciphertext: encrypted_data, no d
 # Now the fallback has done its job. Your one edit: in encryption.tf delete the fallback
 # block and the method "unencrypted" line, add enforced = true inside state { }. Only
 # after the -refresh-only apply above, never before: the plain state must be read once.
-diff $LAB/episodes/ep31/after/encryption.tf encryption.tf   # no output: the edit is right
+diff $LAB/episodes/ep31/after/encryption.tf encryption.tf   # on your own: no output: the edit is right
 tofu plan                                     # No changes: tofu decrypts for you
 # Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
 TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
@@ -191,6 +191,10 @@ are still left in libvirt, by exact name (`state-web-1` to `state-web-4`, their 
 `state-net`; it prints the list first and asks), removes `lock.txt` and `ansible/inventory.ini`,
 and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
 store and its data (`store/stop.sh` and `store/remove.sh` do that).
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console state-web-1` shows the
 boot and the login prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh

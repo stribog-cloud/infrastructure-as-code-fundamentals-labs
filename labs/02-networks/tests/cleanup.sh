@@ -4,11 +4,13 @@
 # tofu and sudo work on a folder of files. The same file is in every unit.
 #   (a) with the unit's own objects AND look-alike objects of other people (a VM, disk,
 #       network and pool whose names start the same way, or with dev-, config-, state-),
-#       cleanup.sh --yes removes the unit's objects and leaves every look-alike;
+#       answering "yes" removes the unit's objects and leaves every look-alike;
 #   (b) it prints the list before it asks, and answering "no" deletes nothing;
-#   (c) a pool of this unit whose folder is not its own folder is undefined, but its
-#       folder is not removed; sudo only ever removes exact paths of this unit;
-#   (d) a second run finds nothing to delete.
+#   (c) a pool with this unit's name whose folder is not its own folder is not this
+#       unit's: the pool and its folder stay; sudo only ever removes exact paths;
+#   (d) a second run finds nothing to delete;
+#   (e) --yes with objects the OpenTofu state does not know stops and deletes nothing;
+#       --yes when the state knows every name removes them; --list deletes nothing.
 set -o pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d /tmp/cleanup-test.XXXXXX); trap 'rm -rf "$work"' EXIT
@@ -57,7 +59,12 @@ esac
 EOF
 cat > "$bin/tofu" <<'EOF'
 #!/usr/bin/env bash
+# fake tofu: "show -json" prints a "name" for every line of $FAKE/known
 echo "tofu $*" >> "$FAKE/tofu.log"
+case "$*" in
+  "workspace list") echo "* default" ;;
+  "show -json") [ -f "$FAKE/known" ] && sed 's/.*/{"name":"&"}/' "$FAKE/known" ;;
+esac
 exit 0
 EOF
 cat > "$bin/sudo" <<'EOF'
@@ -75,6 +82,7 @@ chmod +x "$bin"/*
 build_fake() {
   rm -rf "$fake"; mkdir -p "$fake"/{domain,network,pool,volume,images}
   : > "$fake/mutations.log"; : > "$fake/sudo.log"; : > "$fake/tofu.log"
+  rm -f "$fake/known"
   local d pv n p f
   for d in "${domains[@]}"; do touch "$fake/domain/$d"; done
   for n in "${networks[@]}"; do touch "$fake/network/$n"; done
@@ -101,6 +109,8 @@ build_fake() {
 run() {   # run ARGS..., with the answers in $ANSWER; the unit copied to a work folder
   rm -rf "$work/unit"; mkdir -p "$work/unit"
   cp -R "$unit"/. "$work/unit"/
+  # STATE=1: a state file in the first state folder, so that cleanup.sh asks tofu
+  [ -z "${STATE:-}" ] || : > "$work/unit/${state_dirs[0]}/terraform.tfstate"
   ( cd "$work/unit" && PATH="$bin:$PATH" FAKE="$fake" \
     bash ./cleanup.sh "$@" <<< "${ANSWER:-}" ) > "$work/out.txt" 2>&1
   return $?
@@ -132,11 +142,11 @@ bystanders_left() {   # 0 when every look-alike is still there
 }
 declared_count=$((${#domains[@]} + ${#volumes[@]} + ${#networks[@]} + ${#pools[@]} + ${#files[@]}))
 
-# (a) --yes removes exactly the unit's objects
+# (a) answering yes removes exactly the unit's objects
 build_fake own
-ANSWER="" run --yes; rc=$?
-if [ "$rc" -eq 0 ]; then ok "cleanup.sh --yes: exit 0 ($declared_count objects)"; else
-  bad "cleanup.sh --yes exited $rc"; sed 's/^/      /' "$work/out.txt" | tail -n 15; fi
+ANSWER="yes" run; rc=$?
+if [ "$rc" -eq 0 ]; then ok "cleanup.sh, yes: exit 0 ($declared_count objects)"; else
+  bad "cleanup.sh, yes: exited $rc"; sed 's/^/      /' "$work/out.txt" | tail -n 15; fi
 left=$(objects_left)
 if [ "$left" = 0 ]; then ok "every object of this unit is gone"; else
   bad "$left object(s) of this unit are still there"; fi
@@ -173,14 +183,45 @@ if echo "$shown" | grep -qF "$first" && ! echo "$shown" | grep -qE 'dev-db|confi
 if [ "$rc" -ne 0 ] && [ "$(objects_left)" = "$declared_count" ]; then
   ok "answering no deletes nothing"; else bad "answering no still deleted something"; fi
 
-# (c) the unit's pool with a folder that is not its own: folder stays
+# (c) a pool with the unit's name and a folder that is not its own: not the unit's
 if [ "${#pools[@]}" -gt 0 ]; then
   build_fake elsewhere
-  ANSWER="" run --yes; rc=$?
+  ANSWER="yes" run; rc=$?
   if ! grep -q 'rm -rf' "$fake/sudo.log"; then
     ok "a pool whose folder is not its own: the folder is not removed"; else
     bad "sudo rm -rf ran for a pool folder that is not the unit's own"; fi
-  grep -q 'left alone' "$work/out.txt" && ok "the script says it left the folder alone" ||
+  gone=""
+  for p in "${pools[@]}"; do
+    [ -e "$fake/pool/$p" ] || gone="$gone $p"
+    grep -qx "pool-undefine $p" "$fake/mutations.log" && gone="$gone $p(undefined)"
+  done
+  if [ -z "$gone" ]; then ok "that pool is not destroyed or undefined"; else
+    bad "a pool that is not the unit's was touched:$gone"; fi
+  grep -q 'left alone' "$work/out.txt" && ok "the script says it left the pool alone" ||
     bad "no 'left alone' message"
+  [ "$rc" -eq 0 ] && ok "and it counts as clean (exit 0)" || bad "exit $rc"
 fi
+
+# (e) --yes: only what the state knows
+build_fake own
+ANSWER="" run --yes; rc=$?
+if [ "$rc" -ne 0 ] && [ "$(objects_left)" = "$declared_count" ] &&
+  grep -q 'nothing' "$work/out.txt" && grep -q 'not in this lab' "$work/out.txt"; then
+  ok "--yes with objects the state does not know: stops, deletes nothing"; else
+  bad "--yes with unknown objects: exit $rc, $(objects_left) of $declared_count left"; fi
+[ -s "$fake/mutations.log" ] && bad "--yes refused, but virsh changed something"
+build_fake own
+for d in "${domains[@]}" "${networks[@]}" "${pools[@]}"; do echo "$d"; done > "$fake/known"
+for pv in "${volumes[@]}"; do echo "${pv#*/}"; done >> "$fake/known"
+STATE=1 ANSWER="" run --yes; rc=$?
+if [ "$rc" -eq 0 ] && [ "$(objects_left)" = 0 ] && bystanders_left > /dev/null; then
+  ok "--yes when the state knows every name: all removed, look-alikes kept"; else
+  bad "--yes with a known state: exit $rc, $(objects_left) left"
+  sed 's/^/      /' "$work/out.txt" | tail -n 15; fi
+build_fake own
+ANSWER="" run --list; rc=$?
+if [ "$rc" -eq 0 ] && [ "$(objects_left)" = "$declared_count" ] &&
+  [ ! -s "$fake/tofu.log" ] && [ ! -s "$fake/sudo.log" ]; then
+  ok "--list: prints the list, deletes nothing, runs no tofu and no sudo"; else
+  bad "--list: exit $rc, $(objects_left) of $declared_count left, or it ran tofu or sudo"; fi
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

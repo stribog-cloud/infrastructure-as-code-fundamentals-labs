@@ -25,14 +25,21 @@ networks=("$name-net")
 pools=()
 files=()
 generated=()     # files this lab generates, relative to this folder
+state_dirs=(.)   # the folders with OpenTofu state: --yes checks names there
 
-present() {   # present KIND NAME [POOL]: does this exact object exist?
+present() {   # present KIND NAME [POOL]: does this exact object of this unit exist?
   case $1 in
     domain)  v dominfo "$2" > /dev/null 2>&1 ;;
-    volume)  v vol-info "$2" --pool "$3" > /dev/null 2>&1 ;;
+    volume)  v vol-info "$2" --pool "$3" > /dev/null 2>&1 && own_pool "$3" ;;
     network) v net-info "$2" > /dev/null 2>&1 ;;
-    pool)    v pool-info "$2" > /dev/null 2>&1 ;;
+    pool)    v pool-info "$2" > /dev/null 2>&1 && own_pool "$2" ;;
   esac
+}
+pool_path() {   # pool_path NAME: the folder of a libvirt pool
+  v pool-dumpxml "$1" 2> /dev/null | sed -n 's|.*<path>\(.*\)</path>.*|\1|p' | head -n 1
+}
+own_pool() {   # own_pool NAME: default, or a pool whose folder is its own folder
+  [ "$1" = default ] || [ "$(pool_path "$1")" = "$images/$1" ]
 }
 have_file() { [ -e "$1" ] || sudo test -e "$1" 2> /dev/null; }
 found() {   # one line for every object of the lists above that exists now
@@ -46,18 +53,39 @@ found() {   # one line for every object of the lists above that exists now
   for f in "${files[@]}"; do have_file "$images/$f" && echo "file      $images/$f"; done
   return 0
 }
-remove_pool() {   # remove_pool NAME: only the pool's own folder, and only that folder
-  local p=$1 want="$images/$1" path
-  path=$(v pool-dumpxml "$p" 2> /dev/null |
-    sed -n 's|.*<path>\(.*\)</path>.*|\1|p' | head -n 1)
-  v pool-destroy "$p" > /dev/null 2>&1 || true
-  v pool-undefine "$p" > /dev/null 2>&1 || true
-  if [ "$path" = "$want" ]; then
-    sudo rm -rf -- "$want"
-  else
-    echo "pool $p has the path '$path', not $want: its folder is left alone"
-  fi
-  echo "removed pool $p"
+foreign() {   # a pool with this unit's name but another folder is not this unit's
+  local p path
+  for p in "${pools[@]}"; do
+    v pool-info "$p" > /dev/null 2>&1 || continue
+    path=$(pool_path "$p")
+    [ "$path" = "$images/$p" ] && continue
+    echo "pool $p has the folder '$path', not $images/$p: it is not this"
+    echo "unit's, so the pool, its folder and its volumes are left alone"
+  done
+  return 0
+}
+known() {   # the names in the OpenTofu state of state_dirs, every workspace, one a line
+  local d ws w
+  for d in "${state_dirs[@]}"; do
+    [ -f "$d/terraform.tfstate" ] || [ -d "$d/.terraform" ] || continue
+    (
+      cd "$d" || exit 0
+      # shellcheck disable=SC1090
+      if [ -f "$store_env" ]; then set -a; source "$store_env"; set +a; fi
+      [ -d .terraform ] || tofu init -input=false > /dev/null 2>&1
+      ws=$(tofu workspace list 2> /dev/null | tr -d '* ' | grep -v '^$')
+      for w in ${ws:-default}; do
+        TF_WORKSPACE=$w tofu show -json 2> /dev/null; echo
+      done
+    )
+  done | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u
+}
+remove_pool() {   # remove_pool NAME: a pool of this unit, and only its own folder
+  own_pool "$1" || return 0
+  v pool-destroy "$1" > /dev/null 2>&1 || true
+  v pool-undefine "$1" > /dev/null 2>&1 || true
+  sudo rm -rf -- "${images:?}/$1"
+  echo "removed pool $1"
 }
 sweep() {   # remove the objects of the lists above, in this order, if they exist
   local d pv n p f
@@ -88,19 +116,52 @@ sweep() {   # remove the objects of the lists above, in this order, if they exis
   v pool-refresh default > /dev/null 2>&1 || true
 }
 
+# --yes: no question, but only if every VM, volume, network and pool of the list is in
+# this lab's OpenTofu state. One that is not (made by hand, by a stopped run, or by
+# someone else with the same name) stops it before anything is deleted: then run it
+# without --yes, read the list and type yes. --list: print the list and stop (the host
+# check uses it; no tofu, no sudo).
+mode=ask
+case ${1:-} in --yes) mode=yes ;; --list) mode=list; files=() ;; esac
+store_env=$PWD/store/.env
 echo "== what this will delete (exact names; nothing else is touched)"
 list=$(found)
 if [ -n "$list" ]; then echo "$list" | sed 's/^/  /'; else
   echo "  (no libvirt object or image file of this unit exists now)"; fi
+foreign | sed 's/^/  /'
+[ "$mode" = list ] && exit 0
+unknown=""
+if [ -n "$list" ]; then
+  names=$(known)
+  unknown=$(while IFS= read -r l; do
+    [ "${l%% *}" = file ] && continue
+    o=${l##* }; o=${o#*/}
+    grep -qxF -- "$o" <<< "$names" || echo "$l"
+  done <<< "$list")
+fi
+if [ -n "$unknown" ]; then
+  echo "  not in this lab's OpenTofu state (made by hand, by a stopped run, or by"
+  echo "  someone else): check that they are this lab's before you type yes"
+  echo "$unknown" | sed 's/^/    /'
+fi
 if [ "${#generated[@]}" -gt 0 ]; then
   echo "  and the generated files, if present:"
   printf '    %s\n' "${generated[@]}"
 fi
+confirm() {   # after the unit's own last lines of the list: ask, or --yes
+  if [ "$mode" = yes ] && [ -n "$unknown" ]; then
+    echo "--yes deletes only what this lab's state knows, so it stops here: nothing"
+    echo "was deleted. Read the list above, then run ./cleanup.sh and type yes."
+    exit 1
+  fi
+  if [ "$mode" != yes ]; then
+    read -r -p "Type yes to delete all of this: " answer
+    [ "$answer" = yes ] || { echo "nothing deleted"; exit 1; }
+  fi
+}
+# (end of the part that is the same in every unit's cleanup.sh)
 echo "  and: tofu destroy for the state in this folder, if there is one"
-if [ "${1:-}" != "--yes" ]; then
-  read -r -p "Type yes to delete all of this: " answer
-  [ "$answer" = yes ] || { echo "nothing deleted"; exit 1; }
-fi
+confirm
 
 tf_destroy() {   # best effort: a half-built lab may not destroy cleanly
   [ -f terraform.tfstate ] || return 0

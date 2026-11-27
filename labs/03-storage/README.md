@@ -58,7 +58,7 @@ tofu test                                     # plan-only checks, nothing is cre
 # Plan: 11 to add, 0 to change, 0 to destroy (unit 2: 9; the pool and the volume)
 tofu plan
 tofu apply                                    # type yes
-./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
+./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"   # on your own
 virsh -c qemu:///system pool-list --all       # storage-data is active
 virsh -c qemu:///system vol-list storage-data
 
@@ -70,7 +70,7 @@ vm "echo 'written before the rebuild' | sudo tee /data/proof.txt; sync"
 # Rebuild web-1 and its OS disk. The plan must not mention the data volume.
 # type yes
 tofu apply -replace=libvirt_volume.web_1_disk -replace=libvirt_domain.web_1
-ip=$(tofu output -raw web_1_ip)
+ip=$(tofu output -raw web_1_ip)   # on your own
 vm cat /data/proof.txt                        # still: written before the rebuild
 
 # Grow the data disk while web-1 runs: first the disk, then the filesystem on it.
@@ -102,10 +102,8 @@ Give `web-2` its own data disk, rebuild it, and grow the disk:
    OS disk, not the data volumes): a plain `tofu apply` would attach the disk to the
    running VM, and cloud-init formats a disk only on a new OS disk. Read the plan first
    and predict its summary line.
-3. On `web-2`: write `/data/proof.txt` and run `sync`. In `before.txt` (lab folder) save
-   three lines: the output of `virsh -c qemu:///system domuuid storage-web-2`, the proof
-   text, and web-1's data filesystem UUID (`sudo blkid -s UUID -o value /dev/vdb` on
-   web-1).
+3. On `web-2`: write `/data/proof.txt` and run `sync`. Then run `./save-before.sh`
+   (ready-made): it saves in `before.txt` what `check.sh` compares after the rebuild.
 4. Rebuild `web-2` and its OS disk only, the same way. Grow its data
    disk to 2 GiB (`blockresize`, then `resize2fs`).
 5. `./check.sh`. It fails on an untouched lab, with a hint under every FAIL.
@@ -139,11 +137,16 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 
 `./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
 the objects this unit creates, by their exact names (it prints the list first and asks):
-the two VMs and their disks, `storage-net`, the pool `storage-data` with its volume (the
-pool's folder too, but only the folder `/var/lib/libvirt/images/storage-data`),
+the two VMs and their disks, `storage-net`, the pool `storage-data` with its volume and its folder
+`/var/lib/libvirt/images/storage-data` (a pool of that name with another folder is not
+this lab's: it is left alone),
 deletes `before.txt`, and lists what remains. If `prevent_destroy` is still in
 `storage.tf` it removes that line first and says so. It never touches the Ubuntu image
 or `lab_key`. By hand: `tofu destroy` (type yes: the data disk goes too).
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 ```sh
 virsh -c qemu:///system pool-list --all       # no storage-data

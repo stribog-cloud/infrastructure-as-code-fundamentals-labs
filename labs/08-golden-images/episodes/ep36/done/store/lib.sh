@@ -19,6 +19,13 @@ STORE_NAME=lab
 STORE_CONF=/etc/versitygw.d/${STORE_NAME}.conf
 # the data folder: bucket tfstate is the folder /srv/s3/tfstate
 STORE_DATA=/srv/s3
+# The first line of the settings file that store/start.sh writes. It marks the settings,
+# and the data folder they name, as this store's: start.sh and remove.sh change nothing
+# that does not carry it (a /srv/s3 or a lab.conf of your own is left alone).
+CONF_MARK="# The lab's state store, made by store/start.sh."
+ours() {   # ours: the settings file is there, and store/start.sh made it
+  sudo test -f "$STORE_CONF" && [ "$(sudo head -n 1 "$STORE_CONF")" = "$CONF_MARK" ]
+}
 # this machine only: nothing outside it can reach the store
 STORE_LISTEN=127.0.0.1:7070
 # LAB SHORTCUT: plain http, no encryption, no versioning, throwaway keys: fine on one
@@ -31,7 +38,8 @@ REGION=us-east-1
 
 # The keys live in store/.env, next to this file. It is made by store/start.sh, is not
 # in git, and is never shown.
-STORE_ENV=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.env
+STORE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+STORE_ENV=$STORE_DIR/.env
 
 # s3 <method> <path> [curl options...]: one signed S3 request to the store. curl signs
 # it itself (--aws-sigv4). The keys go to curl on its standard input, not on the command

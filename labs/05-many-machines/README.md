@@ -64,8 +64,8 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 # Episode 22: one block for the whole fleet
 tofu init
-tofu fmt -check                               # layout is right: no file is listed
-tofu test                                     # plan-only checks, nothing is created
+tofu fmt -check                               # on your own: layout is right: no file is listed
+tofu test                                     # on your own: plan-only checks, nothing is created
 # Plan: 9 to add: the network, and 4 objects for each of web-1 and web-2
 tofu plan
 tofu apply                                    # type yes
@@ -80,7 +80,7 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 tofu plan -var 'web=["web-1","web-2","web-3","web-4"]'
 tofu apply -var 'web=["web-1","web-2","web-3","web-4"]'    # type yes
 # a new inventory: four VMs now
-tofu output -raw ansible_inventory > ansible/inventory.ini
+tofu output -raw ansible_inventory > ansible/inventory.ini   # on your own
 # web-1 and web-2: changed=0; web-3 and web-4: configured
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 # four different pages
@@ -93,14 +93,14 @@ vm web-3 hostname                             # the name form of the helper: web
 # Plan: 0 to add, 0 to change, 4 to destroy
 tofu plan -var 'web=["web-1","web-3","web-4"]'
 
-# Shrink back to two, with a .tfvars file (episode 23 types it). A file named
+# Episode 23: shrink back to two, with a .tfvars file. A file named
 # *.auto.tfvars is read by every plan and apply, without a flag.
 echo 'web = ["web-1", "web-2"]' > fleet.auto.tfvars
 # Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
 tofu plan
 tofu apply                                    # type yes
-tofu output -raw ansible_inventory > ansible/inventory.ini
-./verify.sh                                   # every VM in web_ips: RESULT: PASS
+tofu output -raw ansible_inventory > ansible/inventory.ini   # on your own
+./verify.sh                                   # on your own: every VM in web_ips: RESULT: PASS
 ```
 
 ## Episode 23: the planned error
@@ -171,6 +171,10 @@ the objects this unit creates, by their exact names (`fleet-web-1` to `fleet-web
 their disks and `fleet-net`: it prints the list first and asks), deletes `fleet.auto.tfvars` and
 `ansible/inventory.ini`, and lists what remains. It never touches the Ubuntu image or
 `lab_key`.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 ## Tests of the lab itself
 

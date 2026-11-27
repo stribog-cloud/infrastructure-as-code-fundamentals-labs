@@ -21,9 +21,7 @@ Then, on `web-2` (`ip=$(tofu output -raw web_2_ip); source vm.sh`):
 
 ```sh
 vm "echo 'proof from before' | sudo tee /data/proof.txt; sync"
-virsh -c qemu:///system domuuid storage-web-2     # line 1 of before.txt
-# line 2 of before.txt: the proof text; line 3: web-1's data filesystem UUID
-# (sudo blkid -s UUID -o value /dev/vdb, run on web-1)
+./save-before.sh                              # before.txt: the three lines check.sh reads
 tofu apply -replace=libvirt_volume.web_2_disk -replace=libvirt_domain.web_2   # rebuild
 virsh -c qemu:///system blockresize storage-web-2 vdb 2G
 vm sudo resize2fs /dev/vdb

@@ -10,9 +10,9 @@ and a grown disk.
 
 ## Hint 2
 
-Copy the first data volume and disk entry for web-2 and set its flag to true; save
-the domain UUID and the proof text in before.txt before the rebuild; rebuild only the
-VM and its OS disk.
+Copy the first data volume and disk entry for web-2 and set its flag to true; run
+./save-before.sh before the rebuild (it writes before.txt); rebuild only the VM and
+its OS disk.
 
 ## Hint 3
 

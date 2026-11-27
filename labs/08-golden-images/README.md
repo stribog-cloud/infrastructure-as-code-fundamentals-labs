@@ -158,6 +158,10 @@ the image files `golden-ubuntu-26.04-v1.qcow2` and `-v2.qcow2` in `/var/lib/libv
 `packer/output-2` and `ansible/inventory.ini`,
 refreshes the default pool, and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
 store and its data.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console golden-web-1` shows the boot and the login
 prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not answer.

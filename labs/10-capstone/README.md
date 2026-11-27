@@ -85,12 +85,12 @@ cp -r $LAB/episodes/ep44/start/. .            # type into the gaps, delete the m
 tofu validate                                 # Error: Module not installed: two new module calls
 tofu init
 # 5 passed: tiers, networks, who is where, reservations
-tofu test
+tofu test   # on your own
 cd packer
 # LAB SHORTCUT: no passphrase on the build key either; a real key has one.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .
-packer validate .
+packer validate .   # on your own
 packer build .                                # a few minutes
 sudo install -m 0644 output-3/golden-ubuntu-26.04-v3.qcow2 /var/lib/libvirt/images/
 cd ..
@@ -104,7 +104,7 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 # db, then the web servers, then lb
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 # again: changed=0 on every machine
-(cd ansible && ansible-playbook -i inventory.ini site.yml)
+(cd ansible && ansible-playbook -i inventory.ini site.yml)   # on your own
 
 # 4. Outside in.
 source vm.sh
@@ -116,7 +116,7 @@ vm web-1 psql -h db -U app -d app -c 'select 1'
 vm lb psql -h db -U app -d app -c 'select 1'
 # nothing: the back network has no way out
 vm web-1 curl -sI --max-time 5 https://cloud-images.ubuntu.com
-./verify.sh                                   # RESULT: PASS
+./verify.sh                                   # on your own: RESULT: PASS
 ./check.sh                                    # 8 PASS and 7 FAIL (the report machine is the practice)
 # The integration test: shuts web-1 down, checks the load balancer, starts it again.
 ./integration.sh                              # RESULT: PASS
@@ -168,6 +168,10 @@ destroys what OpenTofu knows (after loading `store/.env`), removes the objects o
 in libvirt, by exact name (`cap-lb`, `cap-web-1` to `cap-web-4`, `cap-db`, their disks, `cap-front` and
 `cap-back`; it prints the list first and asks), removes `ansible/inventory.ini`, `ansible/db_password`, `packer/output-3` and the golden image file, and prints
 the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the store and its data.
+`--yes` skips the question only if OpenTofu's state knows every VM, disk, network
+and pool in the list. If one is not in the state (made by hand, by a stopped run, or
+yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
+list and type `yes`.
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console cap-db` shows the boot and the login prompt
 (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not answer.

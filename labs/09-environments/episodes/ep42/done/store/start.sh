@@ -6,6 +6,19 @@
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
+# 0. Change nothing that is not this store's: a settings file without the mark of
+#    store/start.sh, or a data folder with files in it that no such settings name.
+if sudo test -e "$STORE_CONF" && ! ours; then
+  echo "$STORE_CONF is there, but store/start.sh did not make it: it is" >&2
+  echo "left alone, and nothing was changed. Move it away, then run this again." >&2
+  exit 1
+fi
+if ! ours && sudo test -d "$STORE_DATA" && [ -n "$(sudo ls -A "$STORE_DATA")" ]; then
+  echo "$STORE_DATA is there with files in it, and this store did not make it: it" >&2
+  echo "is left alone, and nothing was changed. Move it away, then run this again." >&2
+  exit 1
+fi
+
 # 1. Install versitygw from its release package, only if this version is not installed
 #    yet. The file is checked against its sha256 before it is installed.
 if ! versitygw --version 2>/dev/null | grep -q "$VGW_VERSION"; then
@@ -45,6 +58,7 @@ sudo install -d -m 755 "$(dirname "$STORE_CONF")"
 # an empty file, readable by root only; then fill it
 sudo install -m 600 /dev/null "$STORE_CONF"
 sudo tee "$STORE_CONF" > /dev/null <<CONF
+$CONF_MARK
 VGW_BACKEND=posix
 VGW_BACKEND_ARG=$STORE_DATA
 VGW_PORT=$STORE_LISTEN

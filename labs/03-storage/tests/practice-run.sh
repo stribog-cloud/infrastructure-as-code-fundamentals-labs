@@ -26,8 +26,8 @@ ip=$ip1; fsuuid=$(vm sudo blkid -s UUID -o value /dev/vdb)
 ip=$ip2
 text="proof written before the rebuild"
 vm "echo '$text' | sudo tee /data/proof.txt; sync" > /dev/null
-{ $v domuuid storage-web-2; vm cat /data/proof.txt; echo "$fsuuid"; } > before.txt
-cat before.txt
+./save-before.sh                    # the learner's step 3: before.txt, three lines
+[ "$(sed -n 3p before.txt)" = "$fsuuid" ] || { echo "save-before.sh: wrong line 3" >&2; exit 1; }
 
 log "rebuild web-2: $mode"
 case "$mode" in

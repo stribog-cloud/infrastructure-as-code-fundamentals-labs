@@ -73,7 +73,8 @@ to the VM. (If your keyboard cannot type `]` with Ctrl, close the terminal tab. 
 keeps running.)
 
 virsh itself prints "Escape character is ^] (Ctrl + ])" when the console opens. If the
-console answers with an error, the VM was made without a console device. Then take a
+console answers `error: internal error: cannot find character device <null>`,
+the VM was made without a console device. Then take a
 picture of the VM's graphical screen instead:
 `virsh -c qemu:///system screenshot first-vm-web /tmp/vm.png`.
 
@@ -162,8 +163,8 @@ virsh -c qemu:///system vol-list default       # none of the lab's volumes
 ```
 
 If `tofu destroy` itself fails, or you deleted the lab's folder or its
-`terraform.tfstate` file, OpenTofu no longer knows its objects. Remove them by hand, by the lab's prefix
-(`first-vm`, `net`, `golden`, ...; use the name `list` shows):
+`terraform.tfstate` file, OpenTofu no longer knows its objects. Remove them by hand,
+by the lab's prefix (`first-vm`, `net`, `golden`, ...; use the name `list` shows):
 
 ```sh
 virsh -c qemu:///system destroy NAME           # stop a running VM (not a delete)

@@ -162,13 +162,13 @@ else
   else
     if [ -z "$policy" ]; then
       row FAIL "6 docker" \
-        "Docker is on, libvirt uses nftables, and this check cannot read the firewall"
+        "Docker is on, libvirt uses nftables, and the firewall is unreadable here"
       fix "Docker can set the FORWARD policy to DROP, which cuts the lab VMs off. Run"
       fix "'sudo -v' (one password) and this check again, and it will look. Or apply"
       fix "the fix below, which does no harm if the policy is fine."
     else
       row FAIL "6 docker" \
-        "Docker set FORWARD to $policy, libvirt uses nftables: lab VMs get no internet"
+        "Docker set FORWARD to $policy, libvirt uses nftables: VMs get no internet"
     fi
     fix "Fix, until the next reboot (one line each; they let the lab bridges through):"
     fix "  sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT"

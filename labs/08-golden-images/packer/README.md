@@ -10,7 +10,7 @@ Packer runs QEMU itself, as you, so it needs `/dev/kvm` (the `kvm` group from un
 | File | What it is |
 |---|---|
 | `ubuntu.pkr.hcl` | The template: the QEMU plugin, the source (the machine Packer boots) and the build (what happens inside it) |
-| `variables.pkr.hcl` | The inputs: the image version, the cloud image and its checksum |
+| `variables.pkr.hcl` | The inputs: the image version, the cloud image and its checksum (a dated release), and `ssh_timeout` |
 | `seed-user-data.pkrtpl` | The cloud-init settings of the build machine: a user for Packer and a throwaway key |
 | `install-packer.sh` | Installs Packer from HashiCorp's apt repository and checks `/dev/kvm` |
 | `../time-to-page.sh` | Counts the seconds until a VM's page answers |
@@ -19,6 +19,8 @@ Packer runs QEMU itself, as you, so it needs `/dev/kvm` (the `kvm` group from un
 ## Install Packer and check KVM
 
 ```sh
+packer version     # Packer v1.16.3: setup/02-install.sh installed it and held it
+# only if packer is missing or is another version:
 bash install-packer.sh     # prints: Packer v1.16.3 and OK: you can use /dev/kvm
 ```
 
@@ -28,6 +30,7 @@ Run these in this folder (`packer/`).
 
 ```sh
 # the throwaway key Packer logs in with
+# LAB SHORTCUT: no passphrase on the build key, so the build never stops to ask.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 # downloads the QEMU plugin, version 1.1.8
 packer init .

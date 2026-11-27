@@ -1,0 +1,11 @@
+diff -ruN a/envs/dev/dev.auto.tfvars b/envs/dev/dev.auto.tfvars
+--- a/envs/dev/dev.auto.tfvars	2026-11-27 09:31:13
++++ b/envs/dev/dev.auto.tfvars	2026-11-27 09:31:13
+@@ -1,6 +1,6 @@
+ # dev: one small web server (1 vCPU, 1 GiB) on its own network.
+ name       = "dev"
+ subnet     = "10.20.9.0/24"
+-web        = ["web-1"]
++web        = ["web-1", "web-2"]
+ memory_mib = 1024
+ vcpu       = 1

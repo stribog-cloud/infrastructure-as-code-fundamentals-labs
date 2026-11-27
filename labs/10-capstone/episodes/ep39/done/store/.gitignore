@@ -1,0 +1,3 @@
+# Never commit these: the store keys, the state passphrase and its backup.
+.env
+passphrase.backup

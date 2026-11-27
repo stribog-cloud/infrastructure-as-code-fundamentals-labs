@@ -14,11 +14,14 @@ packer {
 }
 
 # The source: the machine Packer starts. Packer runs QEMU itself (no libvirt), so it
-# needs /dev/kvm.
+# needs /dev/kvm. iso_url and iso_checksum name the cloud image; disk_image = true says
+# it is a ready disk, not an installer ISO: the result is one standalone file
+# (use_backing_file = false), not a layer on top of the cloud image. accelerator = "kvm"
+# runs the build machine on the hardware. cd_label and cd_content make a small disk
+# labelled "cidata": cloud-init reads it on the first boot and creates the user
+# "packer" with a throwaway key (the same seed idea as the lab VMs). ssh_username and
+# ssh_private_key_file are how Packer gets in.
 source "qemu" "ubuntu" {
-  # Start from the cloud image itself (a ready disk), not from an installer ISO.
-  # use_backing_file = false: the result is one standalone file, not a layer
-  # on top of the cloud image.
   iso_url          = var.cloud_image
   iso_checksum     = var.cloud_image_checksum
   disk_image       = true
@@ -28,16 +31,14 @@ source "qemu" "ubuntu" {
   output_directory = "output-${var.version}"
   vm_name          = "golden-ubuntu-26.04-v${var.version}.qcow2"
 
-  # Hardware of the build machine: KVM, your CPU's features, no window.
   accelerator = "kvm"
-  cpu_model   = "host"
-  cpus        = 2
-  memory      = 2048
-  headless    = true
 
-  # How Packer gets in. A small disk labelled "cidata" is attached; cloud-init reads it
-  # on boot and creates the user "packer" with a throwaway key (the same seed idea as
-  # the lab VMs).
+  # Hardware of the build machine: your CPU's features, 2 CPUs, 2 GiB, no window.
+  cpu_model = "host"
+  cpus      = 2
+  memory    = 2048
+  headless  = true
+
   cd_label = "cidata"
   cd_content = {
     "meta-data" = "instance-id: packer-build\n"
@@ -45,13 +46,17 @@ source "qemu" "ubuntu" {
       pubkey = trimspace(file("${path.root}/build_key.pub"))
     })
   }
-  communicator         = "ssh"
+  communicator = "ssh"
+  ssh_timeout  = var.ssh_timeout
+
   ssh_username         = "packer"
   ssh_private_key_file = "${path.root}/build_key"
 
-  # The last command of the build, run as the user "packer": delete that user and the
-  # sudo rule cloud-init made for it, then power off cleanly. (An empty shutdown_command
-  # makes Packer pull the plug.)
+  # The last command of the build, run as the user "packer".
+  # LAB SHORTCUT: the build user "packer" has passwordless sudo until the build ends.
+  # The command deletes that user and the sudo rule cloud-init made for it, then powers
+  # off cleanly (an empty shutdown_command makes Packer pull the plug). A real build
+  # user is removed the same way, and its key is not reused.
   shutdown_command = <<-EOT
     sudo sh -c 'rm -f /etc/sudoers.d/90-cloud-init-users
     userdel --force --remove packer
@@ -69,6 +74,7 @@ build {
       "cloud-init status --wait",
       "sudo apt-get update",
       "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nginx tree",
+      "echo golden-${var.version} | sudo tee /etc/golden-release",
     ]
   }
 

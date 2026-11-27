@@ -1,0 +1,32 @@
+# The web role: unit 8's nginx role, plus the password file that lets the web server log
+# in to the database. nginx comes with the golden image: the back network has no
+# internet, so there is no update_cache here (it would fail); apt only checks the
+# package is there.
+- name: nginx is installed (from the golden image)
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Put our page in place
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+
+- name: nginx is running, and starts at boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+# ~/.pgpass: psql reads the password from this file, so "psql -h db -U app -d app" needs
+# no typing. One line: host:port:database:user:password. psql ignores the file unless
+# only its owner can read it (0600).
+- name: The password file for the database (learner's ~/.pgpass)
+  ansible.builtin.copy:
+    content: "db:5432:app:app:{{ db_password }}\n"
+    dest: /home/learner/.pgpass
+    owner: learner
+    group: learner
+    mode: "0600"
+  no_log: true   # the task holds the password: keep it off the screen

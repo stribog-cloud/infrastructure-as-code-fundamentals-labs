@@ -1,0 +1,3 @@
+main.tf: module "web" and module "jump" both use ./modules/vm
+the root module has no VM, disk or cloud-init blocks of its own
+state: jump is built by the module (4 objects)

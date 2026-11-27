@@ -1,0 +1,8 @@
+Error: 1 error(s) occurred:
+
+* Output directory 'output-1' already exists. It must not exist.
+
+  on ubuntu.pkr.hcl line 24:
+  (source code not available)
+
+

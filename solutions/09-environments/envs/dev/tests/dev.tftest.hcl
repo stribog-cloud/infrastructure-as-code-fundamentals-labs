@@ -16,8 +16,9 @@ variables {
   ssh_public_key_file = "tests/fake_key.pub"
 }
 
+# command = plan works out what would be built and builds nothing.
 run "dev_has_two_web_servers" {
-  command = plan # work out what would be built; build nothing
+  command = plan
 
   assert {
     condition     = keys(output.web_ips) == ["web-1", "web-2"]
@@ -49,5 +50,15 @@ run "dev_has_its_own_subnet" {
   assert {
     condition     = output.settings.subnet == "10.20.9.0/24"
     error_message = "dev must use 10.20.9.0/24 and prod 10.20.19.0/24: no overlap"
+  }
+}
+
+# The subnet is part of dev's identity: this run fails if anyone moves dev to another one.
+run "dev_subnet_starts_with_10_20_9" {
+  command = plan
+
+  assert {
+    condition     = startswith(output.settings.subnet, "10.20.9.")
+    error_message = "dev must use 10.20.9.x"
   }
 }

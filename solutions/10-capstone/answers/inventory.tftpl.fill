@@ -1,0 +1,4 @@
+[reporting]
+%{ for name, ip in reporting ~}
+${name} ansible_host=${ip}
+%{ endfor ~}

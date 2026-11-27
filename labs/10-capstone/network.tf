@@ -37,29 +37,27 @@ resource "libvirt_network" "front" {
 
 # The back network: isolated. There is no forward line, and that is the whole
 # difference: the guests reach each other and the host, nothing beyond. No default
-# route, no internet, no outside DNS. Its DHCP and DNS server still work.
+# route, no internet, no outside DNS. Its DHCP and DNS server still work. Names on this
+# network end in cap-back.internal: from a back-network machine, "db" is
+# db.cap-back.internal. The web servers (and the load balancer's second card) get any
+# free address from the range; the database always gets 10.20.110.20 (a reservation by
+# MAC address): PostgreSQL listens on this one address.
 resource "libvirt_network" "back" {
   name      = "${var.name}-back"
   autostart = true
 
-  # Names on this network end in cap-back.internal: from a back-network machine, "db" is
-  # db.cap-back.internal.
   domain = { name = "${var.name}-back.internal", local_only = "yes" }
 
   ips = [{
-    # 10.20.110.1: the host's address on the network, and the DNS server
     address = cidrhost(local.back_cidr, 1)
     prefix  = 24
 
     dhcp = {
-      # The web servers (and the load balancer's second card) get any free address from
-      # this range.
       ranges = [{
         start = cidrhost(local.back_cidr, 100)
         end   = cidrhost(local.back_cidr, 199)
       }]
 
-      # The database always gets 10.20.110.20: PostgreSQL listens on this one address.
       hosts = [{ mac = var.db_mac, name = "db", ip = cidrhost(local.back_cidr, 20) }]
     }
   }]

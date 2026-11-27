@@ -8,6 +8,34 @@ Then the running VMs of unit 5 are moved into the module without rebuilding anyt
 and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `10.20.6.0/24` so that it does not clash
 with unit 5's. Everything it creates is named `mod-*`.
 
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code episode has a
+start set: the files with gaps (`TYPE HERE` lines) that you fill, and every ready-made file the
+episode needs. It also holds the finished files (`episodes/epNN/done`) and the typed lines
+(`episodes/epNN/answers`). A gap is a line `# TYPE HERE (n): what to type`: you type the lines
+under it and delete the marker line; compare with `diff` against the finished file.
+
+```sh
+LAB=~/iac-labs/labs/06-modules                # the lab in your clone of this repo
+mkdir -p ~/mod && cd ~/mod
+cp -r $LAB/episodes/ep24/start/. .            # episode 24: the module and the call
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
+every file the earlier episodes built, so you continue from a known state. The commands below
+run in your own folder.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 24 | `ep24` | the input `name`, the output `ip`, the `module "web"` block |
+| 25 | `ep25` | the first `moved` block |
+| 26 | `ep26` | the practice task; `check.sh` comes ready-made |
+
+The finished state is the same as `episodes/ep25/done/`, except that `moved.tf` is called
+`moved.tf.example` in this folder, so that you can read the plan without it first.
+`tests/skeleton.sh` proves that every start set plus its answers equals `done`.
+
 What changed from unit 5: `modules/vm/` is new (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`); `main.tf`
 has a `module "web"` block instead of the VM blocks; `outputs.tf` reads each copy's `ip`; `moved.tf.example` holds the
 eight `moved` blocks; `start/` is unit 5's code, the starting point to apply and then refactor; `pinned/` shows a
@@ -18,6 +46,7 @@ Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of 
 `ip -4 route` must not show `10.20.6.0`.
 
 ```sh
+# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
 # 1. The starting point: unit 5's code, applied. Two real VMs, so that there is
@@ -32,17 +61,23 @@ source vm.sh
 ip=$(cd start && tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. The refactor. The state, the record of the two VMs, goes with the code to this
-#    folder.
-mv start/terraform.tfstate .
+# 2. The refactor. Episode 24: the module. Copy its start set, type into its three gaps
+#    (the input name, the output ip, the module "web" block), delete the marker lines.
+cp -r $LAB/episodes/ep24/start/. .
+tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
+tofu validate
+# Episode 25: the state, the record of the two VMs, goes with the code to this folder.
+mv start/terraform.tfstate .
 tofu test                                     # plan-only checks, nothing is created
 # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
 tofu plan
 
-# 3. Tell OpenTofu the objects only moved.
-cp moved.tf.example moved.tf                  # eight moved blocks: read the file
+# 3. Tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
+#    left for you), type the first moved block, delete the marker line.
+cp -r $LAB/episodes/ep25/start/. .
+diff $LAB/episodes/ep25/done/moved.tf moved.tf   # no output: yours is the finished file
 # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
 tofu plan
 # type yes: the state is updated, no VM is touched
@@ -74,10 +109,11 @@ repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
 the root module prints as the output `jump_hostname`. Apply it.
-A worked solution is in `solutions/06-modules/` at the top of this repo: try the task first.
+A worked solution is in `$LAB/../../solutions/06-modules/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
+./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
 # type yes: web-1, web-2, jump and the network
 tofu destroy
 rm ansible/inventory.ini                      # generated files
@@ -86,6 +122,32 @@ virsh -c qemu:///system list --all            # no mod-* VMs
 virsh -c qemu:///system vol-list default      # no mod-* volumes
 virsh -c qemu:///system net-list --all        # no mod-net
 ```
+
+**Stuck for 15 minutes on the practice?** Open hint 1 (`./check.sh --hint 1`, or
+`$LAB/../../solutions/06-modules/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
+`check.sh` prints one `hint:` line under every check that fails, saying what it tested.
+
+**Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or
+`./cleanup.sh --yes`): destroys what OpenTofu knows, removes every `mod-*` object that is still
+left in libvirt, removes the generated files, and prints the leftover check. It never touches
+the Ubuntu base image or your `lab_key`.
+
+**Serial console.** Every VM has one: `virsh -c qemu:///system console mod-web-1` shows the
+boot and the login prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh
+does not answer; `cloud-init status --long` and `/var/log/cloud-init-output.log` on the VM
+say what the first boot did.
+
+### Lab shortcuts
+
+Things this lab does to stay short and repeatable, which you should not copy to real servers:
+
+| Shortcut | Where | The real way |
+|---|---|---|
+| passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
+| host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
+| a key without a passphrase | the `ssh-keygen` line above | a passphrase and an agent |
+
+`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Make a new `inventory.ini` after every `tofu apply` that adds or removes a web server.
 `tofu init` is needed again whenever a module block is added or its `source` changes ("Module not installed").

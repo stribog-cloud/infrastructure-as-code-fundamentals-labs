@@ -1,0 +1,9 @@
+# Variables for every machine (the group all). Ansible reads this file by itself:
+# group_vars/ next to the playbook. The password of the database login app: the db role
+# sets it, the web role writes it into the web servers' password file. The password
+# lookup makes a random one the first time and saves it in ansible/db_password (next to
+# site.yml); every later run reads the same file. The file is in .gitignore: never
+# commit it, never show it.
+db_password: >-
+  {{ lookup('ansible.builtin.password', playbook_dir + '/db_password',
+  length=24, chars=['ascii_letters', 'digits']) }}

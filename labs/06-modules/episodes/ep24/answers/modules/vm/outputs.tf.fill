@@ -1,0 +1,4 @@
+output "ip" {
+  description = "IPv4 address of the VM"
+  value       = local.ip
+}

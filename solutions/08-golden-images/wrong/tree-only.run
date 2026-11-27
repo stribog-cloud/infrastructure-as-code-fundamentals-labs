@@ -1,0 +1,7 @@
+# v2 with tree but no release line, and the fleet moved to it.
+(cd packer && packer build -var version=2 . >/dev/null)
+sudo install -m 0644 packer/output-2/golden-ubuntu-26.04-v2.qcow2 /var/lib/libvirt/images/
+source store/.env
+tofu apply -auto-approve -input=false >/dev/null
+tofu output -raw ansible_inventory > ansible/inventory.ini
+(cd ansible && ansible-playbook -i inventory.ini site.yml >/dev/null)

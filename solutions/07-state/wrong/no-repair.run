@@ -1,0 +1,4 @@
+# The state moves and a good lock.txt is there, but web-2 is left shut down.
+source store/.env
+tofu init -migrate-state -force-copy -input=false >/dev/null
+shutdown_wait state-web-2

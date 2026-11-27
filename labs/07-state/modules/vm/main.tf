@@ -81,6 +81,9 @@ resource "libvirt_domain" "this" {
     ]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
+
+    # A serial console: virsh -c qemu:///system console <vm name> shows the boot.
+    consoles = [{ target = { type = "serial", port = 0 } }]
   }
 }
 

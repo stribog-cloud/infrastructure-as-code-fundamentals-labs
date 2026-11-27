@@ -6,6 +6,8 @@
 users:
   - name: learner
     shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo, so scripts never ask for a password.
+    # A real server asks for one, or limits sudo to named commands.
     sudo: ALL=(ALL) NOPASSWD:ALL
     ssh_authorized_keys:
       - ${ssh_public_key}

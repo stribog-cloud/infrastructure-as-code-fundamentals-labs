@@ -21,6 +21,8 @@ STORE_CONF=/etc/versitygw.d/${STORE_NAME}.conf
 STORE_DATA=/srv/s3
 # this machine only: nothing outside it can reach the store
 STORE_LISTEN=127.0.0.1:7070
+# LAB SHORTCUT: plain http, no encryption, no versioning, throwaway keys: fine on one
+# machine for a lab. A real store is encrypted, versioned and reached over https.
 STORE_URL=http://${STORE_LISTEN}
 # the bucket that holds the state (backend.tf says the same)
 BUCKET=tfstate
@@ -29,7 +31,8 @@ REGION=us-east-1
 
 # The keys live in store/.env, next to this file. It is made by store/start.sh, is not
 # in git, and is never shown.
-STORE_ENV=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.env
+STORE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+STORE_ENV=$STORE_DIR/.env
 
 # s3 <method> <path> [curl options...]: one signed S3 request to the store. curl signs
 # it itself (--aws-sigv4). The keys go to curl on its standard input, not on the command

@@ -23,7 +23,7 @@ source "qemu" "ubuntu" {
   # use_backing_file = false: the result is one standalone file, not a layer
   # on top of the cloud image.
   iso_url          = var.cloud_image
-  iso_checksum     = var.cloud_image_checksum
+  iso_checksum     = "${var.cloud_image_site}/${var.cloud_image_release}/SHA256SUMS"
   disk_image       = true
   use_backing_file = false
   format           = "qcow2"
@@ -55,6 +55,7 @@ source "qemu" "ubuntu" {
   # The last command of the build, run as the user "packer": delete that user and the
   # sudo rule cloud-init made for it, then power off cleanly. (An empty shutdown_command
   # makes Packer pull the plug.)
+  # LAB SHORTCUT: the build user has passwordless sudo until this command removes it.
   shutdown_command = <<-EOT
     sudo sh -c 'rm -f /etc/sudoers.d/90-cloud-init-users
     userdel --force --remove packer

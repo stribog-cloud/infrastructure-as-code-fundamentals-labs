@@ -1,0 +1,11 @@
+module "web" {
+  source   = "./modules/vm"
+  for_each = var.web
+
+  name       = "${var.name}-${each.key}"
+  hostname   = each.key
+  network    = libvirt_network.lab.name
+  user_data  = local.user_data
+  base_image = var.base_image
+  memory_mib = var.memory_mib
+}

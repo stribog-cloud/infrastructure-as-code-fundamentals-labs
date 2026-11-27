@@ -1,0 +1,14 @@
+#cloud-config
+users:
+  - name: learner
+    shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo, so scripts never ask for a password.
+    # A real server asks for one, or limits sudo to named commands.
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+# nginx is already in the golden image (packer/ubuntu.pkr.hcl bakes it
+# in). The Ansible role in ansible/ puts the page in place, and finds
+# nginx installed. cloud-init does only first-boot work: the user and
+# its key. Every VM gets this file.

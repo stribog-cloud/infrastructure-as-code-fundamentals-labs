@@ -4,6 +4,8 @@
 users:
   - name: packer
     shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo for the build user until the build ends; the
+    # shutdown command in ubuntu.pkr.hcl removes both. Real builds do the same.
     sudo: ALL=(ALL) NOPASSWD:ALL
     lock_passwd: true
     ssh_authorized_keys:

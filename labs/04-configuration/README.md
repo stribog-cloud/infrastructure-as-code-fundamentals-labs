@@ -73,7 +73,7 @@ ansible --version                       # core 2.22.0
 
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 19: first type the three gaps in inventory.tftpl, then build
 tofu init
 tofu validate

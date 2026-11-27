@@ -60,7 +60,7 @@ not show `10.20.7.0`. `store/start.sh` uses `sudo`, downloads the store's packag
 
 ```sh
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 
 # 1. The fleet, with the state in a local file, as before.
 tofu init

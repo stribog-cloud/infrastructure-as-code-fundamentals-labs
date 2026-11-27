@@ -23,9 +23,13 @@ STORE_DATA=/srv/s3
 # and the data folder they name, as this store's: start.sh and remove.sh change nothing
 # that does not carry it (a /srv/s3 or a lab.conf of your own is left alone).
 CONF_MARK="# The lab's state store, made by store/start.sh."
-ours() {   # ours: the settings file is there, and store/start.sh made it
-  sudo test -f "$STORE_CONF" && [ "$(sudo head -n 1 "$STORE_CONF")" = "$CONF_MARK" ]
+ours() {   # ours [FILE]: the settings file is there, and store/start.sh made it
+  local f=${1:-$STORE_CONF}
+  sudo test -f "$f" && [ "$(sudo head -n 1 "$f")" = "$CONF_MARK" ]
 }
+# An empty settings file holds nothing of anyone's: an older start.sh, stopped half way,
+# left one. start.sh writes over it and remove.sh deletes it.
+empty_conf() { sudo test -f "$STORE_CONF" && ! sudo test -s "$STORE_CONF"; }
 # this machine only: nothing outside it can reach the store
 STORE_LISTEN=127.0.0.1:7070
 # LAB SHORTCUT: plain http, no encryption, no versioning, throwaway keys: fine on one

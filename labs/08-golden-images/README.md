@@ -62,7 +62,7 @@ seed disk), and `10.20.8.0/24` free: `ip -4 route` must not show `10.20.8.0`.
 
 ```sh
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 
 # 1. Packer and the image (see packer/README.md for every line). setup/02-install.sh
 #    installed Packer 1.16.3 and held it: check it, and check that you may use /dev/kvm.

@@ -10,7 +10,9 @@
 #       unit's: the pool and its folder stay; sudo only ever removes exact paths;
 #   (d) a second run finds nothing to delete;
 #   (e) --yes with objects the OpenTofu state does not know stops and deletes nothing;
-#       --yes when the state knows every name removes them; --list deletes nothing.
+#       --yes when the state knows every name removes them; --list deletes nothing;
+#   (f) a file in the folder of the unit's own pool that is not on its list (the pool's
+#       folder goes with rm -rf) is in the list as "other", and --yes stops on it.
 set -o pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d /tmp/cleanup-test.XXXXXX); trap 'rm -rf "$work"' EXIT
@@ -42,7 +44,7 @@ case $cmd in
   list) ls "$FAKE/domain" 2> /dev/null ;;
   net-list) ls "$FAKE/network" 2> /dev/null ;;
   pool-list) ls "$FAKE/pool" 2> /dev/null ;;
-  vol-list) ls "$FAKE/volume/$a" 2> /dev/null ;;
+  vol-list) printf ' Name   Path\n--------------\n'; ls "$FAKE/volume/$a" 2> /dev/null ;;
   dominfo) [ -e "$FAKE/domain/$a" ] ;;
   net-info) [ -e "$FAKE/network/$a" ] ;;
   pool-info) [ -e "$FAKE/pool/$a" ] ;;
@@ -213,6 +215,7 @@ if [ "$rc" -ne 0 ] && [ "$(objects_left)" = "$declared_count" ] &&
 build_fake own
 for d in "${domains[@]}" "${networks[@]}" "${pools[@]}"; do echo "$d"; done > "$fake/known"
 for pv in "${volumes[@]}"; do echo "${pv#*/}"; done >> "$fake/known"
+for p in "${pools[@]}"; do rm -f "$fake/volume/$p/${p}-mine.qcow2"; done
 STATE=1 ANSWER="" run --yes; rc=$?
 if [ "$rc" -eq 0 ] && [ "$(objects_left)" = 0 ] && bystanders_left > /dev/null; then
   ok "--yes when the state knows every name: all removed, look-alikes kept"; else
@@ -224,4 +227,21 @@ if [ "$rc" -eq 0 ] && [ "$(objects_left)" = "$declared_count" ] &&
   [ ! -s "$fake/tofu.log" ] && [ ! -s "$fake/sudo.log" ]; then
   ok "--list: prints the list, deletes nothing, runs no tofu and no sudo"; else
   bad "--list: exit $rc, $(objects_left) of $declared_count left, or it ran tofu or sudo"; fi
+# (f) a file in the own pool's folder that is not on the list: shown, and --yes stops
+if [ "${#pools[@]}" -gt 0 ]; then
+  build_fake own
+  ANSWER="" run --list
+  p=${pools[0]}
+  if grep -qE "^ *other +$p/$p-mine.qcow2" "$work/out.txt" &&
+    grep -qE "^ *folder +$images/$p " "$work/out.txt"; then
+    ok "the list names the pool's folder (rm -rf) and the other file in it"; else
+    bad "the list does not name the pool's folder or the other file in it"; fi
+  for d in "${domains[@]}" "${networks[@]}" "${pools[@]}"; do echo "$d"; done > "$fake/known"
+  for pv in "${volumes[@]}"; do echo "${pv#*/}"; done >> "$fake/known"
+  STATE=1 ANSWER="" run --yes; rc=$?
+  if [ "$rc" -ne 0 ] && [ "$(objects_left)" = "$declared_count" ] &&
+    [ -e "$fake/volume/$p/$p-mine.qcow2" ] && [ ! -s "$fake/mutations.log" ]; then
+    ok "--yes with another file in the pool's folder: stops, deletes nothing"; else
+    bad "--yes with another file in the pool's folder: exit $rc, $(objects_left) left"; fi
+fi
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

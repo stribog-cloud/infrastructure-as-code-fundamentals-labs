@@ -65,7 +65,7 @@ usable by you, the Ubuntu cloud image from episode 3, and `10.20.9.0/24`, `10.20
 
 ```sh
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key        # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 
 # Episode 39: the store from units 7 and 8, then workspaces on a throwaway demo. The start set holds
 # workspaces-demo/ with its key, a network and an output left to type: type, delete the marker lines.

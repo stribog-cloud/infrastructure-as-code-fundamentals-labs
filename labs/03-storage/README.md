@@ -52,10 +52,9 @@ it holds every file the earlier episodes built, so you continue from a known sta
 
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 15: the data disk, in a pool of its own
 tofu init
-tofu test                                     # plan-only checks, nothing is created
 # Plan: 11 to add, 0 to change, 0 to destroy (unit 2: 9; the pool and the volume)
 tofu plan
 tofu apply                                    # type yes
@@ -91,8 +90,8 @@ tofu plan -var data_disk_gib=4                # No changes
 ## Episode 17: the planned error, prevent_destroy
 
 Add `prevent_destroy = true` to the `lifecycle` block of the data volume and run
-`tofu destroy`: it stops at the plan with `Error: Instance cannot be destroyed` and
-nothing is deleted. The fixture is `episodes/ep17/error/` (the broken `storage.tf`,
+`tofu destroy`: it stops at the plan with `Error: Resource instance cannot be destroyed`
+and nothing is deleted. Then delete the line again and run `tofu plan`: No changes. The fixture is `episodes/ep17/error/` (the broken `storage.tf`,
 the real output in `expected.txt`, the fix in `fix.txt`). A real data volume keeps
 this line; the lab does not, so that `tofu destroy` and `./cleanup.sh` work.
 
@@ -127,6 +126,7 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation](https://o
 |---|---|
 | 15 | the template `if` that gives only `web-1` the data disk; `partition: auto` |
 | 16 | the `-var` flag on one plan (one sentence; taught in episode 24); the cloud-init log line `Found filesystem match` |
+| 17 | none |
 
 ## Lab shortcuts
 

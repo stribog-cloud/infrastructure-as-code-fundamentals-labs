@@ -62,11 +62,10 @@ it holds every file the earlier episodes built, so you continue from a known sta
 
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 23: one block for the whole fleet
 tofu init
 tofu fmt -check                               # on your own: layout is right: no file is listed
-tofu test                                     # on your own: plan-only checks, nothing is created
 # Plan: 9 to add: the network, and 4 objects for each of web-1 and web-2
 tofu plan
 tofu apply                                    # type yes
@@ -84,6 +83,9 @@ tofu output web_ips
 # Plan: 8 to add, 0 to change, 0 to destroy
 tofu plan -var 'web=["web-1","web-2","web-3","web-4"]'
 tofu apply -var 'web=["web-1","web-2","web-3","web-4"]'    # type yes
+# -var was for that one command: a plain plan wants the default, two names, back
+# Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4; do not apply it)
+tofu plan
 # a new inventory: four VMs now
 tofu output -raw ansible_inventory > ansible/inventory.ini   # on your own
 # web-1 and web-2: changed=0; web-3 and web-4: configured
@@ -99,8 +101,9 @@ vm web-3 hostname                             # the name form of the helper: web
 tofu plan -var 'web=["web-1","web-3","web-4"]'
 
 # Episode 25: shrink back to two, with a .tfvars file. A file named
-# *.auto.tfvars is read by every plan and apply, without a flag.
-echo 'web = ["web-1", "web-2"]' > fleet.auto.tfvars
+# *.auto.tfvars is read by every plan and apply, without a flag. Copy the start set and
+# type the one gap of fleet.auto.tfvars first: web = ["web-1", "web-2"]
+cp -r $LAB/episodes/ep25/start/. .
 # Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
 tofu plan
 tofu apply                                    # type yes
@@ -149,6 +152,7 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation: for_each,
 |---|---|
 | 23 | the `for` expression and `locals` of the map output; the `validation` block (typed in episode 24) |
 | 24 | `count` and its index shift (one diagram only) |
+| 25 | none |
 
 ## Lab shortcuts
 

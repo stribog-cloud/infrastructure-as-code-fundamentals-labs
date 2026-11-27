@@ -58,7 +58,7 @@ Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of 
 
 ```sh
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 
 # 1. The starting point: unit 5's code (copied above), applied. Two real VMs, so that
 #    there is something to refactor. This folder keeps its state for the whole unit.

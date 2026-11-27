@@ -13,7 +13,8 @@ bash setup/host-check.sh
 ```
 
 It is read-only and asks for no password. Each FAIL row says what is wrong and how to
-fix it. The same fixes, a little longer:
+fix it. A WARN row passes: it is a note (row 8, when a lab's objects exist). The same
+fixes, a little longer:
 
 | Row | It means | What to do |
 |---|---|---|
@@ -24,7 +25,7 @@ fix it. The same fixes, a little longer:
 | 5 memory, cpus, disk | Less than 10 GiB of memory available, fewer than 4 processor cores, less than 25 GiB free in `/var/lib`, or less than 8 GiB free in your home folder | Close the browser tabs and apps you do not need, or free disk space. The labs stop with an out-of-memory error without the margin. |
 | 6 docker | Docker set the firewall's FORWARD policy to DROP, and libvirt uses nftables | See section 5. |
 | 7 ufw | Ubuntu's firewall is on, libvirt uses nftables, and ufw has no rules for the labs | See section 5. |
-| 8 networks | Another network on your computer uses an address range the labs use, or a VM, disk, network or pool already has the exact name of a lab's object | Disconnect the VPN or other network while you do the labs, or ask for help. A name: if an earlier lab made it, run that lab's `./cleanup.sh`; if it is yours, rename it (the lab's `cleanup.sh` removes objects by these names). |
+| 8 networks | FAIL: another network on your computer uses an address range the labs use. WARN: a VM, disk, network or pool has the exact name of a lab's object | FAIL: disconnect the VPN or other network while you do the labs, or ask for help. WARN: expected while you do that lab (the row names it): it is your own work. For a clean start, see the list with `bash labs/<unit>/cleanup.sh --list`, then run `./cleanup.sh` in that lab's work folder. If the objects are yours, not the course's, rename them (the lab's `cleanup.sh` removes objects by these names). |
 
 Rows 6 and 7 can read the firewall only as root. They use `sudo -n`, which never asks
 for a password. If the row says it cannot read the firewall, run `sudo -v` (it asks for

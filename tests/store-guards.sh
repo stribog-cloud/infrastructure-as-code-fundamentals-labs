@@ -5,6 +5,9 @@
 # and the data folder only when the settings carry the mark of start.sh. No root, no
 # versitygw: a fake sudo maps /srv/s3 and /etc/versitygw.d into a temporary folder, and
 # fake systemctl, dpkg and apt-get only log. Run for the store of unit 7 and unit 10.
+# Also: a start.sh stopped half way leaves no empty or half-written settings file (they
+# are written to a temporary file and moved into place), and an empty one left by an
+# older start.sh blocks neither start.sh nor remove.sh.
 set -o pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d /tmp/store-guards.XXXXXX); trap 'rm -rf "$work"' EXIT
@@ -20,6 +23,8 @@ for x in "$@"; do
   args+=("$x")
 done
 echo "sudo ${args[*]}" >> "$FAKE/log"
+# FAIL_MV=1: the run stops at the step that moves the settings into place
+[ "${FAIL_MV:-}" = 1 ] && [ "${args[0]}" = mv ] && exit 1
 exec "${args[@]}"
 EOF
 for c in systemctl apt-get curl versitygw; do
@@ -27,6 +32,10 @@ for c in systemctl apt-get curl versitygw; do
 done
 printf '#!/usr/bin/env bash\nexit 1\n' > "$bin/dpkg"
 chmod +x "$bin"/*
+# bin2: the same, but versitygw is installed already, so start.sh goes on to its settings
+bin2=$work/bin2; mkdir -p "$bin2"; cp "$bin"/* "$bin2"/
+printf '#!/usr/bin/env bash\necho "Version: %s"\n' 1.11.0 > "$bin2/versitygw"
+chmod +x "$bin2"/*
 
 for unit in 07-state 10-capstone; do
   store=$repo/labs/$unit/store
@@ -74,6 +83,32 @@ for unit in 07-state 10-capstone; do
   if [ "$rc" -eq 0 ] && [ ! -e "$work/m/etc/versitygw.d/lab.conf" ] && [ ! -e "$work/m/srv/s3" ]
   then ok "$unit remove.sh: the store's own settings and data folder are removed"; else
     bad "$unit remove.sh with the store's own files: exit $rc"; fi
+  # start.sh: an empty lab.conf (an older start.sh stopped half way) is written over
+  conf=$work/m/etc/versitygw.d/lab.conf
+  fresh; : > "$conf"
+  PATH="$bin2:$PATH" FAKE=$work/m bash "$work/store/start.sh" > "$work/out.txt" 2>&1
+  if [ "$(head -n 1 "$conf")" = "$mark" ] && ! grep -q 'did not make it' "$work/out.txt" &&
+    [ ! -e "$conf.new" ]; then
+    ok "$unit start.sh: an empty lab.conf does not block it; the new one carries the mark"
+  else bad "$unit start.sh with an empty lab.conf"; sed 's/^/      /' "$work/out.txt"; fi
+  # start.sh stopped at the last step of the settings: no lab.conf, no temporary file;
+  # the next run writes it
+  fresh
+  PATH="$bin2:$PATH" FAKE=$work/m FAIL_MV=1 bash "$work/store/start.sh" > "$work/out.txt" 2>&1
+  if [ ! -e "$conf" ] && [ ! -e "$conf.new" ]; then
+    ok "$unit start.sh stopped half way: no empty or partial lab.conf is left"; else
+    bad "$unit start.sh stopped half way left $(ls "$work/m/etc/versitygw.d")"; fi
+  PATH="$bin2:$PATH" FAKE=$work/m bash "$work/store/start.sh" > "$work/out.txt" 2>&1
+  if [ "$(head -n 1 "$conf")" = "$mark" ]; then
+    ok "$unit start.sh: the next run after a stopped one writes the settings"; else
+    bad "$unit start.sh after a stopped run"; sed 's/^/      /' "$work/out.txt"; fi
+  # remove.sh: an empty lab.conf, an empty /srv/s3, a marked lab.conf.new: all removed
+  fresh; : > "$conf"; mkdir -p "$work/m/srv/s3"
+  printf '%s\nVGW_BACKEND=posix\n' "$mark" > "$conf.new"
+  ANSWER=yes st remove.sh; rc=$?
+  if [ "$rc" -eq 0 ] && [ ! -e "$conf" ] && [ ! -e "$conf.new" ] && [ ! -e "$work/m/srv/s3" ]
+  then ok "$unit remove.sh after a stopped start.sh: the empty and temporary files go"; else
+    bad "$unit remove.sh after a stopped start.sh: exit $rc"; sed 's/^/      /' "$work/out.txt"; fi
   # remove.sh: answering no deletes nothing
   fresh; mkdir -p "$work/m/srv/s3/tfstate"
   printf '%s\nVGW_BACKEND_ARG=/srv/s3\n' "$mark" > "$work/m/etc/versitygw.d/lab.conf"

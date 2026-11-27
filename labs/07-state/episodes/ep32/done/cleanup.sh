@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Usage: ./cleanup.sh [--yes]   Puts this lab back to nothing: every object it made is
 # removed, whatever state it is in (after a normal destroy, after an aborted apply, or
-# after you deleted the state file by hand). It asks for "yes" unless you pass --yes.
+# after you deleted the state file by hand). It asks for "yes". With --yes it does not
+# ask, but it deletes only if OpenTofu's state knows every object of the list; if one
+# is not in the state (an aborted apply, a deleted state file), it stops and deletes
+# nothing: run it without --yes, read the list and type yes.
 #   1. it prints the exact objects it will remove (no pattern: the names this unit
 #      creates, nothing that merely starts the same way);
 #   2. if this lab has state, tofu destroy -auto-approve (.);
@@ -57,9 +60,24 @@ found() {   # one line for every object of the lists above that exists now
     present volume "${pv#*/}" "${pv%%/*}" && echo "volume    $pv"
   done
   for n in "${networks[@]}"; do present network "$n" && echo "network   $n"; done
-  for p in "${pools[@]}"; do present pool "$p" && echo "pool      $p"; done
+  for p in "${pools[@]}"; do
+    present pool "$p" || continue
+    echo "pool      $p"
+    echo "folder    $images/$p (the pool's folder, with rm -rf: every file in it)"
+    others "$p"
+  done
   for f in "${files[@]}"; do have_file "$images/$f" && echo "file      $images/$f"; done
   return 0
+}
+others() {   # others POOL: a file in this unit's own pool that is not on the list above
+  local x pv listed
+  v pool-refresh "$1" > /dev/null 2>&1 || true
+  v vol-list "$1" 2> /dev/null | awk 'NR > 2 && NF { print $1 }' |
+    while read -r x; do
+      listed=no
+      for pv in "${volumes[@]}"; do [ "$pv" = "$1/$x" ] && listed=yes; done
+      [ "$listed" = yes ] || echo "other     $1/$x (in its folder, not on the list)"
+    done
 }
 foreign() {   # a pool with this unit's name but another folder is not this unit's
   local p path
@@ -127,8 +145,9 @@ sweep() {   # remove the objects of the lists above, in this order, if they exis
 # --yes: no question, but only if every VM, volume, network and pool of the list is in
 # this lab's OpenTofu state. One that is not (made by hand, by a stopped run, or by
 # someone else with the same name) stops it before anything is deleted: then run it
-# without --yes, read the list and type yes. --list: print the list and stop (the host
-# check uses it; no tofu, no sudo).
+# without --yes, read the list and type yes. So does a file in the folder of this unit's
+# own pool that is not on the list ("other"): the pool's folder is removed with rm -rf.
+# --list: print the list and stop (the host check uses it; no tofu, no sudo).
 mode=ask
 case ${1:-} in --yes) mode=yes ;; --list) mode=list; files=() ;; esac
 store_env=$PWD/store/.env
@@ -142,7 +161,7 @@ unknown=""
 if [ -n "$list" ]; then
   names=$(known)
   unknown=$(while IFS= read -r l; do
-    [ "${l%% *}" = file ] && continue
+    case ${l%% *} in (file | folder) continue ;; (other) echo "$l"; continue ;; esac
     o=${l##* }; o=${o#*/}
     grep -qxF -- "$o" <<< "$names" || echo "$l"
   done <<< "$list")

@@ -60,11 +60,12 @@ LAB_NETS="10.20.2.0/24 10.20.3.0/24 10.20.4.0/24 10.20.5.0/24 10.20.6.0/24
 TOTAL=8
 
 failed=0
-row() { # row <PASS|FAIL> <check> <what was found>
+warned=0
+row() { # row <PASS|WARN|FAIL> <check> <what was found>; WARN passes, with a note
   printf '%-5s %s  %s\n' "$1" "$2" "$3"
-  [ "$1" = PASS ] || failed=$((failed + 1))
+  case $1 in PASS) ;; WARN) warned=$((warned + 1)) ;; *) failed=$((failed + 1)) ;; esac
 }
-fix() { # fix <one line of the plain fix>, printed under the FAIL row
+fix() { # fix <one line of the plain fix>, printed under the FAIL or WARN row
   printf '      %s\n' "$1"
 }
 
@@ -303,28 +304,45 @@ while read -r cidr where; do
 done <<<"$present"
 # ...and no VM, volume, network or pool here has the exact name of a lab's object: each
 # lab's cleanup.sh removes its objects by name. cleanup.sh --list prints the ones that
-# exist; it changes nothing and asks for no password.
+# exist; it changes nothing and asks for no password. A name in use is a WARN, not a
+# FAIL: in the middle of the course it is the learner's own work in that lab.
 named=()
+units=()
 if [ -n "$LAB_NAMES" ]; then
   named+=("$LAB_NAMES (HOSTCHECK_LAB_NAMES)")
 else
   for c in "$(dirname "$0")"/../labs/[0-9]*/cleanup.sh; do
     [ -f "$c" ] || continue
     u=$(basename "$(dirname "$c")")
+    n0=${#named[@]}
     while read -r kind name; do named+=("$kind $name (a name of $u)"); done < <(
       bash "$c" --list 2>/dev/null |
         awk '$1 ~ /^(VM|volume|network|pool)$/ && (NF == 2 || $3 == "has") {
           print $1, $2 }')
+    [ "${#named[@]}" -gt "$n0" ] && units+=("$u")
   done
 fi
+name_note() {   # the lines under the WARN: whose names, and how to start clean
+  local u
+  if [ "${#units[@]}" -eq 0 ]; then
+    fix "If they are yours, rename them or move them to another machine before you"
+    fix "  do the labs."
+    return
+  fi
+  for u in "${units[@]}"; do
+    fix "Expected while you do $u: it is your own work in that lab. For a clean"
+    fix "  start, see the list with: bash labs/$u/cleanup.sh --list"
+    fix "  then run ./cleanup.sh in that lab's work folder."
+  done
+  fix "If they are yours (not the course's), rename them: that lab's cleanup.sh"
+  fix "  removes objects by these names."
+}
 if [ "${#clashes[@]}" -eq 0 ] && [ "${#named[@]}" -eq 0 ]; then
   row PASS "8 networks" "nothing here overlaps 10.20.x.0/24 or 192.168.122.0/24"
 elif [ "${#clashes[@]}" -eq 0 ]; then
-  row FAIL "8 networks" "a lab's name is in use: ${named[0]}"
+  row WARN "8 networks" "no overlap; a lab's name is in use: ${named[0]}"
   for c in "${named[@]:1}"; do fix "and ${c}"; done
-  fix "That lab's cleanup.sh removes objects by these names. If an earlier lab of this"
-  fix "  course made them, run that lab's ./cleanup.sh; if they are yours, rename them"
-  fix "  or move them to another machine before you do the labs."
+  name_note
 else
   row FAIL "8 networks" "${clashes[0]}"
   for c in "${clashes[@]:1}"; do fix "and $c"; done
@@ -335,9 +353,12 @@ else
   fix "If you cannot, ask for help (see TROUBLESHOOTING.md): the labs use these ranges"
   fix "  in their code, so they cannot be changed from here."
   for c in "${named[@]}"; do fix "Also, a lab's name is in use: $c"; done
+  [ "${#named[@]}" -eq 0 ] || name_note
 fi
 
-if [ "$failed" -eq 0 ]; then
+if [ "$failed" -eq 0 ] && [ "$warned" -gt 0 ]; then
+  echo "All $TOTAL checks passed ($warned with a note: read the WARN row)."
+elif [ "$failed" -eq 0 ]; then
   echo "All $TOTAL checks passed."
 else
   echo "$failed of $TOTAL checks failed."

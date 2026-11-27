@@ -77,7 +77,9 @@ store_conf=$(sed -n 's/^STORE_CONF=//p' "$here/labs/10-capstone/store/lib.sh")
 store_name=$(sed -n 's/^STORE_NAME=//p' "$here/labs/10-capstone/store/lib.sh")
 store_conf=${store_conf//\$\{STORE_NAME\}/$store_name}
 echo "       the data folder $store_data (every object in the store, with rm -rf),"
-echo "       the settings file $store_conf and the package versitygw"
+echo "       only if the store's own settings file names it (else it is kept, or"
+echo "       removed only when it is empty); the settings file $store_conf, only"
+echo "       if store/start.sh made it (or it is empty); and the package versitygw"
 if [ "${#store_dirs[@]}" -gt 0 ]; then
   printf '       also the keys in %s\n' "${store_dirs[@]}"
 fi

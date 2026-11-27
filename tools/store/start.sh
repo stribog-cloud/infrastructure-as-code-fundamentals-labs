@@ -8,7 +8,7 @@ source "$(dirname "$0")/lib.sh"
 
 # 0. Change nothing that is not this store's: a settings file without the mark of
 #    store/start.sh, or a data folder with files in it that no such settings name.
-if sudo test -e "$STORE_CONF" && ! ours; then
+if sudo test -e "$STORE_CONF" && ! ours && ! empty_conf; then
   echo "$STORE_CONF is there, but store/start.sh did not make it: it is" >&2
   echo "left alone, and nothing was changed. Move it away, then run this again." >&2
   exit 1
@@ -77,12 +77,15 @@ fi
 # @end
 
 # 3. The service's settings: where the objects go (a folder: the posix backend), where
-#    it listens, and the keys.
+#    it listens, and the keys. Written whole into a temporary file first, then moved
+#    into place in one step: a run stopped half way (Ctrl-C, a sudo prompt that timed
+#    out) leaves the old settings or none, never an empty or half-written file.
 sudo install -d -m 700 "$STORE_DATA"
 sudo install -d -m 755 "$(dirname "$STORE_CONF")"
-# an empty file, readable by root only; then fill it
-sudo install -m 600 /dev/null "$STORE_CONF"
-sudo tee "$STORE_CONF" > /dev/null <<CONF
+tmp_conf=$(umask 077; mktemp)
+trap 'rm -f "$tmp_conf"; sudo rm -f "$STORE_CONF.new"' EXIT
+trap 'exit 130' INT TERM
+cat > "$tmp_conf" <<CONF
 $CONF_MARK
 VGW_BACKEND=posix
 VGW_BACKEND_ARG=$STORE_DATA
@@ -90,6 +93,9 @@ VGW_PORT=$STORE_LISTEN
 ROOT_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
 ROOT_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
 CONF
+# readable by root only; mv within one folder replaces the file at once
+sudo install -m 600 "$tmp_conf" "$STORE_CONF.new"
+sudo mv -f "$STORE_CONF.new" "$STORE_CONF"
 
 # 4. Start it now and at every boot (the package ships the service versitygw@<name>),
 #    then wait until it answers.

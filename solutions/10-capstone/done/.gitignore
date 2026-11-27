@@ -1,0 +1,18 @@
+# What must never be committed: the state (it holds every value, secrets included), the
+# plugins, the store's keys, the lab's keys, saved plans, the golden image and Packer's
+# output, and files the lab generates.
+*.tfstate
+*.tfstate.*
+.terraform/
+store/.env
+store/passphrase.backup
+lab_key
+lab_key.pub
+*.plan
+lock.txt
+ansible/inventory.ini
+# Made by the lab, never committed: the database password (made on Ansible's first run).
+ansible/db_password
+packer/build_key
+packer/build_key.pub
+packer/output-*/

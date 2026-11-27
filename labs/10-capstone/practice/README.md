@@ -1,10 +1,12 @@
 # The practice task: the report machine
 
-`report-skeleton/` is a half-written solution: copy it over the lab folder and fill the
+The start set of episode 42 is a half-written solution: copy it into your own folder and fill the
 gaps.
 
 ```sh
-cp -r practice/report-skeleton/. .
+LAB=~/iac-labs/labs/10-capstone
+cd ~/capstone                                 # your own folder, with the stack applied
+cp -r $LAB/episodes/ep42/start/. .
 ```
 
 Six files change. Each gap is a line `# TYPE HERE (n): what to type`: type the lines in
@@ -22,5 +24,4 @@ report machine's address and passes it to the inventory.
 Then: `source store/.env`, `tofu init` (a new module call needs it), `tofu apply`
 (`Plan: 5 to add`), `tofu output -raw ansible_inventory > ansible/inventory.ini`, the
 playbook twice, and `./check.sh`. Stuck for 15 minutes: `./check.sh --hint 1`.
-A worked solution is in `solutions/10-capstone/` at the top of this repo: try the
-task first.
+A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.

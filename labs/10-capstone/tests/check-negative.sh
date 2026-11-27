@@ -43,7 +43,14 @@ rc=$(run_check $ntmp/neg-untouched.txt); cat $ntmp/neg-untouched.txt
 [ "$rc" -eq 1 ] || { note "exit code $rc, expected 1"; bad=1; }
 labels_ok $ntmp/neg-untouched.txt "$sol/untouched.expect" || bad=1
 hints_ok $ntmp/neg-untouched.txt || { note "a FAIL has no hint line"; bad=1; }
-for n in 1 2 3; do [ -n "$(./check.sh --hint $n 2>&1)" ] || { note "no hint $n"; bad=1; }; done
+# ./check.sh --hint N prints the N-th section of solutions/<unit>/HINTS.md (the hints are in
+# check.sh itself, so that it works in an empty folder): the same words, wrapped differently.
+for n in 1 2 3; do
+  want=$(awk -v n=$n '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$sol/HINTS.md" |
+    tr '\n' ' ' | sed 's/ *$//')
+  got=$(./check.sh --hint $n 2>&1 | sed "s/^hint $n: //" | tr '\n' ' ' | sed 's/ *$//')
+  [ -n "$got" ] && [ "$want" = "$got" ] || { note "hint $n differs from HINTS.md"; bad=1; }
+done
 
 for patch in "$sol"/wrong/*.patch; do
   [ -e "$patch" ] || continue

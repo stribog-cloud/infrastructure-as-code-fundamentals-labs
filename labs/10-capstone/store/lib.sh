@@ -21,6 +21,8 @@ STORE_CONF=/etc/versitygw.d/${STORE_NAME}.conf
 STORE_DATA=/srv/s3
 # this machine only: nothing outside it can reach the store
 STORE_LISTEN=127.0.0.1:7070
+# LAB SHORTCUT: plain http, no encryption, no versioning, throwaway keys: fine on one
+# machine for a lab. A real store is encrypted, versioned and reached over https.
 STORE_URL=http://${STORE_LISTEN}
 # the bucket that holds the state (backend.tf says the same)
 BUCKET=tfstate

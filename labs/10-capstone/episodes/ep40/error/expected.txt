@@ -1,0 +1,1 @@
+psql: error: connection to server at "db" (ADDR), port 5432 failed: FATAL:  no pg_hba.conf entry for host "ADDR", user "app", database "app", no encryption

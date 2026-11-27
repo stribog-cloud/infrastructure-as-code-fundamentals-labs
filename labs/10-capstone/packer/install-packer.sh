@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Unit 8: install Packer from HashiCorp's apt repository (the commands of
-# https://developer.hashicorp.com/packer/install, Ubuntu tab), then check that your user
-# can open /dev/kvm. Safe to run again. Packer runs QEMU itself, as you, so it needs the
-# kvm group. Unit 1's setup added it; a group takes effect at the next login, so if the
-# check fails, log out and back in.
+# Packer 1.16.3 comes with setup/02-install.sh (installed and held there). This script
+# checks it, and only when it is missing installs it from HashiCorp's apt repository
+# (the commands of https://developer.hashicorp.com/packer/install, Ubuntu tab). Then it
+# checks that your user can open /dev/kvm. Safe to run again. Packer runs QEMU itself,
+# as you, so it needs the kvm group. Unit 1's setup added it; a group takes effect at
+# the next login, so if the check fails, log out and back in.
 set -euo pipefail
 # the latest stable version when this lab was built; apt picks the package "1.16.3-1"
 PACKER_VERSION=${PACKER_VERSION:-1.16.3}

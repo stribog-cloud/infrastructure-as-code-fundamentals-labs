@@ -1,0 +1,7 @@
+cap-report is running
+report: one card, on the back network, no front address
+report: no internet (the back network is isolated)
+report: runs only what its role switched on
+report: db-report prints a number
+db: pg_hba.conf lets in the web servers and report, not lb
+changed=0 on all 5 machines

@@ -1,0 +1,10 @@
+# Written by Ansible (roles/db): do not edit here. Who may connect to which database, as
+# which user, and how. PostgreSQL reads the lines from the top; the first line that fits
+# a connection decides. No line fits: refused.
+# TYPE  DATABASE  USER      ADDRESS          METHOD
+local   all       postgres                   peer
+local   all       all                        peer
+host    all       all       127.0.0.1/32     scram-sha-256
+{% for host in groups['web'] + groups['reporting'] %}
+host    app       app       {{ hostvars[host].ansible_host }}/32   scram-sha-256
+{% endfor %}

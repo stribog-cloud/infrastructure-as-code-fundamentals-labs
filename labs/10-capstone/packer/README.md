@@ -30,6 +30,7 @@ Run these in this folder (`packer/`).
 
 ```sh
 # the throwaway key Packer logs in with
+# LAB SHORTCUT: no passphrase on the build key; a real key has one.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 # downloads the QEMU plugin, version 1.1.8
 packer init .

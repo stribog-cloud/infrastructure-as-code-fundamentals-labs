@@ -72,35 +72,22 @@ resource "libvirt_domain" "web" {
         type   = "network"
         model  = { type = "virtio" }
         source = { network = { network = "default" } }
+
+        # Wait until the network has given the VM an address, so the data source
+        # below finds it (unit 2 uses the same line).
+        wait_for_ip = { source = "lease" }
       },
     ]
+
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }
 }
 
-# The network hands out the address a few seconds after boot: wait for it.
-resource "terraform_data" "wait_for_ip" {
-  depends_on = [libvirt_domain.web]
-  # Wait again whenever the VM is replaced or restarted with new settings: after a
-  # memory change libvirt restarts it, and it comes back with a new address.
-  triggers_replace = [
-    libvirt_domain.web.id,
-    libvirt_domain.web.memory,
-    libvirt_domain.web.vcpu,
-  ]
-
-  provisioner "local-exec" {
-    # wait-for-ip.sh (in this folder) polls libvirt until the VM has an address.
-    # The VM's name goes in as an environment variable: a short command to read.
-    command     = "./wait-for-ip.sh"
-    environment = { VM_NAME = libvirt_domain.web.name }
-  }
-}
-
 # Ask libvirt which address the VM got.
 data "libvirt_domain_interface_addresses" "web" {
-  domain     = libvirt_domain.web.name
-  source     = "lease"
-  depends_on = [terraform_data.wait_for_ip]
+  domain = libvirt_domain.web.name
+  source = "lease"
 }

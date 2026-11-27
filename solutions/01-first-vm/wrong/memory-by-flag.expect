@@ -1,0 +1,2 @@
+the default of memory_mib in variables.tf is 1536
+tofu plan finds nothing to change

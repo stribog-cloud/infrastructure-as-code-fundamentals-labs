@@ -1,18 +1,45 @@
 # Unit 1 lab: your first VM from code
 
-Builds one Ubuntu 26.04 VM (2 vCPU, 2 GiB memory, 10 GiB disk) with OpenTofu and libvirt/KVM, installs nginx
-with cloud-init, checks it, then destroys it. Everything it creates is named `first-vm-*`.
+Builds one Ubuntu 26.04 VM (2 vCPU, 2 GiB memory, 10 GiB disk) with OpenTofu and
+libvirt/KVM, installs nginx with cloud-init, checks it, then destroys it. Everything it
+creates is named `first-vm-*`. This folder is the finished, proven lab.
 
-`wait-for-ip.sh` is not run by hand: OpenTofu calls it after the VM starts (see `main.tf`), and it waits
-until libvirt reports the VM's address.
+Before you start: `bash setup/host-check.sh`, `bash setup/02-install.sh` (then log out
+and back in) and `bash setup/03-ubuntu-image.sh`, from the top folder of this repo.
 
-Before you start: `bash setup/host-check.sh`, `bash setup/02-install.sh` (then log out and back in) and
-`bash setup/03-ubuntu-image.sh`, from the top folder of this repo.
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code
+episode has a start set: the files with gaps (`TYPE HERE` lines) that you fill, and
+the ready-made files that episode needs. It also holds the finished files
+(`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
+LAB=~/iac-labs/labs/01-first-vm               # the lab in your clone of this repo
+mkdir -p ~/first-vm && cd ~/first-vm
+cp -r $LAB/episodes/ep05/start/. .            # episode 05: versions.tf, variables.tf
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
+it holds every file the earlier episodes built, so you continue from a known state.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 05 | `ep05` | `versions.tf`, the variables `name` and `memory_mib` |
+| 06 | `ep06` | `cloud-init.yaml` |
+| 07 | `ep07` | disk, cloud-init disk and two file paths in `main.tf` |
+| 08 | `ep08` | the outputs `vm_name` and the head of `vm_ip` |
+| 09, 10 | `ep09` | nothing: `vm.sh`, `verify.sh`, `cleanup.sh` come ready-made |
+| 11 | `ep11` | the practice task; `check.sh` comes ready-made |
+
+## Commands
+
+```sh
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init                                     # downloads the libvirt provider
-# Plan: 5 to add, 0 to change, 0 to destroy
+tofu fmt -check                               # layout is right: no file is listed
+# Plan: 4 to add, 0 to change, 0 to destroy
 tofu plan
 tofu apply                                    # type yes
 ./verify.sh "$(tofu output -raw vm_ip)"       # ssh, cloud-init, nginx, the web page
@@ -21,3 +48,54 @@ virsh -c qemu:///system list --all            # no first-vm-web
 # no first-vm-disk.qcow2, no first-vm-init.iso
 virsh -c qemu:///system vol-list default
 ```
+
+OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
+plan has four resources and no helper script.
+
+## When the VM does not come up
+
+The domain has a serial console, so you can watch it boot and see the login prompt.
+Press `Ctrl` and `]` to leave.
+
+| Question | Command |
+|---|---|
+| Is it running? | `virsh -c qemu:///system list --all` |
+| What does it print while booting? | `virsh -c qemu:///system console first-vm-web` |
+| Did cloud-init finish? | in the VM: `cloud-init status --long` |
+| What did cloud-init do? | in the VM: `sudo less /var/log/cloud-init-output.log` |
+| What does OpenTofu know? | `tofu show` |
+| Is the YAML valid? | `cloud-init schema --config-file cloud-init.yaml` |
+
+To see the boot, restart the VM first: `virsh -c qemu:///system destroy first-vm-web`,
+then `virsh -c qemu:///system start first-vm-web`, then the console command.
+
+## Practice (episode 11)
+
+Set the VM's memory to 1536 MiB in `variables.tf` (the same kind of change episode 10
+showed), add the output `vm_memory_mib` (the domain's `memory`) to `outputs.tf`, run
+`tofu apply`, then `./check.sh`. Stuck for 15 minutes: open hint 1 with
+`./check.sh --hint 1` (or read `solutions/01-first-vm/HINTS.md`). A worked solution is
+in `solutions/01-first-vm/`: try the task first.
+
+## Lab shortcuts
+
+Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one carries a
+`LAB SHORTCUT:` comment where it sits.
+
+| Habit | Where | The real way |
+|---|---|---|
+| Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
+| No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
+| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+
+## Clean up
+
+`./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
+every `first-vm-*` VM and volume that is left, and lists what remains. It never touches
+the Ubuntu image or `lab_key`.
+
+## Tests of the lab itself
+
+`tests/skeleton.sh` (start sets plus answers equal the finished files),
+`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
+practice check tells right from wrong) and `tofu test`.

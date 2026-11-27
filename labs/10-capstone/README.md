@@ -40,7 +40,7 @@ episodes built, so you continue from a known state. Your `lab_key` and your stat
 | 40 | `ep40` | the load balancer and the changed lines of the database in `main.tf` |
 | 41 | `ep41` | nothing: the roles, `verify.sh`, `check.sh` and `integration.sh` come ready-made |
 | 41 (worked change) | `ep41b` | the default of `web` in `variables.tf` |
-| 42 | `ep42` | the practice task; `check.sh` and `undo-course-setup.sh` come ready-made |
+| 42 | `ep42` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` (in this folder) proves that every skeleton plus its answers equals `done`, and that every set
 passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep41/done`;
@@ -157,7 +157,7 @@ the leftover check. It never touches the Ubuntu base image, your `lab_key`, or t
 
 ### Undo the course setup (when you are done with the course)
 
-`./undo-course-setup.sh` lists what it will do and asks for `yes`; `--dry-run` only lists; `--packages` also removes
+`bash setup/undo-course-setup.sh` (from the repo root) lists what it will do and asks for `yes`; `--dry-run` only lists; `--packages` also removes
 OpenTofu and Packer and their apt sources. It never removes you from the `libvirt` or `kvm` group, and never removes
 QEMU or libvirt: it prints how to do those yourself.
 

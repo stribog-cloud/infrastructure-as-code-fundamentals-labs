@@ -59,7 +59,7 @@ ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 #    installed Packer 1.16.3 and held it: check it, and check that you may use /dev/kvm.
 packer version                                # Packer v1.16.3
 test -r /dev/kvm && test -w /dev/kvm && echo "OK: you can use /dev/kvm"
-# only if one of those fails: bash packer/install-packer.sh installs Packer and checks /dev/kvm
+# both checks in one script: bash packer/check-packer.sh
 # Episode 30: its start set is already in this folder (the template with the source to type).
 cd packer
 # LAB SHORTCUT: no passphrase on the build key, so the build never stops to ask.

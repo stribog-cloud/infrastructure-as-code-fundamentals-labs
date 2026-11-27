@@ -63,7 +63,7 @@ typed_lines() {
       -e '^[[:space:]]*#$' -e '^[[:space:]]*//' -e '^[[:space:]]*<!--' |
     wc -l | tr -d ' '
 }
-tofu_env() { export TF_PLUGIN_CACHE_DIR=/tmp/skeleton-plugin-cache TF_IN_AUTOMATION=1
+tofu_env() { export TF_PLUGIN_CACHE_DIR=$work/plugin-cache TF_IN_AUTOMATION=1
   mkdir -p "$TF_PLUGIN_CACHE_DIR"; }
 # prep <dir>: a throwaway key file next to the files, as the lab expects
 prep() {

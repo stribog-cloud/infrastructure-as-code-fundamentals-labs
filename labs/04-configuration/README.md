@@ -45,7 +45,7 @@ Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`).
 On your computer (the control node; the VMs need nothing, they already have Python 3).
 This is the way the Ansible documentation shows for systems like Ubuntu, with `pipx`
 (https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html).
-The version is locked. `setup-ansible.sh` in this folder runs the four commands:
+The version is locked. `setup/04-ansible.sh` (in the repo root) runs the four commands:
 
 ```sh
 sudo apt install -y pipx

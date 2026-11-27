@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Usage: tests/skeleton.sh [epNN ...]   Run in a lab folder on a machine with libvirt
-# (plan reads the host, builds nothing). For every episode in episodes/ it checks that the
+# Usage: tests/skeleton.sh [--static] [epNN ...]   Run in a lab folder on a machine with
+# libvirt (plan reads the host, builds nothing). --static runs (a), (b) and the final-state
+# check only (no tofu, no libvirt, no packer). For every episode in episodes/ it checks that the
 # episode's start set is a sound skeleton and that the answers finish it:
 #   (a) the start set plus the answers equals the finished set (done), byte for byte;
 #   (b) the typed lines (answers, not blank, not comments; "#cloud-config" counts) are at
@@ -11,10 +12,13 @@
 #       (EMPTY_CHECK in episode.cfg) fails: the gaps are not decoration.
 # It also checks that the done files equal the lab folder's files, unless a later
 # episode finishes the same file (FOLDER_AS in episode.cfg maps a done file to the name it
-# has in the folder, for example moved.tf=moved.tf.example).
+# has in the folder, for example moved.tf=moved.tf.example; FOLDER_SKIP lists done files
+# the folder does not hold in that state; START_DIR, ANSWERS_DIR and DONE_DIR name other
+# places for the three sets, from the lab folder).
 # Works on throwaway copies under /tmp, removed on exit. Prints PASS or FAIL per check.
 set -uo pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
+static=0; if [ "${1:-}" = "--static" ]; then static=1; shift; fi
 export TF_CLI_ARGS="-no-color" TF_IN_AUTOMATION=1
 tmp=$(mktemp -d /tmp/skeleton.XXXXXX); trap 'rm -rf "$tmp"' EXIT
 export TF_PLUGIN_CACHE_DIR=$tmp/plugin-cache     # one download, shared by every init below
@@ -33,37 +37,50 @@ work() { # work <dir> <set dir>
   cp -r "$2"/. "$1"/
   ssh-keygen -q -t ed25519 -N '' -f "$1/lab_key" >/dev/null
 }
-typed_lines() { # typed_lines <episode dir>: non-blank, non-comment lines in the answers
-  find "$1/answers" -name '*.fill' -print0 2>/dev/null | xargs -0 -r cat |
+typed_lines() { # typed_lines <answers dir>: non-blank, non-comment lines in the answers
+  find "$1" -name '*.fill' -print0 2>/dev/null | xargs -0 -r cat |
     grep -vE '^[[:space:]]*$|^@@$|^[[:space:]]*(<!--|#)' | wc -l
-  find "$1/answers" -name '*.fill' -print0 2>/dev/null | xargs -0 -r cat |
+  find "$1" -name '*.fill' -print0 2>/dev/null | xargs -0 -r cat |
     grep -c '^#cloud-config$' || true
 }
 
 for epdir in "$unit"/episodes/ep*/; do
   ep=$(basename "$epdir")
   [ $# -eq 0 ] || [[ " $* " == *" $ep "* ]] || continue
-  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" FOLDER_AS="" PACKER_DIR="" DONE_CHECK=""
+  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" FOLDER_AS="" FOLDER_SKIP="" DONE_CHECK="" PACKER_DIR="" START_DIR="" ANSWERS_DIR="" DONE_DIR=""
   # shellcheck disable=SC1091
   source "$epdir/episode.cfg"
+  # Where the sets are: episodes/epNN/{start,answers,done}, unless episode.cfg names others
+  # (paths from the lab folder: the practice skeleton and the shipped solution).
+  S=$epdir/start A=$epdir/answers D=$epdir/done
+  [ -z "$START_DIR" ] || S=$unit/$START_DIR
+  [ -z "$ANSWERS_DIR" ] || A=$unit/$ANSWERS_DIR
+  [ -z "$DONE_DIR" ] || D=$unit/$DONE_DIR
+  export ANSWERS_DIR=$A
   echo "== $ep"
 
   # (a)
-  a="$tmp/$ep-a"; mkdir -p "$a"; cp -r "$epdir/start"/. "$a"/
+  a="$tmp/$ep-a"; mkdir -p "$a"; cp -r "$S"/. "$a"/
   "$unit/tests/fill.sh" "$epdir" "$a"
   say $? "$ep: the answers fit the gaps"
-  diff -r "$a" "$epdir/done" >/dev/null
+  diff -r "$a" "$D" >/dev/null
   say $? "$ep: start plus answers equals done, byte for byte"
 
   # (b)
-  read -r n c < <(typed_lines "$epdir" | paste -sd' ')
+  read -r n c < <(typed_lines "$A" | paste -sd' ')
   n=$(( n + ${c:-0} ))
   [ "$n" -le 25 ] && [ "$n" -le $(( OUTLINE_TYPED + 2 )) ]
   say $? "$ep: $n typed lines (at most 25 and at most $OUTLINE_TYPED + 2)"
+  # the final-state check below needs these, so they are recorded before --static stops
+  eps="${eps:-} $ep"
+  echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"
+  echo "$ep|$FOLDER_SKIP" >> "$tmp/folder_skip"
+  echo "$ep|$D" >> "$tmp/folder_done"
+  [ "$static" = 1 ] && continue
 
   # (c)
   s="$tmp/$ep-start"; d="$tmp/$ep-done"; e="$tmp/$ep-empty"
-  work "$s" "$epdir/start"; work "$d" "$epdir/done"; work "$e" "$epdir/start"
+  work "$s" "$S"; work "$d" "$D"; work "$e" "$S"
   (cd "$s" && tofu fmt -check -recursive >/dev/null)
   say $? "$ep: start passes tofu fmt -check"
   (cd "$d" && tofu fmt -check -recursive >/dev/null)
@@ -85,7 +102,7 @@ for epdir in "$unit"/episodes/ep*/; do
       say $? "$ep: the episode's own test passes on done"
     fi
     # (d)
-    if [ ! -d "$epdir/answers" ] || [ -z "$(ls -A "$epdir/answers" 2>/dev/null)" ]; then
+    if [ ! -d "$A" ] || [ -z "$(ls -A "$A" 2>/dev/null)" ]; then
       echo "PASS  $ep: ready-made files only, no gaps"
     else
     (cd "$e/$TOFU_DIR" && tofu init -backend=false -input=false >/dev/null 2>&1 &&
@@ -123,28 +140,31 @@ for epdir in "$unit"/episodes/ep*/; do
     [ "$v" -ne 0 ] || [ "$c" -ne 0 ]
     say $? "$ep: with the gaps empty, packer validate or the episode check fails"
   fi
-  eps="${eps:-} $ep"
-  echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"
 done
 
 # The folder is the proven final state: every done file equals the folder's file, unless a
-# later episode finishes the same file.
+# later episode finishes the same file, or FOLDER_SKIP names it (a state that is undone
+# again, or a practice solution: the folder is the state before the practice).
 if [ $# -eq 0 ]; then
   ok=0
   for ep in $eps; do
     as=$(sed -n "s/^$ep|//p" "$tmp/folder_as")
+    skip=$(sed -n "s/^$ep|//p" "$tmp/folder_skip")
+    dd=$(sed -n "s/^$ep|//p" "$tmp/folder_done")
     while IFS= read -r rel; do
+      case " $skip " in *" $rel "*|*" all "*) continue;; esac
       later=0; seen=0
       for e2 in $eps; do
         [ "$e2" = "$ep" ] && { seen=1; continue; }
-        [ "$seen" -eq 1 ] && [ -e "$unit/episodes/$e2/done/$rel" ] && later=1
+        d2=$(sed -n "s/^$e2|//p" "$tmp/folder_done")
+        [ "$seen" -eq 1 ] && [ -e "$d2/$rel" ] && later=1
       done
       [ "$later" -eq 0 ] || continue
       mapped=$rel
       for pair in $as; do [ "${pair%%=*}" = "$rel" ] && mapped=${pair#*=}; done
-      cmp -s "$unit/episodes/$ep/done/$rel" "$unit/$mapped" ||
+      cmp -s "$dd/$rel" "$unit/$mapped" ||
         { echo "      differs from the folder: $ep/$rel"; ok=1; }
-    done < <(cd "$unit/episodes/$ep/done" && find . -type f | sed 's|^\./||')
+    done < <(cd "$dd" && find . -type f | sed 's|^\./||')
   done
   say $ok "the done files equal the lab folder's files"
 fi

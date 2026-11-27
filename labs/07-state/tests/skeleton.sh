@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Usage: tests/skeleton.sh [epNN ...]   Run in a lab folder on a machine with libvirt
-# (plan reads the host, builds nothing). For every episode in episodes/ it checks that the
+# Usage: tests/skeleton.sh [--static] [epNN ...]   Run in a lab folder on a machine with
+# libvirt (plan reads the host, builds nothing). --static runs (a), (b) and the final-state
+# check only (no tofu, no libvirt, no packer). For every episode in episodes/ it checks that the
 # episode's start set is a sound skeleton and that the answers finish it:
 #   (a) the start set plus the answers equals the finished set (done), byte for byte;
 #   (b) the typed lines (answers, not blank, not comments; "#cloud-config" counts) are at
@@ -17,6 +18,7 @@
 # Works on throwaway copies under /tmp, removed on exit. Prints PASS or FAIL per check.
 set -uo pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
+static=0; if [ "${1:-}" = "--static" ]; then static=1; shift; fi
 export TF_CLI_ARGS="-no-color" TF_IN_AUTOMATION=1
 tmp=$(mktemp -d /tmp/skeleton.XXXXXX); trap 'rm -rf "$tmp"' EXIT
 export TF_PLUGIN_CACHE_DIR=$tmp/plugin-cache     # one download, shared by every init below
@@ -69,6 +71,12 @@ for epdir in "$unit"/episodes/ep*/; do
   n=$(( n + ${c:-0} ))
   [ "$n" -le 25 ] && [ "$n" -le $(( OUTLINE_TYPED + 2 )) ]
   say $? "$ep: $n typed lines (at most 25 and at most $OUTLINE_TYPED + 2)"
+  # the final-state check below needs these, so they are recorded before --static stops
+  eps="${eps:-} $ep"
+  echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"
+  echo "$ep|$FOLDER_SKIP" >> "$tmp/folder_skip"
+  echo "$ep|$D" >> "$tmp/folder_done"
+  [ "$static" = 1 ] && continue
 
   # (c)
   s="$tmp/$ep-start"; d="$tmp/$ep-done"; e="$tmp/$ep-empty"
@@ -132,10 +140,6 @@ for epdir in "$unit"/episodes/ep*/; do
     [ "$v" -ne 0 ] || [ "$c" -ne 0 ]
     say $? "$ep: with the gaps empty, packer validate or the episode check fails"
   fi
-  eps="${eps:-} $ep"
-  echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"
-  echo "$ep|$FOLDER_SKIP" >> "$tmp/folder_skip"
-  echo "$ep|$D" >> "$tmp/folder_done"
 done
 
 # The folder is the proven final state: every done file equals the folder's file, unless a

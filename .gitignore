@@ -1,9 +1,18 @@
+# What must never be committed: state (it holds every value, secrets included),
+# plugins, the store's keys and the state passphrase and its backup, the lab's keys,
+# saved plans, and files the labs generate.
 .terraform/
 *.tfstate
 *.tfstate.*
 crash.log
 lab_key
 lab_key.pub
+packer/build_key
+packer/build_key.pub
 *.log
+*.plan
 inventory.ini
 .env
+passphrase.backup
+db_password
+lock.txt

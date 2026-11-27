@@ -12,16 +12,16 @@ Packer runs QEMU itself, as you, so it needs `/dev/kvm` (the `kvm` group from un
 | `ubuntu.pkr.hcl` | The template: the QEMU plugin, the source (the machine Packer boots) and the build (what happens inside it) |
 | `variables.pkr.hcl` | The inputs: the image version, the cloud image and its checksum (a dated release), and `ssh_timeout` |
 | `seed-user-data.pkrtpl` | The cloud-init settings of the build machine: a user for Packer and a throwaway key |
-| `install-packer.sh` | Installs Packer from HashiCorp's apt repository and checks `/dev/kvm` |
+| `check-packer.sh` | Checks that Packer is the locked version (`setup/02-install.sh` installs it) and that you may use `/dev/kvm` |
 | `../time-to-page.sh` | Counts the seconds until a VM's page answers |
 | `../timing/` | Two cloud-init files for the timing: nginx installed at boot, and nginx already in the image |
 
-## Install Packer and check KVM
+## Check Packer and KVM
 
 ```sh
 packer version     # Packer v1.16.3: setup/02-install.sh installed it and held it
-# only if packer is missing or is another version:
-bash install-packer.sh     # prints: Packer v1.16.3 and OK: you can use /dev/kvm
+# the same two checks in one script:
+bash check-packer.sh       # prints: Packer v1.16.3 and OK: you can use /dev/kvm
 ```
 
 ## Build the image

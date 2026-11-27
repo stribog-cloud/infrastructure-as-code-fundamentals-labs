@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./undo-course-setup.sh [--packages] [--dry-run] [--yes]
+# Usage: setup/undo-course-setup.sh [--packages] [--dry-run] [--yes]  (repo root)
 # Puts your computer back the way it was before the course, one step at a time. Run it
 # when you are done with the course (the capstone's destroy and cleanup come first). It
 # LISTS what it will do, and does it only after you type yes (or pass --yes).
@@ -14,7 +14,8 @@
 # (other things may use them): the last lines say how to do those by hand. The Ubuntu
 # cloud image and Ansible (pipx) stay too: they are listed at the end.
 set -uo pipefail
-cd "$(dirname "$0")"
+# The state store, the keys and the packer key live in the capstone folder.
+cd "$(dirname "$0")/../labs/10-capstone" || exit 1
 packages=no dry=no yes=no
 for a in "$@"; do
   case $a in

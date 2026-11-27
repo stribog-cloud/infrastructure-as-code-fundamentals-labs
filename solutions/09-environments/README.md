@@ -5,12 +5,13 @@ Try the practice task first. This is one correct answer, not the only one.
 The task: QA needs a second web server in dev: `web-2` in `envs/dev/dev.auto.tfvars`,
 and the dev test changed to say two.
 
-Copy the files over yours with `cp`, from the lab folder `labs/09-environments/`:
+Copy the files over yours with `cp`, from your own folder (the one you work in):
 
 ```sh
-cp ../../solutions/09-environments/envs/dev/dev.auto.tfvars envs/dev/dev.auto.tfvars
-cp ../../solutions/09-environments/envs/dev/tests/dev.tftest.hcl \
-  envs/dev/tests/dev.tftest.hcl
+LAB=~/iac-labs/labs/09-environments
+SOL=$LAB/../../solutions/09-environments
+cp $SOL/envs/dev/dev.auto.tfvars envs/dev/dev.auto.tfvars
+cp $SOL/envs/dev/tests/dev.tftest.hcl envs/dev/tests/dev.tftest.hcl
 ```
 
 Try the test with only the first file copied: it fails, and that is the test doing its

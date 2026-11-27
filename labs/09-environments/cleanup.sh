@@ -26,7 +26,7 @@ if [ "${1:-}" != "--yes" ]; then
   [ "$answer" = yes ] || { echo "Nothing done."; exit 1; }
 fi
 
-if [ -f envs/dev/terraform.tfstate ] || [ -n "${REMOTE:-}" ]; then
+if [ -d envs/dev ]; then
   echo "== tofu destroy in envs/dev"
   (
     cd envs/dev && { set -a; source ../../store/.env; set +a; } || exit 1
@@ -34,7 +34,7 @@ if [ -f envs/dev/terraform.tfstate ] || [ -n "${REMOTE:-}" ]; then
     tofu destroy -auto-approve -input=false
   ) || echo "tofu destroy did not finish: virsh cleans up next"
 fi
-if [ -f envs/prod/terraform.tfstate ] || [ -n "${REMOTE:-}" ]; then
+if [ -d envs/prod ]; then
   echo "== tofu destroy in envs/prod"
   (
     cd envs/prod && { set -a; source ../../store/.env; set +a; } || exit 1

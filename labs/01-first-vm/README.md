@@ -66,8 +66,10 @@ Press `Ctrl` and `]` to leave.
 | What does OpenTofu know? | `tofu show` |
 | Is the YAML valid? | `cloud-init schema --config-file cloud-init.yaml` |
 
-To see the boot, restart the VM first: `virsh -c qemu:///system destroy first-vm-web`,
-then `virsh -c qemu:///system start first-vm-web`, then the console command.
+To see the boot, restart the VM first: `virsh -c qemu:///system shutdown first-vm-web`,
+wait until `list --all` says "shut off", then `virsh -c qemu:///system start
+first-vm-web` and the console command. (`destroy` is the power cord: it can lose
+writes.)
 
 ## Practice (episode 11)
 

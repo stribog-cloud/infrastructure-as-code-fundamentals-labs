@@ -15,6 +15,8 @@
 # 10.20.9. : a run that can fail.
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, envs/ and store/ live in this folder
+# shellcheck disable=SC1091
+source ./vm.sh              # the vm helper: wait_ssh below calls it
 
 hints=(
   "The check wants dev with two web servers, a dev test that says two, one more test

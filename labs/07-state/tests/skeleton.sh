@@ -4,13 +4,13 @@
 # episode's start set is a sound skeleton and that the answers finish it:
 #   (a) the start set plus the answers equals the finished set (done), byte for byte;
 #   (b) the typed lines (answers, not blank, not comments; "#cloud-config" counts) are at
-#       most 25 and at most the outline's number plus 2 (OUTLINE_TYPED in episode.env);
+#       most 25 and at most the outline's number plus 2 (OUTLINE_TYPED in episode.cfg);
 #   (c) start and done pass tofu fmt -check; done passes tofu init and tofu validate and,
-#       where episode.env names PLAN_LINE, tofu plan prints exactly that line;
+#       where episode.cfg names PLAN_LINE, tofu plan prints exactly that line;
 #   (d) with the gaps left empty, tofu validate fails or the episode's own check
-#       (EMPTY_CHECK in episode.env) fails: the gaps are not decoration.
+#       (EMPTY_CHECK in episode.cfg) fails: the gaps are not decoration.
 # It also checks that the done files equal the lab folder's files, unless a later
-# episode finishes the same file (FOLDER_AS in episode.env maps a done file to the name it
+# episode finishes the same file (FOLDER_AS in episode.cfg maps a done file to the name it
 # has in the folder, for example moved.tf=moved.tf.example; FOLDER_SKIP lists done files
 # the folder does not hold in that state; START_DIR, ANSWERS_DIR and DONE_DIR name other
 # places for the three sets, from the lab folder).
@@ -47,8 +47,8 @@ for epdir in "$unit"/episodes/ep*/; do
   [ $# -eq 0 ] || [[ " $* " == *" $ep "* ]] || continue
   OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" FOLDER_AS="" FOLDER_SKIP="" DONE_CHECK="" PACKER_DIR="" START_DIR="" ANSWERS_DIR="" DONE_DIR=""
   # shellcheck disable=SC1091
-  source "$epdir/episode.env"
-  # Where the sets are: episodes/epNN/{start,answers,done}, unless episode.env names others
+  source "$epdir/episode.cfg"
+  # Where the sets are: episodes/epNN/{start,answers,done}, unless episode.cfg names others
   # (paths from the lab folder: the practice skeleton and the shipped solution).
   S=$epdir/start A=$epdir/answers D=$epdir/done
   [ -z "$START_DIR" ] || S=$unit/$START_DIR
@@ -114,7 +114,7 @@ for epdir in "$unit"/episodes/ep*/; do
       say $? "$ep: with the gaps empty, the episode check fails"
     fi
   fi
-  # A Packer template (PACKER_DIR in episode.env): fmt, init and validate with a throwaway
+  # A Packer template (PACKER_DIR in episode.cfg): fmt, init and validate with a throwaway
   # build key; with the gaps empty, validate or the episode check must fail.
   if [ -n "$PACKER_DIR" ]; then
     for w in "$s" "$d" "$e"; do

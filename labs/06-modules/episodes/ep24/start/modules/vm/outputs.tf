@@ -15,4 +15,4 @@ locals {
   ])
 }
 
-# TYPE HERE (1): the output ip: a description and the value local.ip
+# TYPE HERE (1): the output ip, 4 lines

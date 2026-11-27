@@ -17,6 +17,8 @@ RULES = [
      "host-key checking off"),
     (r"inventory\.tftpl$", r"host_key_checking|UserKnownHostsFile", "host-key checking off"),
     (r"README\.md$", r"ssh-keygen\b.*-N ''", "a key without a passphrase"),
+    (r"encryption\.tf(\.example)?$", r'key_provider "pbkdf2"', "the passphrase kept in a file"),
+    (r"store/start\.sh$", r"export TF_VAR_state_passphrase", "the passphrase kept in a file"),
     (r"envs/(dev|prod)/backend\.tf$", r"endpoints\s*=",
      "dev and prod share a host, a store and keys"),
     (r"ubuntu\.pkr\.hcl$", r"^\s*shutdown_command\s*=", "the temporary sudo of the build user"),

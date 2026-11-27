@@ -1,20 +1,31 @@
 #!/usr/bin/env bash
-# Usage: tests/gitignore.sh   The state, the plugins, the store's keys and the lab's own
-# generated files must never be committed. This asks git (git check-ignore) about each of
-# them, in a throwaway repository under /tmp made from this folder's .gitignore, so it
-# works in a clone and anywhere else. Prints PASS or FAIL for each file, then RESULT.
+# Usage: tests/gitignore.sh   The state, the plugins, the store's keys and passphrase and
+# the lab's own generated files must never be committed. This copies this lab folder into
+# a throwaway git repository under /tmp (so only the .gitignore files that travel with the
+# folder count), creates the secret files in every place they can appear (this folder's
+# store/, and every store/ inside an episode's start and done sets), and asks git
+# (git check-ignore) about each one. Prints PASS or FAIL for each file, then RESULT.
 set -uo pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d /tmp/gitignore.XXXXXX); trap 'rm -rf "$tmp"' EXIT
 git -C "$tmp" init -q
-cp "$unit/.gitignore" "$tmp/.gitignore"
+tar -C "$unit" --exclude=./.terraform --exclude='./terraform.tfstate*' --exclude=./lab_key \
+  --exclude=./store/.env --exclude=./store/passphrase.backup -cf - . | tar -C "$tmp" -xf -
 fail=0
-for f in terraform.tfstate terraform.tfstate.backup terraform.tfstate.1.backup .terraform/x \
-  store/.env lab_key prod.plan lock.txt ansible/inventory.ini ansible/db_password; do
-  mkdir -p "$tmp/$(dirname "$f")"; : > "$tmp/$f"
-  if git -C "$tmp" check-ignore -q "$f"; then echo "PASS  $f is ignored"
-  else echo "FAIL  $f is not ignored"; fail=1; fi
+isign() { # isign <path>: is it ignored in the copy?
+  mkdir -p "$tmp/$(dirname "$1")"; : > "$tmp/$1"
+  if git -C "$tmp" check-ignore -q "$1"; then echo "PASS  $1 is ignored"
+  else echo "FAIL  $1 is not ignored"; fail=1; fi
+}
+for f in terraform.tfstate terraform.tfstate.backup .terraform/x lab_key lock.txt prod.plan \
+  ansible/inventory.ini ansible/db_password; do
+  [ -f "$unit/.gitignore" ] || break
+  isign "$f"
 done
+while IFS= read -r d; do
+  isign "${d#./}/.env"
+  isign "${d#./}/passphrase.backup"
+done < <(cd "$tmp" && find . -type d -name store -not -path './.git/*')
 # a file that must stay in git is not ignored
 : > "$tmp/main.tf"
 if git -C "$tmp" check-ignore -q main.tf; then echo "FAIL  main.tf is ignored"; fail=1

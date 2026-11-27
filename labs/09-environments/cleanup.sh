@@ -96,4 +96,8 @@ if [ -f store/.env ]; then
     [ -z "$s" ] || { echo "left in the state of $e:"; echo "$s"; left=1; }
   done
 fi
-if [ "$left" -eq 0 ]; then echo "Nothing named ${prefix}* is left."; else exit 1; fi
+if [ "$left" -eq 0 ]; then
+  echo "Nothing named dev-*, prod-* or itest-* is left."
+else
+  exit 1
+fi

@@ -77,8 +77,8 @@ two_keys() {
 # The new run must be able to fail. In a throwaway copy of dev, only the runs that look
 # at the subnet are kept (the old exact-subnet run is dropped) and the subnet is
 # changed.
-# The test must pass before the change and fail after it: a run with
-# "condition = true" would not fail, and with no new run nothing is left to fail.
+# The test must pass before the change and fail after it: a run whose condition can
+# never be false would not fail, and with no new run nothing is left to fail.
 keep_subnet_runs() { # keep_subnet_runs <test file>
   python3 -I - "$1" <<'PYEND'
 import re, sys

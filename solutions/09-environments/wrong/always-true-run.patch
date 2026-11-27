@@ -1,6 +1,6 @@
 diff -ruN a/envs/dev/dev.auto.tfvars b/envs/dev/dev.auto.tfvars
 --- a/envs/dev/dev.auto.tfvars	2026-11-27 09:31:13
-+++ b/envs/dev/dev.auto.tfvars	2026-11-27 09:31:13
++++ b/envs/dev/dev.auto.tfvars	2026-11-27 11:26:32
 @@ -1,6 +1,6 @@
  # dev: one small web server (1 vCPU, 1 GiB) on its own network.
  name       = "dev"
@@ -11,7 +11,7 @@ diff -ruN a/envs/dev/dev.auto.tfvars b/envs/dev/dev.auto.tfvars
  vcpu       = 1
 diff -ruN a/envs/dev/tests/dev.tftest.hcl b/envs/dev/tests/dev.tftest.hcl
 --- a/envs/dev/tests/dev.tftest.hcl	2026-11-27 09:31:13
-+++ b/envs/dev/tests/dev.tftest.hcl	2026-11-27 09:31:13
++++ b/envs/dev/tests/dev.tftest.hcl	2026-11-27 11:26:32
 @@ -17,12 +17,12 @@
  }
  
@@ -40,7 +40,7 @@ diff -ruN a/envs/dev/tests/dev.tftest.hcl b/envs/dev/tests/dev.tftest.hcl
 +  command = plan
 +
 +  assert {
-+    condition     = true
++    condition     = output.settings.subnet == output.settings.subnet
 +    error_message = "dev must use 10.20.9.x"
    }
  }

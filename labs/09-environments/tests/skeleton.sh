@@ -74,8 +74,9 @@ for epdir in "$unit"/episodes/ep*/; do
     (cd "$d/$TOFU_DIR" && tofu validate >"$tmp/val.txt" 2>&1)
     say $? "$ep: done passes tofu validate"
     if [ -n "$PLAN_LINE" ]; then
-      [ -z "$PLAN_DROP_BACKEND" ] || rm -f "$d/$TOFU_DIR/backend.tf"
-      (cd "$d/$TOFU_DIR" && tofu init -input=false >/dev/null 2>&1 &&
+      pdir="$tmp/$ep-plan"; cp -r "$d" "$pdir"
+      [ -z "$PLAN_DROP_BACKEND" ] || rm -f "$pdir/$TOFU_DIR/backend.tf"
+      (cd "$pdir/$TOFU_DIR" && tofu init -input=false >/dev/null 2>&1 &&
         tofu plan -input=false -lock=false 2>&1 | grep -x "$PLAN_LINE" >/dev/null)
       say $? "$ep: tofu plan prints exactly: $PLAN_LINE"
     fi

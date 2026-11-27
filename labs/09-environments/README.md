@@ -127,7 +127,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 |---|---|---|
 | passwordless `sudo` for the `learner` user | `modules/web_stack/cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | `ssh-keygen -N ''` above | a passphrase and an agent |
+| a key without a passphrase | the `lab_key` made above | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | dev and prod share one host, one store and one set of keys | `envs/*/backend.tf` | each environment has its own credentials or account, and reviewed plans |
 

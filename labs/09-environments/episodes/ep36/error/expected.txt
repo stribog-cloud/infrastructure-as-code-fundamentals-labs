@@ -1,0 +1,18 @@
+tests/unit.tftest.hcl... fail
+  run "one_vm_for_each_name"... pass
+  run "names_carry_the_environment"... fail
+
+Error: Test assertion failed
+
+  on tests/unit.tftest.hcl line 33, in run "names_carry_the_environment":
+  33:     condition     = alltrue([for m in module.web : startswith(m.name, "unit-")])
+    ├────────────────
+    │ module.web is object with 2 attributes
+
+every VM name must start with the environment's name, unit-
+  run "network_follows_the_subnet"... pass
+  run "another_environment_gets_other_names_and_addresses"... pass
+  run "subnet_must_be_private"... pass
+  run "too_many_servers"... pass
+
+Failure! 5 passed, 1 failed.

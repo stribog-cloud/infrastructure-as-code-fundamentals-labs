@@ -9,12 +9,31 @@ with KVM and OpenTofu should work, but they are not covered. macOS and Windows a
 ## Start here
 
 ```sh
-bash setup/host-check.sh        # episode 00: five checks, read-only
-# episode 02: OpenTofu, QEMU, libvirt; then log out and back in
+# episode 00: git comes first, because you need it to get this folder
+sudo apt install -y git
+git clone https://github.com/stribog-cloud/infrastructure-as-code-fundamentals-labs.git
+cd infrastructure-as-code-fundamentals-labs
+
+bash setup/host-check.sh        # episode 00: eight checks, read-only, no password
+# episode 02: OpenTofu, Packer, QEMU, libvirt and the small tools; then log out and in
 bash setup/02-install.sh
-# episode 03: the Ubuntu 26.04 cloud image, checked against SHA256SUMS
+# episode 03: the Ubuntu 26.04 cloud image, from a dated release, checked by SHA256
 bash setup/03-ubuntu-image.sh
 ```
+
+Something failed? Read [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+**OpenTofu and Packer are held on purpose.** The labs ask for exactly OpenTofu 1.13.10
+and Packer 1.16.3, so `setup/02-install.sh` installs those versions and tells apt to
+keep them (`apt-mark hold`). A routine `sudo apt upgrade`, or the desktop's Software
+Updater, leaves them alone; without the hold the next patch release would arrive and
+every lab would stop at "Unsupported OpenTofu Core version". To move to a newer version
+on purpose, change the versions at the top of `setup/02-install.sh` (and in the labs'
+`versions.tf` and Packer template), run the script again, and re-run the labs.
+`sudo apt-mark unhold tofu packer` lifts the hold by hand.
+
+**The Ubuntu image is pinned too.** `setup/03-ubuntu-image.sh` downloads one dated
+build (`release-20261108`) and checks its SHA256, not whatever Ubuntu publishes today.
 
 ## Labs
 

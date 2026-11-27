@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh           The unit 8 practice check. Run it in this folder after the
 #        ./check.sh --hint N  practice task is done. --hint 1, 2 or 3 prints that hint
-#                             from solutions/08-golden-images/HINTS.md (one at a time).
+#                             (the same text as solutions/08-golden-images/HINTS.md).
 # Read-only: it creates and changes nothing (it reads the template, the image files,
 # libvirt, the state and a plan, and asks the VMs). Prints PASS or FAIL for each check,
 # a "hint:" line under each FAIL, then RESULT. The practice task: build version 2 of the
@@ -14,11 +14,22 @@
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, store/ and .terraform live in this folder
 
+hints=(
+  "The check wants image v2 with tree, every VM on v2, and a file that says which
+image a VM came from."
+  "Packer variables are var.version; add commands to the provisioner's inline
+list; then copy the image, change base_image, apply."
+  "inline gets echo golden-\${var.version} | sudo tee /etc/golden-release; build
+with -var version=2; sudo install -m 0644 ..."
+)
 if [ "${1:-}" = "--hint" ]; then
-  f=../../solutions/08-golden-images/HINTS.md
-  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
-  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
-  exit 0
+  n="${2:-}"
+  case "$n" in
+    1 | 2 | 3)
+      h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 80 | sed 's/ *$//'; exit 0 ;;
+  esac
+  echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi
 source ./vm.sh              # defines vm(): ssh to a VM, by name
 [ -f store/.env ] && source store/.env    # the store's keys, for tofu (never printed)

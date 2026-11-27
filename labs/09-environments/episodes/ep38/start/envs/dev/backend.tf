@@ -9,6 +9,7 @@ terraform {
     # The key is the one line that differs between the environments.
     bucket = "tfstate"
     # TYPE HERE (1): the key: this environment's own state object
+    # values: key = "unit9/dev/terraform.tfstate" (prod uses unit9/prod/...)
 
     # Real prod: its own credentials or account, an encrypted bucket, reviewed plans.
     # LAB SHORTCUT: dev and prod share one host, one store (http) and one set of keys.

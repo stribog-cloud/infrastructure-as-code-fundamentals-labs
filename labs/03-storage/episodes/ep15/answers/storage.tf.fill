@@ -1,13 +1,9 @@
 #-- gap 1
-resource "libvirt_pool" "data" {
   name   = "${var.name}-data"
   type   = "dir"
   target = { path = "/var/lib/libvirt/images/${var.name}-data" }
-}
 #-- gap 2
-resource "libvirt_volume" "data" {
   name     = "${var.name}-web-1-data.qcow2"
   pool     = libvirt_pool.data.name
   capacity = var.data_disk_gib * 1024 * 1024 * 1024
   target   = { format = { type = "qcow2" } }
-}

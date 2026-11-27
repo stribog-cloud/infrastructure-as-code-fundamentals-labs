@@ -1,16 +1,10 @@
 #-- gap 1
-resource "libvirt_network" "lab" {
   name      = "${var.name}-net"
   autostart = true
   forward   = { mode = "nat" }
   domain    = { name = "${var.name}.internal", local_only = "yes" }
-
-  ips = [{
+#-- gap 2
     address = "10.20.2.1"
     prefix  = 24
-
-    dhcp = {
+#-- gap 3
       ranges = [{ start = "10.20.2.100", end = "10.20.2.199" }]
-    }
-  }]
-}

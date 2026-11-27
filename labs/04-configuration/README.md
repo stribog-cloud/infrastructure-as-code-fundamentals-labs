@@ -17,7 +17,11 @@ Before you start: unit 1's host setup is done, 5 GiB are free under `/var/lib/li
 and `10.20.4.0/24` is free: `ip -4 route` must not show `10.20.4.0`.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
-section 8 lists the errors the course shows on purpose.
+section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
+or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
+(`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
+and delete the marker and the hints. To find a slip,
+compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
 
@@ -69,20 +73,22 @@ ansible --version                       # core 2.22.0
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+# Episode 18: first type the three gaps in inventory.tftpl, then build
 tofu init
-tofu test                                     # plan-only checks, nothing is created
+tofu validate
 # Plan: 11 to add, 0 to change, 0 to destroy
 tofu plan
 tofu apply                                    # type yes: two VMs, with no nginx yet
-
-# Episode 18: the inventory and the ad-hoc ping
-# the list of machines, written by OpenTofu (the folder ansible/ is made here; episode
-# 19's start set fills it with the playbook and the role)
+# the list of machines, written by OpenTofu from your template (the folder ansible/ is
+# made here; episode 19's start set fills it with the playbook and the role)
 mkdir -p ansible
 tofu output -raw ansible_inventory > ansible/inventory.ini
-cat ansible/inventory.ini
+cat ansible/inventory.ini                     # [web] with two lines, then [web:vars]
+# changed inventory.tftpl after the apply? The output still holds the old text:
+# run tofu apply again (it changes no VM), then save inventory.ini again
 cd ansible                                    # run Ansible from this folder
-# episode 18 ends here: the ad-hoc command, two times "pong"
+# episode 18 ends here: the ad-hoc command, two times "pong" (UNREACHABLE in the first
+# minute after the apply: the VMs are still booting; wait and run it again)
 ansible web -i inventory.ini -m ansible.builtin.ping
 # Episode 19: copy its start set to get site.yml and the role, type the play
 # (cd .. and back first); the first run shows PLAY RECAP with changed=3 on both VMs
@@ -116,6 +122,13 @@ playbook twice: the first run changes 2 things on each VM, the second `changed=0
 ```sh
 cp -r practice/ncdu-skeleton/roles/ncdu ansible/roles/
 ./check.sh                                    # first: RESULT: FAIL, with hints
+# fill the gaps, add "- ncdu" to ansible/site.yml, then look before you leap
+cd ansible
+# shows the two new tasks as changed and the diff of /etc/ncdu.conf; applies nothing
+ansible-playbook -i inventory.ini site.yml --check --diff
+ansible-playbook -i inventory.ini site.yml    # first run: changed=2 on each VM
+ansible-playbook -i inventory.ini site.yml    # second run: changed=0
+cd ..
 ./check.sh                                    # when the role works: RESULT: PASS
 ```
 
@@ -178,4 +191,5 @@ a `LAB SHORTCUT:` comment where it sits.
 
 `tests/skeleton.sh` (start sets plus answers equal the finished files),
 `tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
-practice check tells right from wrong) and `tofu test`.
+practice check tells right from wrong) and `tofu test` (plan-only checks in
+`tests/vm.tftest.hcl`, run in this folder; your own folder has no `tests/`).

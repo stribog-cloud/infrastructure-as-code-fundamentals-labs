@@ -9,13 +9,26 @@
 # attribute it would have filled in gets a made-up value. It checks the shape of what
 # the code asks for, not whether libvirt accepts it.
 # TYPE HERE (1): the mock provider
+# shape: mock_provider "libvirt" {} (one line: the block is empty)
 
 # The lab's real public key is not needed (and may not exist, for example on a build
 # server): a fake one.
-# TYPE HERE (2): the variables block: the fake key
+variables {
+  # TYPE HERE (2): the fake key
+  # values: ssh_public_key_file = "tests/fake_key.pub"
+}
 
 # command = plan works out what would be built and builds nothing.
-# TYPE HERE (3): the first run: dev has one web server
+run "dev_has_one_web_server" {
+  # TYPE HERE (3): a plan, not an apply
+  # values: command = plan
+
+  assert {
+    # TYPE HERE (4): the check: exactly one web server, web-1
+    # shape: condition = keys(output.web_ips) == ["web-1"]
+    # shape: error_message = "<a sentence: dev must have exactly one web server>"
+  }
+}
 
 run "dev_is_small" {
   command = plan

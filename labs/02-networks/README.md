@@ -14,7 +14,11 @@ Before you start: unit 1's host setup is done. Check that `10.20.2.0/24` is free
 `192.168.122.0/24`.)
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
-section 8 lists the errors the course shows on purpose.
+section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
+or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
+(`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
+and delete the marker and the hints. To find a slip,
+compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
 
@@ -44,16 +48,21 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ## Commands
 
 ```sh
-# Episode 12: the network, web-1 and web-2
+# Episode 12: the network, web-1 and web-2 (planned, not applied yet)
 tofu init
+tofu validate                                 # Success! The configuration is valid.
 tofu fmt -check                               # layout is right: no file is listed
-tofu test                                     # plan-only checks, nothing is created
 # Plan: 9 to add, 0 to change, 0 to destroy
 tofu plan
+# Episode 13: the reservation, and the names
+# keep your own files; add the ready-made scripts of this episode
+cp $LAB/episodes/ep13/start/{verify.sh,vm.sh,cleanup.sh} .
+# type the reservation (network.tf), web_2_mac (variables.tf) and the mac line (main.tf)
+tofu validate
+tofu plan                                     # still 9 to add: nothing exists yet
 tofu apply                                    # type yes
 tofu output                                   # web_1_ip, web_2_ip = "10.20.2.10"
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
-# Episode 13: the reservation, and the names
 virsh -c qemu:///system net-dhcp-leases networks-net
 tofu destroy                                  # type yes
 virsh -c qemu:///system net-list --all        # no networks-net
@@ -98,8 +107,9 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation](https://o
 
 | Episode | Seen, not taught |
 |---|---|
-| 12 | the NAT line (`forward`); `autostart`; `local_only`; `variables.tf`; `tests/vm.tftest.hcl`; `verify.sh`; `check.sh`; `vm.sh` |
-| 13 | `getent hosts`; `ping`; `net-dhcp-leases` |
+| 12 | the NAT line (`forward`); `autostart`; `local_only`; `variables.tf` |
+| 13 | `getent hosts`; `ping`; `net-dhcp-leases`; `verify.sh`; `vm.sh`; `cleanup.sh` |
+| 14 | `check.sh` |
 
 ## Lab shortcuts
 
@@ -124,4 +134,5 @@ remains. Anything of yours with another name stays. It never touches the Ubuntu 
 
 `tests/skeleton.sh` (start sets plus answers equal the finished files),
 `tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the practice
-check tells right from wrong) and `tofu test`.
+check tells right from wrong) and `tofu test` (plan-only checks in `tests/vm.tftest.hcl`,
+run in this folder; your own folder has no `tests/`).

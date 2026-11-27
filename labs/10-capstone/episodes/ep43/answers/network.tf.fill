@@ -6,9 +6,7 @@
     address = cidrhost(local.back_cidr, 1)
     prefix  = 24
 @@
-      ranges = [{
         start = cidrhost(local.back_cidr, 100)
         end   = cidrhost(local.back_cidr, 199)
-      }]
 @@
       hosts = [{ mac = var.db_mac, name = "db", ip = cidrhost(local.back_cidr, 20) }]

@@ -15,4 +15,7 @@ locals {
   ])
 }
 
-# TYPE HERE (1): the output ip, 4 lines
+output "ip" {
+  # TYPE HERE (1): the output ip: description and value
+  # names: description (your own words), value = local.ip (the local above)
+}

@@ -1,4 +1,2 @@
-variable "name" {
   description = "Name of the VM in libvirt; the names of its disks start with it too"
   type        = string
-}

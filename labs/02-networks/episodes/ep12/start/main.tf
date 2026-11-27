@@ -26,9 +26,11 @@ resource "libvirt_cloudinit_disk" "web_1" {
   user_data = templatefile("${path.module}/cloud-init.yaml", {
     ssh_public_key = trimspace(file("${path.module}/${var.ssh_public_key_file}"))
     # TYPE HERE (1): the hostname for the page
+    # hint: as in the web_2 block lower down, with "web-1"
   })
   meta_data = yamlencode({
     # TYPE HERE (2): the instance id and the hostname the VM tells the DHCP server
+    # hint: as in the web_2 block lower down, with web-1 in both values
   })
 }
 
@@ -82,10 +84,12 @@ resource "libvirt_domain" "web_1" {
 
         # The VM joins our own network, not the default one (unit 1).
         # TYPE HERE (1): the network the card is attached to
+        # hint: the same line as in web_2: libvirt_network.lab.name names the network
 
         # Wait until the network has given this VM an address in its range, as in
         # unit 1, now with the network named.
         # TYPE HERE (1): wait for the address
+        # hint: the same line as in web_2: wait_for_ip, from the lease on 10.20.2.0/24
       },
     ]
 

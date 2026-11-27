@@ -18,7 +18,10 @@ resource "libvirt_network" "lab" {
 
     dhcp = {
       ranges = [{ start = "10.20.2.100", end = "10.20.2.199" }]
-      # TYPE HERE (2): the reservation: web-2's MAC address always gets 10.20.2.10
+
+      # web-2 always gets 10.20.2.10: the network recognises its MAC address.
+      # TYPE HERE (1): the reservation: web-2's MAC address always gets 10.20.2.10
+      # shape: hosts = [{ mac = var.web_2_mac, name = "web-2", ip = "10.20.2.10" }]
     }
   }]
 }

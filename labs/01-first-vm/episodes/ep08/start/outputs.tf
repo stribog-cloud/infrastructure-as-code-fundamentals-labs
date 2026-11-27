@@ -1,6 +1,11 @@
-# TYPE HERE (4): the output vm_name: description and value
+output "vm_name" {
+  # TYPE HERE (2): the output vm_name: description and value
+  # names: description (your own words), value = libvirt_domain.web.name
+}
 
-# TYPE HERE (2): the header and the description of the output vm_ip
+output "vm_ip" {
+  # TYPE HERE (1): the description of the output vm_ip
+  # names: description = "IPv4 address of the VM"
   value = one([
     for a in flatten(
       data.libvirt_domain_interface_addresses.web.interfaces[*].addrs

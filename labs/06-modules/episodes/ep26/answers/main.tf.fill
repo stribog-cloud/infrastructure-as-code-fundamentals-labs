@@ -1,4 +1,3 @@
-module "web" {
   source   = "./modules/vm"
   for_each = var.web
 
@@ -8,4 +7,3 @@ module "web" {
   user_data  = local.user_data
   base_image = var.base_image
   memory_mib = var.memory_mib
-}

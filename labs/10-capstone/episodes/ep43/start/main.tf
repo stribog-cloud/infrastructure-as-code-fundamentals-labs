@@ -18,6 +18,8 @@ locals {
   # The two networks, as the module wants them: a name and an address range (and, where
   # needed, a fixed MAC).
   # TYPE HERE (1): the two networks for the module
+  # shape: front = { name = libvirt_network.front.name, cidr = local.front_cidr }
+  # shape: back, the same with libvirt_network.back and local.back_cidr
 }
 
 # The web servers: one module copy for each name in var.web (as in unit 5), on the back

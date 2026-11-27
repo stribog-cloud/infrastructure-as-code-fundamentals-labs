@@ -1,7 +1,11 @@
 # The inputs of the module: everything that can differ between one VM and the next. The
 # root module gives each one a value in its module block. A variable with a default is
 # optional; one without a default must be given.
-# TYPE HERE (1): the input name, 4 lines
+variable "name" {
+  # TYPE HERE (1): the input name: description and type, no default
+  # names: description (your own words), type = string
+  # hint: no default: the root module must give every VM its name
+}
 
 variable "hostname" {
   description = "Host name inside the VM; also its name in the network's DNS"

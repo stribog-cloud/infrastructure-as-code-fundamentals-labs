@@ -1,15 +1,9 @@
 #-- gap 1
-terraform {
   required_version = "1.13.10"
-
-  required_providers {
+#-- gap 2
     libvirt = {
       source  = "dmacvicar/libvirt"
       version = "0.9.9"
     }
-  }
-}
-
-provider "libvirt" {
+#-- gap 3
   uri = "qemu:///system"
-}

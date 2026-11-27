@@ -27,12 +27,24 @@ bash setup/04-ansible.sh
 
 Something failed? Read [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+**One lab shortcut in the setup.** `setup/02-install.sh` adds your user to the `libvirt`
+group, so you start VMs without `sudo`. That membership is root-equivalent on this
+computer: fine on your own lab computer, wrong on a real server, where a separate admin
+account does it. `setup/undo-course-setup.sh` takes it back. Each unit's README lists its
+other shortcuts.
+
 **An editor.** The labs ask you to type into files: use `nano` (it is on Ubuntu already):
 `nano main.tf` opens a file, `Ctrl+O` then Enter saves, `Ctrl+X` leaves. Any editor that saves
 plain text is fine; the course shows `nano`.
 
-**Time.** Plan for about 15 to 20 hours in all, with pauses: each episode is 10 to 12
-minutes, and the practice at the end of a unit takes 30 to 60 minutes on its own.
+**Time.** Plan for about 20 hours in all, with pauses and the practices: about 8.5 hours
+of video (each episode is 10 to 12 minutes), and the practice at the end of a unit takes
+30 to 90 minutes on its own (the capstone's is the longest).
+
+**Ready to start? Five questions.** Can you, in a terminal: list the files of a folder
+(`ls`); go up one folder (`cd ..`); run one command as administrator (`sudo apt update`);
+open, change and save a file in `nano`; log in to another machine with `ssh user@host`?
+Five yes: you are ready. A no: learn that one first (each takes minutes), then start.
 
 **OpenTofu and Packer are held on purpose.** The labs ask for exactly OpenTofu 1.13.10
 and Packer 1.16.3, so `setup/02-install.sh` installs those versions and tells apt to

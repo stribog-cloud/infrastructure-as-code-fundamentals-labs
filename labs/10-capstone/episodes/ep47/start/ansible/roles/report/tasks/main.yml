@@ -5,6 +5,7 @@
 - name: The password file for the database (learner's ~/.pgpass)
   ansible.builtin.copy:
     # TYPE HERE (1): the password file: content, dest and mode
+    # hint: the .pgpass task of the web role has the same three; mode "0600"
     owner: learner
     group: learner
   no_log: true   # the task holds the password: keep it off the screen
@@ -12,5 +13,6 @@
 - name: The db-report script
   ansible.builtin.copy:
     # TYPE HERE (2): the script: its text, where it goes, and its mode
+    # hint: the same three arguments; the script must be executable
     owner: root
     group: root

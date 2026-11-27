@@ -67,3 +67,4 @@ module "db" {
 # role (ansible/roles/report) and its own inventory group, reporting. It is not a web
 # server, so it is not in the web group: the load balancer does not send requests to it.
 # TYPE HERE (1): the report machine: a module call
+# hint: the module "db" block above has the shape; the report has no reservation

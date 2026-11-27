@@ -74,7 +74,11 @@ resource "libvirt_domain" "web_1" {
       },
       # The data disk: a second disk with its own lifetime, apart from the OS disk.
       # The VM sees it as vdb.
-      # TYPE HERE (5): the second disk entry: the data volume's file as vdb
+      {
+        # TYPE HERE (3): the second disk: the data volume's file as vdb
+        # hint: like the first disk above, with libvirt_volume.data.path,
+        # hint: target dev "vdb" (bus "virtio") and the driver type "qcow2"
+      },
       {
         device = "cdrom"
         source = { file = { file = libvirt_volume.web_1_init.path } }

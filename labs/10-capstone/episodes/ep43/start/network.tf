@@ -44,16 +44,24 @@ resource "libvirt_network" "front" {
 # MAC address): PostgreSQL listens on this one address.
 resource "libvirt_network" "back" {
   # TYPE HERE (1): the name and autostart of the back network
+  # hint: as in the front network above, with "${var.name}-back"; no forward line
 
   # TYPE HERE (2): the DNS domain of the back network
+  # shape: domain = { name = "${var.name}-back.internal", local_only = "yes" }
 
   ips = [{
     # TYPE HERE (3): the host address and prefix
+    # shape: address = cidrhost(local.back_cidr, 1), prefix = 24
 
     dhcp = {
-      # TYPE HERE (4): the DHCP range: start and end
+      ranges = [{
+        # TYPE HERE (4): the DHCP range: start and end
+        # shape: start = cidrhost(local.back_cidr, 100), end: the same with 199
+      }]
 
       # TYPE HERE (5): the reservation for the database
+      # shape: hosts = [{ mac = var.db_mac, name = "db",
+      # shape:   ip = cidrhost(local.back_cidr, 20) }]
     }
   }]
 }

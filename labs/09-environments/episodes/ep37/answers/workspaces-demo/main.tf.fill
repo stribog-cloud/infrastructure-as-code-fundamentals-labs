@@ -1,9 +1,5 @@
-resource "libvirt_network" "demo" {
   name      = "ws-${terraform.workspace}"
   autostart = false
-}
 @@
-output "network_name" {
   description = "Name of the network of the selected workspace"
   value       = libvirt_network.demo.name
-}

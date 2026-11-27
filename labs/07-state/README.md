@@ -8,7 +8,11 @@ a second run, in a second terminal, is refused. The network moves to `10.20.7.0/
 unit 6's. Everything it creates is named `state-*`.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
-section 8 lists the errors the course shows on purpose.
+section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
+or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
+(`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
+and delete the marker and the hints. To find a slip,
+compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
 
@@ -33,7 +37,7 @@ every file the earlier episodes built. The commands below run in your own folder
 |---|---|---|
 | 29 | `ep29` | the backend block in `backend.tf` |
 | 30 | `ep30` | nothing: lock and drift on the backend of episode 29 |
-| 31 | `ep31` | nothing: `demo_token`, `.gitignore` and `encryption.tf.migrating` come ready-made (read them) |
+| 31 | `ep31` | one edit: finish `encryption.tf` (delete the `fallback` block and the `method "unencrypted"` line, add `enforced = true` in `state`; compare with `episodes/ep31/after/encryption.tf`); `demo_token`, `.gitignore`, `tests/gitignore.sh` and `encryption.tf.migrating` come ready-made |
 | 32 | `ep32` | the practice task; `check.sh` comes ready-made |
 
 The finished state is the same as `episodes/ep32/done/`, except that the two settings files are
@@ -115,7 +119,7 @@ virsh -c qemu:///system list --all            # both VMs running
 ./verify.sh                                   # RESULT: PASS
 
 # 6. Episode 31: a secret in the state, then encryption. Copy the start set (variables,
-#    outputs, .gitignore, and encryption.tf.migrating, ready-made).
+#    outputs, .gitignore, tests/gitignore.sh and encryption.tf.migrating, ready-made).
 cp -r $LAB/episodes/ep31/start/. .
 tofu apply                                    # type yes: the output demo_token is new
 tofu output                                   # demo_token = <sensitive>
@@ -131,12 +135,14 @@ store/cat.sh lab/terraform.tfstate
 store/cat.sh lab/terraform.tfstate > terraform.tfstate.before-encryption
 cp encryption.tf.migrating encryption.tf
 tofu apply -refresh-only                      # type yes: the state is written encrypted
-store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
+store/cat.sh lab/terraform.tfstate            # ciphertext: encrypted_data, no demo_token
 # Encryption covers the state only. A plan saved with "tofu plan -out" is a separate file
 # and stays plain text unless you add a plan block to the encryption setup (see the
 # OpenTofu documentation); keep saved plans out of git, as .gitignore does (*.plan).
-# Now the fallback has done its job: delete the fallback block and the method "unencrypted"
-# line, add enforced = true (compare: diff $LAB/episodes/ep31/after/encryption.tf encryption.tf)
+# Now the fallback has done its job. Your one edit: in encryption.tf delete the fallback
+# block and the method "unencrypted" line, add enforced = true inside state { }. Only
+# after the -refresh-only apply above, never before: the plain state must be read once.
+diff $LAB/episodes/ep31/after/encryption.tf encryption.tf   # no output: the edit is right
 tofu plan                                     # No changes: tofu decrypts for you
 # Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
 TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan

@@ -1,5 +1,4 @@
 #-- gap 1
-resource "libvirt_volume" "disk" {
   for_each = var.web
 
   name     = "${var.name}-${each.key}-disk.qcow2"
@@ -10,7 +9,6 @@ resource "libvirt_volume" "disk" {
 #-- gap 3
         source = { file = { file = libvirt_volume.disk[each.key].path } }
 #-- gap 4
-data "libvirt_domain_interface_addresses" "web" {
   for_each = libvirt_domain.web
 
   domain = each.value.name

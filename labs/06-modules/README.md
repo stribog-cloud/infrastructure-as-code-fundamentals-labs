@@ -9,7 +9,11 @@ and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `
 with unit 5's. Everything it creates is named `mod-*`.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
-section 8 lists the errors the course shows on purpose.
+section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
+or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
+(`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
+and delete the marker and the hints. To find a slip,
+compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
 

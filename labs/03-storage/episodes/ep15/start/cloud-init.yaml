@@ -25,7 +25,10 @@ runcmd:
 # VM is rebuilt, the old filesystem is found and kept. Never use
 # "partition: none" or "overwrite: true" here: they format the disk
 # again and the data is gone.
-# TYPE HERE (5): the fs_setup block: ext4, label data, /dev/vdb, partition auto
+fs_setup:
+  # TYPE HERE (4): one filesystem: label data, ext4, on /dev/vdb, partition auto
+  # names: a list item "- label: data", then filesystem, device and partition
+  # values: ext4, /dev/vdb, auto
 
 # Mount it at /data now and at every boot. nofail: the VM still boots
 # if the disk is missing.

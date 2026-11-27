@@ -22,5 +22,8 @@ resource "libvirt_volume" "data" {
   # only sets the size at creation.
   # LAB SHORTCUT: no prevent_destroy on this data volume, so that tofu destroy and
   # ./cleanup.sh can remove it. A real data volume has prevent_destroy = true.
-  # TYPE HERE (3): the lifecycle block that ignores the size
+  lifecycle {
+    # TYPE HERE (1): leave the size alone after creation
+    # shape: ignore_changes = [capacity]
+  }
 }

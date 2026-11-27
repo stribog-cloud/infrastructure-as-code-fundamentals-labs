@@ -1,5 +1,2 @@
 #-- gap 1
-        # The same MAC address as the reservation in network.tf: that is how the network
-        # knows this VM.
         mac = { address = var.web_2_mac }
-

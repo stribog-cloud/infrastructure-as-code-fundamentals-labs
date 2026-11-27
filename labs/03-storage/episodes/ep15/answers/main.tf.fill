@@ -1,6 +1,4 @@
 #-- gap 1
-      {
         source = { file = { file = libvirt_volume.data.path } }
         target = { dev = "vdb", bus = "virtio" }
         driver = { type = "qcow2" }
-      },

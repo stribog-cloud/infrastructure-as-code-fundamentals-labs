@@ -1,2 +1,4 @@
 # The playbook: which roles run on which machines.
-# TYPE HERE (5): the play: name, hosts, become, roles, the nginx role
+- name: Web servers
+  # TYPE HERE (4): where the play runs, as root, and its one role
+  # names: hosts: web (the group), become: true, roles: with one list item, nginx

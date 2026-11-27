@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage: tests/static.sh   Every test that needs no VM, no tofu and no libvirt, in one run:
 # each lab's tests (skeleton --static, shortcuts, gitignore, cleanup, hints) and the
-# repo's own (README paths, long lines, setup shortcuts, the undo script), then gitleaks
+# repo's own (README paths, long lines, setup shortcuts, the undo script, the gap-hint
+# check against bad gaps), then gitleaks
 # if it is installed. Exits 1 if any fails.
 set -o pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -19,7 +20,7 @@ for u in "$repo"/labs/[0-9]*; do
     run "$n $t" bash "$u/tests/$t.sh" $a
   done
 done
-for t in readme-paths long-lines setup-shortcuts undo-course-setup; do
+for t in readme-paths long-lines setup-shortcuts undo-course-setup gap-hints-negative; do
   run "repo $t" bash "$repo/tests/$t.sh"
 done
 if command -v gitleaks > /dev/null 2>&1; then

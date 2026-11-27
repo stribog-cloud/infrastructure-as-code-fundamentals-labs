@@ -10,7 +10,11 @@ variable "memory_mib" {
   default     = 1024
 }
 
-# TYPE HERE (5): the variable web_2_mac: description, type, default
+variable "web_2_mac" {
+  # TYPE HERE (3): the variable web_2_mac: description, type, default
+  # names: description (your own words), type = string,
+  # names: default = "52:54:00:20:02:0a" (the MAC address of web-2's card)
+}
 
 variable "base_image" {
   description = "Ubuntu cloud image, the read-only backing file of the VM disks"

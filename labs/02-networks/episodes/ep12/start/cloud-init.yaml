@@ -14,7 +14,9 @@ packages:
 write_files:
   - path: /var/www/html/index.html
     content: |
-      # TYPE HERE (1): the page line: the name of the VM in a heading
+      # TYPE HERE (1): the page line: an HTML heading with the VM's name
+      # text: <h1>Hello from ${hostname}</h1>
+      # hint: delete these three comment lines: inside the page they would show as text
 
 runcmd:
   - systemctl enable --now nginx

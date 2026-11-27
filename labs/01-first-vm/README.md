@@ -8,7 +8,11 @@ Before you start: `bash setup/host-check.sh`, `bash setup/02-install.sh` (then l
 and back in) and `bash setup/03-ubuntu-image.sh`, from the top folder of this repo.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
-section 8 lists the errors the course shows on purpose.
+section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
+or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
+(`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
+and delete the marker and the hints. To find a slip,
+compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
 
@@ -39,10 +43,16 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ## Commands
 
 ```sh
+# Episode 05: the pins and the variables, then the first init
+# versions.tf holds three facts: OpenTofu 1.13.10, the provider dmacvicar/libvirt at
+# exactly 0.9.9, and where libvirt runs, qemu:///system (the gaps' hint lines say so)
+tofu init                                     # downloads the provider from the registry
+ls .terraform.lock.hcl                        # the lock file: the provider's exact build
+tofu validate                                 # Success! The configuration is valid.
+tofu fmt                                      # fixes the layout; lists the files it changed
+# Before episode 07: the key the VM lets in (episode 07's plan reads lab_key.pub)
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
-# Episode 05: the pins and the variables, then the first init
-tofu init                                     # downloads the libvirt provider
 # Episode 06: cloud-init.yaml, checked before any VM exists
 cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
@@ -154,6 +164,7 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
 | A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+| Your user in the `libvirt` group (root-equivalent) | `setup/02-install.sh` | a separate admin account |
 
 ## Clean up
 

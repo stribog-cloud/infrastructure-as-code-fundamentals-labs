@@ -67,7 +67,7 @@ for epdir in "$unit"/episodes/ep*/; do
   say $? "$ep: start plus answers equals done, byte for byte"
 
   # (b)
-  read -r n c < <(typed_lines "$A" | paste -sd' ')
+  read -r n c < <(typed_lines "$A" | paste -sd' ' -)
   n=$(( n + ${c:-0} ))
   [ "$n" -le 25 ] && [ "$n" -le $(( OUTLINE_TYPED + 2 )) ]
   say $? "$ep: $n typed lines (at most 25 and at most $OUTLINE_TYPED + 2)"
@@ -81,6 +81,9 @@ for epdir in "$unit"/episodes/ep*/; do
   # (c)
   s="$tmp/$ep-start"; d="$tmp/$ep-done"; e="$tmp/$ep-empty"
   work "$s" "$S"; work "$d" "$D"; work "$e" "$S"
+  # the empty set keeps its markers (comments) but not the hint lines, which name the values
+  grep -rlE 'TYPE HERE \(' "$e" 2>/dev/null | xargs -r sed -i -E \
+    '/^[[:space:]]*(#|<!--|\/\/)[[:space:]]*(shape|names|values|text|hint):/d'
   (cd "$s" && tofu fmt -check -recursive >/dev/null)
   say $? "$ep: start passes tofu fmt -check"
   (cd "$d" && tofu fmt -check -recursive >/dev/null)
@@ -168,5 +171,11 @@ if [ $# -eq 0 ]; then
   done
   say $ok "the done files equal the lab folder's files"
 fi
+
+# Every gap carries a hint (the names and values a beginner cannot guess) and holds values
+# only: the block header, the nesting and the closing brace stay in the start set.
+gh=$(python3 -I "$unit/../../tests/gap-hints.py" "$unit" 2>&1)
+r=$?; [ $r -eq 0 ] || echo "$gh" | sed 's/^/      /'
+say $r "every gap has a hint and keeps the block frame"
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

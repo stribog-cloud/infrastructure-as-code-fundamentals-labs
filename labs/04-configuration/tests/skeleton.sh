@@ -27,6 +27,7 @@ import os, re, shutil, sys
 start, ans, out = sys.argv[1:]
 shutil.copytree(start, out, dirs_exist_ok=True)
 mk = re.compile(r"^\s*(?:# |<!-- )TYPE HERE \((\d+)\):.*$")
+hint = re.compile(r"^\s*(?:#|<!--|//)\s*(?:shape|names|values|text|hint):")
 rc = 0
 for dp, _, fs in os.walk(ans):
     for f in fs:
@@ -38,9 +39,12 @@ for dp, _, fs in os.walk(ans):
             else:
                 cur.append(line)
         lines = open(os.path.join(start, rel)).read().split("\n")
-        res, k = [], 0
+        res, k, inhint = [], 0, False
         for line in lines:
             m = mk.match(line)
+            if inhint and hint.match(line):
+                continue  # the hint lines under a marker go with it
+            inhint = bool(m)
             if m:
                 seg = segs[k]; k += 1
                 n = len([l for l in seg if l.strip()])
@@ -125,7 +129,8 @@ for ep in $eps; do
     # (d) the gaps are not decoration
     if grep -rqE '(# |<!-- )TYPE HERE \(' "$e/start"; then
       g="$work/empty-$ep"; cp -r "$e/start" "$g"; prep "$g"
-      find "$g" -type f -exec sed -i -E '/(# |<!-- )TYPE HERE \(/d' {} +
+      find "$g" -type f -exec sed -i -E -e '/(# |<!-- )TYPE HERE \(/d' \
+        -e '/^[[:space:]]*(#|<!--|\/\/)[[:space:]]*(shape|names|values|text|hint):/d' {} +
       broken=0
       ( cd "$g" && tofu init -no-color > /dev/null 2>&1 &&
         tofu validate -no-color > val.out 2>&1 ) || broken=1
@@ -157,5 +162,11 @@ while IFS= read -r f; do
 done < <(cd "$unit/episodes/$last/done" && find . -type f | sed 's|^\./||' | sort)
 [ -z "$bad_files" ] && ok "$last: done equals the unit folder" ||
   bad "$last: done differs from the unit folder:$bad_files"
+
+# Every gap carries a hint (the names and values a beginner cannot guess) and holds values
+# only: the block header, the nesting and the closing brace stay in the start set.
+gh=$(python3 -I "$unit/../../tests/gap-hints.py" "$unit" 2>&1)
+if [ $? -eq 0 ]; then ok "every gap has a hint and keeps the block frame"
+else bad "gaps without a hint, or holding a block frame"; echo "$gh" | sed 's/^/      /'; fi
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

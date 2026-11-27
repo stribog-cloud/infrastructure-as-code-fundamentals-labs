@@ -1,5 +1,4 @@
 #-- gap 1
-resource "libvirt_volume" "disk" {
   name     = "${var.name}-disk.qcow2"
   pool     = "default"
   capacity = 10 * 1024 * 1024 * 1024
@@ -9,9 +8,7 @@ resource "libvirt_volume" "disk" {
     path   = var.base_image
     format = { type = "qcow2" }
   }
-}
 #-- gap 2
-resource "libvirt_cloudinit_disk" "init" {
   name = "${var.name}-init"
 
   user_data = templatefile("${path.module}/cloud-init.yaml", {
@@ -21,7 +18,6 @@ resource "libvirt_cloudinit_disk" "init" {
     instance-id    = var.name
     local-hostname = var.name
   })
-}
 #-- gap 3
         source = { file = { file = libvirt_volume.disk.path } }
 #-- gap 4

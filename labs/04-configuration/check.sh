@@ -12,7 +12,8 @@ cd "$(dirname "$0")"        # vm.sh, lab_key and the OpenTofu state live in this
 
 hints=(
   "The check reads the role folder, site.yml, and each VM: the package, a config file
-with the VM's own name, the nginx page."
+with the VM's own name, the nginx page. Before a real run, preview it with
+ansible-playbook -i inventory.ini site.yml --check --diff: it applies nothing."
   "Look at the nginx role next to it: the apt module installs, the template module
 writes a file; the VM's name is inventory_hostname."
   "The role has two tasks. Each is a name: and one module call with its arguments, in

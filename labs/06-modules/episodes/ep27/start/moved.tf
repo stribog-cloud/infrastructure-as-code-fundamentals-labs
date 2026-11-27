@@ -7,7 +7,11 @@
 # as moved.tf.example so that you can read the plan without it first; episode 27's
 # start set has it as moved.tf, with the first block left for you to type.
 
-# TYPE HERE (1): the first moved block, 4 lines
+moved {
+  # TYPE HERE (1): the first move: from the old address, to the address in the module
+  # shape: from = libvirt_volume.disk["web-1"]
+  # shape: to   = module.web["web-1"].libvirt_volume.disk
+}
 
 moved {
   from = libvirt_cloudinit_disk.init["web-1"]

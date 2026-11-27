@@ -210,7 +210,28 @@ fixes it. If you meet it without meaning to, this is the fix.
 | `Test assertion failed` | `tofu test`, unit 9 | a check in a `.tftest.hcl` file is false: the code or the check is wrong | read the assertion's `error_message`, fix the code, run the test again |
 | `no pg_hba.conf entry for host` | `psql` on a web server, unit 10 | the database does not list this machine as allowed | run the playbook again after the inventory is rebuilt |
 
-## 9. Where to ask
+## 9. Errors from a typing slip or a slow start
+
+Not planned by any episode: these come from a missed brace, a busy network or a VM that
+is still booting. The exact wording can differ a little between versions; the first
+words are the ones to look for. To find a typing slip, compare your file with the
+episode's finished one: `diff $LAB/episodes/epNN/done/main.tf main.tf` (any file name;
+`$LAB` is the unit's folder in your clone, as in the unit's README).
+
+| Message (the first words) | Where you meet it | What it means | The fix |
+|---|---|---|---|
+| `Error: Argument or block definition required`, `Unclosed configuration block`, `Missing newline after argument`, `Invalid character` | `tofu validate`, `tofu init` or `tofu plan`, after you typed a gap | a brace, a bracket, a quote or a comma is missing or extra; the message names the file and the line | look at that line and the one above; every `{` needs its `}`; then `tofu validate` again |
+| `Error: Unsupported argument` | `tofu validate` | a setting name is misspelt, or sits in the wrong block | check the name against the gap's hint lines (`names:`, `shape:`) and the `done` file |
+| `Failed to query available provider packages`, `could not connect to registry.opentofu.org` | `tofu init` | no internet, or a proxy is in the way | `curl -sI https://registry.opentofu.org` must answer; then `tofu init` again |
+| `provider registry.opentofu.org/.../libvirt was not found` | `tofu init` | the provider's `source` is misspelt | `source = "dmacvicar/libvirt"` exactly, then `tofu init` |
+| `UNREACHABLE!` with `Permission denied (publickey)` or `Connection timed out` | `ansible ... ping` or `ansible-playbook`, right after `tofu apply` | the VM is still booting: cloud-init has not installed your key yet | wait a minute, run it again; still failing: run Ansible from the `ansible` folder (the key path `../lab_key` is relative to it) |
+| `Could not match supplied host pattern, ignoring: web`, or `inventory.ini` is empty | `ansible`, unit 4 and later | the inventory was saved before your template was applied: `tofu output` reads the state, not the file | `tofu apply` again (it changes no VM), then `tofu output -raw ansible_inventory > ansible/inventory.ini` |
+| `ansible: command not found` | after `pipx install`, unit 4 | the new `PATH` is not loaded in this terminal | open a new terminal (or log out and back in) after `pipx ensurepath` |
+| `No value for required variable` | `tofu plan`, units 7 to 10, in a new terminal | this terminal has not loaded the store's settings (the passphrase is one) | `source store/.env`, then plan again |
+| `An argument named "enforced" is not expected here` | `tofu plan`, unit 7 | `enforced = true` is outside the `state { }` block | move it inside `state { }` (compare with `episodes/ep31/after/encryption.tf`) |
+| a message about an unencrypted state, with `enforced` or no `unencrypted` method | `tofu plan` or `apply`, unit 7 | the edit came before the state was written encrypted: the plain state cannot be read without the fallback | put the `fallback` block and `method "unencrypted"` line back (copy `encryption.tf.migrating`), run `tofu apply -refresh-only`, then make the edit |
+
+## 10. Where to ask
 
 Open an issue in the labs repository, with the lab's name, the command you ran, and the
 text of the error (copy it; do not send a photo):

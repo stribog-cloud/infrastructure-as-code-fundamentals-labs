@@ -1,8 +1,12 @@
-# TYPE HERE (5): the variable name: description, type, default
+variable "name" {
+  # TYPE HERE (3): the variable name: description, type, default
+  # names: description (your own words), type = string, default = "first-vm"
+}
 
 variable "memory_mib" {
   description = "Memory of the VM, in MiB"
   # TYPE HERE (2): the type and the default
+  # values: a number, 2048 (2 GiB in MiB, no quotes)
 }
 
 variable "base_image" {

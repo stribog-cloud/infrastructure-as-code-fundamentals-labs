@@ -1,8 +1,21 @@
 # The VM disk: a thin 10 GiB layer on top of the read-only Ubuntu image.
-# TYPE HERE (10): the volume: name, pool, size, format, backing file
+resource "libvirt_volume" "disk" {
+  # TYPE HERE (8): the volume: name, pool, size, format, backing file
+  # names: name = "${var.name}-disk.qcow2", pool = "default"
+  # names: capacity = 10 * 1024 * 1024 * 1024 (10 GiB, in bytes)
+  # shape: target = { format = { type = "qcow2" } }
+  # shape: backing_store = { path = var.base_image, format = { type = "qcow2" } }
+}
 
 # cloud-init settings, packed into a small ISO that the VM reads on first boot.
-# TYPE HERE (10): the cloud-init disk: user data from the file and the key, meta data
+resource "libvirt_cloudinit_disk" "init" {
+  # TYPE HERE (8): the cloud-init disk: user data from the file and the key, meta data
+  # names: name = "${var.name}-init", then user_data and meta_data
+  # shape: user_data = templatefile("${path.module}/cloud-init.yaml", { ... })
+  # shape: ... holds ssh_public_key = trimspace(file(<the key file>))
+  # hint: the key file is "${path.module}/${var.ssh_public_key_file}"
+  # shape: meta_data = yamlencode({ instance-id = var.name, local-hostname = var.name })
+}
 
 resource "libvirt_volume" "init" {
   name = "${var.name}-init.iso"
@@ -37,12 +50,14 @@ resource "libvirt_domain" "web" {
         # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
         # libvirt only lets QEMU open disks it can see as files.
         # TYPE HERE (1): the file path of the VM disk
+        # shape: source = { file = { file = libvirt_volume.disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
       {
         device = "cdrom"
         # TYPE HERE (1): the file path of the cloud-init ISO
+        # shape: as the disk above, with libvirt_volume.init
         target = { dev = "sda", bus = "sata" }
       },
     ]

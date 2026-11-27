@@ -1,10 +1,6 @@
 #-- gap 1
-[web]
-%{ for name, ip in hosts ~}
 ${name} ansible_host=${ip}
-%{ endfor ~}
 #-- gap 2
-[web:vars]
 ansible_user=learner
 ansible_ssh_private_key_file=../lab_key
 ansible_python_interpreter=/usr/bin/python3

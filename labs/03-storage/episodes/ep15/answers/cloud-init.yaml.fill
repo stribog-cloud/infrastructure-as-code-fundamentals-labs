@@ -1,5 +1,4 @@
 #-- gap 1
-fs_setup:
   - label: data
     filesystem: ext4
     device: /dev/vdb

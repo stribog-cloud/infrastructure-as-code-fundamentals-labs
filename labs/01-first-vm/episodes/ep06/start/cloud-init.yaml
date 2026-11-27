@@ -1,1 +1,22 @@
-# TYPE HERE (17): the whole cloud-config: user, package, page, nginx start
+#cloud-config
+users:
+  # TYPE HERE (2): the user: name and shell
+  # values: a list item "- name: learner" and, under it, "shell: /bin/bash"
+    # TYPE HERE (5): sudo for the user (a lab shortcut), and the key that may log in
+    # hint: LAB SHORTCUT: passwordless sudo, so the lab asks for no password; real
+    # hint: servers ask, or list the commands that are allowed (a comment says so)
+    # values: sudo: ALL=(ALL) NOPASSWD:ALL
+    # shape: ssh_authorized_keys: then one list item, ${ssh_public_key}
+
+packages:
+  # TYPE HERE (1): the package to install
+  # values: one list item, nginx
+
+write_files:
+  # TYPE HERE (3): the page: one file, its path and its text
+  # shape: - path: /var/www/html/index.html, then "content: |" on the next line
+  # text: <h1>Hello from the first VM</h1> (indented under content)
+
+runcmd:
+  # TYPE HERE (1): the command that starts nginx now and at every boot
+  # values: one list item, systemctl enable --now nginx

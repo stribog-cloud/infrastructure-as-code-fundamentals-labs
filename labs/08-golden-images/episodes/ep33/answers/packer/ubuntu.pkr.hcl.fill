@@ -1,5 +1,3 @@
-source "qemu" "ubuntu" {
-@@
   iso_url          = var.cloud_image
   iso_checksum     = var.cloud_image_checksum
   disk_image       = true
@@ -16,5 +14,3 @@ source "qemu" "ubuntu" {
 @@
   ssh_username         = "packer"
   ssh_private_key_file = "${path.root}/build_key"
-@@
-}

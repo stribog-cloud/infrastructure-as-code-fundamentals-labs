@@ -16,8 +16,8 @@ cd "$(dirname "$0")"        # vm.sh, lab_key and the OpenTofu state live in this
 hints=(
   "The check wants three machines named app-1 to app-3, a limit of three, and a rule
 that refuses a memory outside 512 to 4096."
-  "The web variable in variables.tf already has one validation block; the new rule is
-a second block in the same variable."
+  "The web variable in variables.tf already has a validation block; the new rule is a
+validation block of the same shape in the memory_mib variable."
   "The second rule has the shape of the first one: a condition that compares a value
 with numbers (here the variable memory_mib, in its own validation block), and an
 error_message that says what is wrong."

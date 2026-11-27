@@ -10,8 +10,8 @@ that refuses a memory outside 512 to 4096.
 
 ## Hint 2
 
-The web variable in variables.tf already has one validation block; the new rule is
-a second block in the same variable.
+The web variable in variables.tf already has a validation block; the new rule is a
+validation block of the same shape in the memory_mib variable.
 
 ## Hint 3
 

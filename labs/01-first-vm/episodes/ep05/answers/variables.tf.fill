@@ -1,9 +1,7 @@
 #-- gap 1
-variable "name" {
   description = "Prefix for every object this lab creates"
   type        = string
   default     = "first-vm"
-}
 #-- gap 2
   type        = number
   default     = 2048

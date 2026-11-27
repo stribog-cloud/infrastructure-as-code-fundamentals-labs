@@ -6,7 +6,8 @@ Try for 15 minutes before you open hint 1, and wait again before the next one.
 ## Hint 1
 
 The check reads the role folder, site.yml, and each VM: the package, a config file
-with the VM's own name, the nginx page.
+with the VM's own name, the nginx page. Before a real run, preview it with
+ansible-playbook -i inventory.ini site.yml --check --diff: it applies nothing.
 
 ## Hint 2
 

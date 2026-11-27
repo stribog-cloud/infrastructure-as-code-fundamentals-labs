@@ -24,3 +24,10 @@
 # and no encryption or versioning. A real store is encrypted, versioned and reached over
 # https; OpenTofu can also encrypt the state itself.
 # TYPE HERE (1): the backend block: 14 lines, see the comments above
+# shape: terraform { backend "s3" { ... } }: the s3 block sits in the terraform block
+# values: bucket = "tfstate", key = "lab/terraform.tfstate"
+# shape: endpoints = { s3 = "http://127.0.0.1:7070" }, region = "us-east-1"
+# names: use_path_style, skip_credentials_validation, skip_region_validation,
+# names: skip_requesting_account_id, skip_metadata_api_check: each = true
+# values: use_lockfile = true
+# hint: the whole block is typed here: until it exists, the state stays local

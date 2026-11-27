@@ -100,4 +100,15 @@ run "subnet_must_be_private" {
 }
 
 # Five names break the other rule.
-# TYPE HERE (1): the run too_many_servers: five names, and expect_failures
+run "too_many_servers" {
+  # TYPE HERE (1): a plan, not an apply
+  # values: command = plan
+
+  variables {
+    # TYPE HERE (2): five names: one more than the rule allows
+    # shape: web = ["web-1", "web-2", "web-3", "web-4", "web-5"]
+  }
+
+  # TYPE HERE (3): the run passes only if the rule on var.web refuses the names
+  # shape: expect_failures = [var.web]
+}

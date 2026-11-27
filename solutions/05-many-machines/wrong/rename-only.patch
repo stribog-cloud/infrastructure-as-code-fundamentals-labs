@@ -1,0 +1,18 @@
+--- a/fleet.auto.tfvars
++++ b/fleet.auto.tfvars
+@@ -1 +1 @@
+-web = ["web-1", "web-2"]
++web = ["app-1", "app-2", "app-3"]
+--- a/variables.tf
++++ b/variables.tf
+@@ -15,8 +15,8 @@
+   default     = ["web-1", "web-2"]
+ 
+   validation {
+-    condition     = length(var.web) >= 1 && length(var.web) <= 4
+-    error_message = "The fleet must have 1 to 4 web servers: this host fits at most 4."
++    condition     = length(var.web) >= 1 && length(var.web) <= 3
++    error_message = "The fleet must have 1 to 3 web servers: this host fits at most 3."
+   }
+ }
+ 

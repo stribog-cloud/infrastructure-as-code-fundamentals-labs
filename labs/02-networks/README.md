@@ -1,25 +1,53 @@
 # Unit 2 lab: two VMs on a private network
 
-Starts from unit 1's folder. Builds a private virtual network (`10.20.2.0/24`, NAT, its own DHCP and DNS) and puts
-two Ubuntu 26.04 VMs on it (1 GiB memory each): `web-1` takes any address from the DHCP range, `web-2` always gets
-`10.20.2.10`. Each VM reaches the other by name. Everything it creates is named `networks-*`.
+Builds a private virtual network (`10.20.2.0/24`, NAT, its own DHCP and DNS) and puts
+two Ubuntu 26.04 VMs on it (1 GiB memory each): `web-1` takes any address from the DHCP
+range, `web-2` always gets `10.20.2.10`. Each VM reaches the other by name. Everything
+it creates is named `networks-*`. This folder is the finished, proven lab.
 
-What changed from unit 1: new `network.tf`; `main.tf` holds two copies of the VM blocks (`web_1`, `web_2`) and the
-VMs use our network instead of `default`; `wait_for_ip` replaces the wait helper; outputs per VM; memory 1 GiB.
+What changed from unit 1: new `network.tf`; `main.tf` holds two copies of the VM blocks
+(`web_1`, `web_2`) and the VMs use our network instead of `default`; the network name
+joins `wait_for_ip`; outputs per VM; memory 1 GiB.
 
-Before you start: unit 1's host setup is done. Check that `10.20.2.0/24` is free: `ip -4 route` must not show
-`10.20.2.0`. (libvirt's `default` network uses `192.168.122.0/24`.)
+Before you start: unit 1's host setup is done. Check that `10.20.2.0/24` is free:
+`ip -4 route` must not show `10.20.2.0`. (libvirt's `default` network uses
+`192.168.122.0/24`.)
+
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code
+episode has a start set: the files with gaps (`TYPE HERE` lines) that you fill, and the
+ready-made files that episode needs. It also holds the finished files
+(`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
+LAB=~/iac-labs/labs/02-networks               # the lab in your clone of this repo
+mkdir -p ~/networks && cd ~/networks
+cp -r $LAB/episodes/ep12/start/. .            # episode 12: the network and web-1
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
+it holds every file the earlier episodes built, so you continue from a known state.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 12 | `ep12` | `network.tf`, web-1's network lines, the page line |
+| 13 | `ep13` | the reservation (`hosts`), the variable `web_2_mac`, `mac` |
+| 14 | `ep14` | the practice task; `check.sh` comes ready-made |
+
+## Commands
+
+```sh
 tofu init
+tofu fmt -check                               # layout is right: no file is listed
 tofu test                                     # plan-only checks, nothing is created
 # Plan: 9 to add, 0 to change, 0 to destroy
 tofu plan
 tofu apply                                    # type yes
 tofu output                                   # web_1_ip, web_2_ip = "10.20.2.10"
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
-./check.sh                                    # the practice check: RESULT: PASS
 virsh -c qemu:///system net-dhcp-leases networks-net
 tofu destroy                                  # type yes
 virsh -c qemu:///system net-list --all        # no networks-net
@@ -27,6 +55,54 @@ virsh -c qemu:///system list --all            # no networks-web-1, networks-web-
 virsh -c qemu:///system vol-list default      # no networks-* volumes
 ```
 
-The names work inside the VMs, not on your computer: your computer's resolver does not ask libvirt's DNS.
-`source vm.sh`, set `ip` to a VM's address, then run `vm getent hosts web-2`.
-Changing a network replaces it under running VMs, so define it once.
+The names work inside the VMs, not on your computer: your computer's resolver does not
+ask libvirt's DNS, so `getent hosts web-2` on your computer prints nothing and exits 2
+(`episodes/ep13/error/`). Run it in a VM: `source vm.sh`, set `ip` to a VM's address,
+then `vm getent hosts web-2`.
+
+## Changing a network replaces it
+
+Plan only, nothing is applied: change the reserved address in `network.tf`
+(`ip = "10.20.2.10"` to `10.20.2.11`) and run `tofu plan`. The network shows `-/+`
+(destroy and create again): it would be replaced under the running VMs. Change the
+line back, `tofu plan` reads `No changes.` So define a network once, and do not add
+reservations to a network that has VMs on it.
+
+## When a VM does not come up
+
+The domains have a serial console: `virsh -c qemu:///system console networks-web-1`
+(leave with `Ctrl` and `]`; restart the VM first to see the boot). More in unit 1.
+
+## Practice (episode 14)
+
+Add a third VM, `web-3`, on the same network: copy the `web_2` block (volume,
+cloud-init disk, init volume, domain, address data source) in `main.tf`, rename it to
+`web-3` (the page then says "Hello from web-3"), and add the output `web_3_ip` to
+`outputs.tf`. Do not copy the `mac` line: a reservation would replace the network under
+the running VMs. Predict the plan (`Plan: 4 to add`), `tofu apply`, then `./check.sh`.
+Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
+`solutions/02-networks/HINTS.md`). A worked solution is in `solutions/02-networks/`:
+try the task first.
+
+## Lab shortcuts
+
+Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one carries a
+`LAB SHORTCUT:` comment where it sits.
+
+| Habit | Where | The real way |
+|---|---|---|
+| Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
+| No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
+| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+
+## Clean up
+
+`./cleanup.sh` (type `yes`, or `./cleanup.sh --yes`) runs `tofu destroy`, then removes
+every `networks-*` VM, volume and network that is left, and lists what remains. It never
+touches the Ubuntu image or `lab_key`.
+
+## Tests of the lab itself
+
+`tests/skeleton.sh` (start sets plus answers equal the finished files),
+`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the practice
+check tells right from wrong) and `tofu test`.

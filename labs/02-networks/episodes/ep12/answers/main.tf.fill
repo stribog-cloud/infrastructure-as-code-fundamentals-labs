@@ -1,0 +1,9 @@
+#-- gap 1
+    hostname       = "web-1"
+#-- gap 2
+    instance-id    = "${var.name}-web-1"
+    local-hostname = "web-1"
+#-- gap 3
+        source = { network = { network = libvirt_network.lab.name } }
+#-- gap 4
+        wait_for_ip = { source = "lease", network = "10.20.2.0/24" }

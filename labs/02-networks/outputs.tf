@@ -14,7 +14,7 @@ output "web_1_ip" {
 }
 
 output "web_2_ip" {
-  description = "IPv4 address of web-2 (the DHCP reservation)"
+  description = "IPv4 address of web-2"
   value = one([
     for a in flatten(
       data.libvirt_domain_interface_addresses.web_2.interfaces[*].addrs

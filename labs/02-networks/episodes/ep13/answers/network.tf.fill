@@ -1,0 +1,4 @@
+#-- gap 1
+
+      # web-2 always gets 10.20.2.10: the network recognises its MAC address.
+      hosts = [{ mac = var.web_2_mac, name = "web-2", ip = "10.20.2.10" }]

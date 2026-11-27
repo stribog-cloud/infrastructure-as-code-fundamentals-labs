@@ -25,13 +25,28 @@ fi
 
 if [ -f ./terraform.tfstate ] || [ -n "${REMOTE:-}" ]; then
   echo "== tofu destroy in ."
-  (
+  log=$(mktemp)
+  destroy_here() (
     cd . || exit 1
     set -a; source store/.env; set +a
     [ -d .terraform ] || tofu init -input=false >/dev/null 2>&1
-    tofu destroy -auto-approve -input=false
-  ) || echo "tofu destroy did not finish: virsh cleans up next"
+    tofu destroy -auto-approve -input=false 2>&1 | tee "$log"
+    exit "${PIPESTATUS[0]}"
+  )
+  if ! destroy_here; then
+    id=$(sed -n 's/^ *ID: *\([0-9a-f-]*\).*/\1/p' "$log" | head -n 1)
+    if grep -q 'Error acquiring the state lock' "$log" && [ -n "$id" ]; then
+      echo "a killed run left the lock $id behind: releasing it"
+      ( set -a; source store/.env; set +a
+        tofu force-unlock -force "$id" ) >/dev/null 2>&1
+      destroy_here || echo "tofu destroy did not finish: virsh cleans up next"
+    else
+      echo "tofu destroy did not finish: virsh cleans up next"
+    fi
+  fi
+  rm -f "$log"
 fi
+v pool-refresh default >/dev/null 2>&1 || true
 echo "== libvirt objects named ${prefix}*"
 for d in $(v list --all --name | grep "^${prefix}" || true); do
   v destroy "$d" >/dev/null 2>&1 || true
@@ -56,11 +71,10 @@ done
 echo "== generated files"
 rm -rf ansible/inventory.ini
 rm -rf packer/output-*
-for f in /var/lib/libvirt/images/golden-ubuntu-26.04-v*.qcow2; do
-  [ -e "$f" ] || continue
-  sudo rm -f "$f" && echo "removed image $f"
-done
-v pool-refresh default >/dev/null 2>&1 || trueecho "== stale state"
+sudo find /var/lib/libvirt/images -maxdepth 1 -name 'golden-ubuntu-26.04-v*.qcow2' \
+  -print -delete | sed 's/^/removed image /'
+v pool-refresh default >/dev/null 2>&1 || true
+echo "== stale state"
 if [ -f store/.env ] && [ -d .terraform ]; then
   while IFS= read -r addr; do
     [ -n "$addr" ] || continue
@@ -82,6 +96,6 @@ if [ -f store/.env ] && [ -d .terraform ]; then
   s=$(set -a; source store/.env; set +a; tofu state list 2>/dev/null || true)
   [ -z "$s" ] || { echo "left in tofu state list:"; echo "$s"; left=1; }
 fi
-images=$(ls /var/lib/libvirt/images 2>/dev/null | grep "^${prefix}" || true)
+images=$(sudo ls /var/lib/libvirt/images 2>/dev/null | grep "^${prefix}" || true)
 [ -z "$images" ] || { echo "left in /var/lib/libvirt/images:"; echo "$images"; left=1; }
 if [ "$left" -eq 0 ]; then echo "Nothing named ${prefix}* is left."; else exit 1; fi

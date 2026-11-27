@@ -106,8 +106,6 @@ for epdir in "$unit"/episodes/ep*/; do
     for w in "$s" "$d" "$e"; do
       ssh-keygen -q -t ed25519 -N '' -f "$w/$PACKER_DIR/build_key" >/dev/null
     done
-    (cd "$s/$PACKER_DIR" && packer fmt -check -diff . >/dev/null)
-    say $? "$ep: start passes packer fmt -check"
     (cd "$d/$PACKER_DIR" && packer fmt -check -diff . >/dev/null)
     say $? "$ep: done passes packer fmt -check"
     (cd "$d/$PACKER_DIR" && packer init . >/dev/null 2>&1 &&

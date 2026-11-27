@@ -15,10 +15,11 @@ vm() {
 
   # LAB SHORTCUT: host-key checking is off, because every rebuilt lab VM gets new
   # host keys. For real servers keep it on and keep known_hosts.
-  # -i lab_key                   log in with the private key we generated
   # StrictHostKeyChecking=no     do not ask "are you sure?" on first connect
   # UserKnownHostsFile=/dev/null do not save the host key (the VM is throwaway)
+  # -i lab_key                   log in with the private key we generated
   # LogLevel=ERROR               hide the "Permanently added" warning
+  # LAB SHORTCUT: the two host-key options below are the shortcut described above.
   ssh -i lab_key \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \

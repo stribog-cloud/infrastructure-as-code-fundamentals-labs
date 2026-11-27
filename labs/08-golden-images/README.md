@@ -141,7 +141,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml`, `timing/` | a password, or `sudo` limited to named commands |
 | passwordless `sudo` for the `packer` build user, until the build ends | `packer/seed-user-data.pkrtpl`, the shutdown command | the same removal at the end, and a key that is not reused |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| keys without a passphrase | `ssh-keygen -N ''` above | a passphrase and an agent |
+| keys made without a passphrase | the two `ssh-keygen` commands above | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf` | an encrypted, versioned bucket over `https` |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.

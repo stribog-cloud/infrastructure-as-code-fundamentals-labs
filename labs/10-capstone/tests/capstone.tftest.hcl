@@ -1,5 +1,5 @@
-# Plan-only checks: no VM and no network is created. They check the shape of the capstone: the tiers, the networks
-# and the reservations, before anything is built.
+# Plan-only checks: no VM and no network is created. They check the shape of the
+# capstone: the tiers, the networks and the reservations, before anything is built.
 run "tiers" {
   command = plan
 
@@ -29,8 +29,11 @@ run "networks" {
   }
 
   assert {
-    condition     = libvirt_network.front.ips[0].address == "10.20.10.1" && libvirt_network.back.ips[0].address == "10.20.110.1"
-    error_message = "The networks must be 10.20.10.0/24 (front) and 10.20.110.0/24 (back)"
+    condition = (
+      libvirt_network.front.ips[0].address == "10.20.10.1" &&
+      libvirt_network.back.ips[0].address == "10.20.110.1"
+    )
+    error_message = "The networks must be 10.20.10.0/24 (front), 10.20.110.0/24 (back)"
   }
 }
 
@@ -44,13 +47,15 @@ run "who_is_where" {
   }
 
   assert {
-    condition     = alltrue([for k, m in module.web : m.domain_networks == ["cap-back"]])
+    condition = alltrue([
+      for k, m in module.web : m.domain_networks == ["cap-back"]
+    ])
     error_message = "Every web server must be on the back network only"
   }
 
   assert {
     condition     = module.db.domain_networks == ["cap-back"]
-    error_message = "The database must be on the back network only: no front-network card"
+    error_message = "The database must be on the back network only, no front card"
   }
 }
 
@@ -59,12 +64,18 @@ run "reservations" {
   command = plan
 
   assert {
-    condition     = one(libvirt_network.front.ips[0].dhcp.hosts).ip == "10.20.10.10" && one(libvirt_network.front.ips[0].dhcp.hosts).mac == var.lb_mac
-    error_message = "The front network must reserve 10.20.10.10 for the load balancer's MAC"
+    condition = (
+      one(libvirt_network.front.ips[0].dhcp.hosts).ip == "10.20.10.10" &&
+      one(libvirt_network.front.ips[0].dhcp.hosts).mac == var.lb_mac
+    )
+    error_message = "The front network must reserve 10.20.10.10 for the lb's MAC"
   }
 
   assert {
-    condition     = one(libvirt_network.back.ips[0].dhcp.hosts).ip == "10.20.110.20" && one(libvirt_network.back.ips[0].dhcp.hosts).mac == var.db_mac
+    condition = (
+      one(libvirt_network.back.ips[0].dhcp.hosts).ip == "10.20.110.20" &&
+      one(libvirt_network.back.ips[0].dhcp.hosts).mac == var.db_mac
+    )
     error_message = "The back network must reserve 10.20.110.20 for the database's MAC"
   }
 }

@@ -7,8 +7,9 @@
 #   HOSTCHECK_MIN_MEM_GIB=9999 bash setup/host-check.sh
 set -uo pipefail
 
-# Measured 2026-11-26 on Ubuntu 26.04 (phase E lab runs): the capstone's four VMs use about 5.8 GiB; unit 8's
-# two golden images add about 10.4 GiB under /var/lib. The limits leave room for the desktop and a margin.
+# Measured 2026-11-26 on Ubuntu 26.04 (phase E lab runs): the capstone's four VMs use
+# about 5.8 GiB; unit 8's two golden images add about 10.4 GiB under /var/lib. The
+# limits leave room for the desktop and a margin.
 MIN_MEM_GIB=${HOSTCHECK_MIN_MEM_GIB:-8}
 MIN_DISK_GIB=${HOSTCHECK_MIN_DISK_GIB:-25}
 DISK_PATH=${HOSTCHECK_DISK_PATH:-/var/lib}
@@ -29,11 +30,14 @@ echo "Host check"
 arch=$(uname -m)
 # shellcheck source=/dev/null
 id_os=$(. "$OSREL" 2>/dev/null; echo "${ID:-unknown} ${VERSION_ID:-unknown}")
-if [ "$arch" = x86_64 ] && [ "$id_os" = "ubuntu 26.04" ] && command -v sudo >/dev/null 2>&1 \
-  && [[ " $(id -nG) " == *" sudo "* || " $(id -nG) " == *" admin "* || $(id -u) -eq 0 ]]; then
+if [ "$arch" = x86_64 ] && [ "$id_os" = "ubuntu 26.04" ] \
+  && command -v sudo >/dev/null 2>&1 \
+  && [[ " $(id -nG) " == *" sudo "* || " $(id -nG) " == *" admin "* \
+    || $(id -u) -eq 0 ]]; then
   row PASS "1 system" "$arch, Ubuntu 26.04, sudo available"
 else
-  row FAIL "1 system" "found $arch, $id_os (need x86_64, Ubuntu 26.04, and your user in the sudo group)"
+  row FAIL "1 system" \
+    "found $arch, $id_os (need x86_64, Ubuntu 26.04, and your user in the sudo group)"
 fi
 
 # 2. Hardware virtualisation switched on in the firmware (Intel VT-x = vmx, AMD-V = svm)
@@ -41,7 +45,8 @@ n=$(grep -c -e vmx -e svm "$CPUINFO" 2>/dev/null || true)
 if [ "${n:-0}" -gt 0 ]; then
   row PASS "2 virtualisation" "$n CPU threads report vmx or svm"
 else
-  row FAIL "2 virtualisation" "no vmx or svm flag: switch on Intel VT-x or AMD-V in the firmware settings"
+  row FAIL "2 virtualisation" \
+    "no vmx or svm flag: switch on Intel VT-x or AMD-V in the firmware settings"
 fi
 
 # 3. The KVM device exists
@@ -63,9 +68,13 @@ mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
 mem_gib=$(( ${mem_kb:-0} / 1048576 ))
 disk_gib=$(df -P -BG "$DISK_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
 if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ]; then
-  row PASS "5 memory, disk" "$mem_gib GiB memory available (need $MIN_MEM_GIB), $disk_gib GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
+  msg="$mem_gib GiB memory available (need $MIN_MEM_GIB),"
+  msg+=" $disk_gib GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
+  row PASS "5 memory, disk" "$msg"
 else
-  row FAIL "5 memory, disk" "$mem_gib GiB memory available (need $MIN_MEM_GIB), ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
+  msg="$mem_gib GiB memory available (need $MIN_MEM_GIB),"
+  msg+=" ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
+  row FAIL "5 memory, disk" "$msg"
 fi
 
 if [ "$failed" -eq 0 ]; then

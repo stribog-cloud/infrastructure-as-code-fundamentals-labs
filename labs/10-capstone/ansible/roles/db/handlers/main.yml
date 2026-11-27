@@ -1,4 +1,5 @@
-# A handler runs once at the end, and only if a task notified it. PostgreSQL reads listen_addresses only at start.
+# A handler runs once at the end, and only if a task notified it. PostgreSQL reads
+# listen_addresses only at start.
 - name: Restart PostgreSQL
   ansible.builtin.service:
     name: postgresql

@@ -1,5 +1,6 @@
-# The addresses of the whole fleet, as a map from name to address: { "web-1" = "10.20.6.1xx", ... }.
-# A for expression walks over the lookups in main.tf: for each name, keep the one IPv4 address.
+# The addresses of the whole fleet, as a map from name to address: { "web-1" =
+# "10.20.6.1xx", ... }. A for expression walks over the lookups in main.tf: for each
+# name, keep the one IPv4 address.
 locals {
   web_ips = {
     for name, found in data.libvirt_domain_interface_addresses.web : name => one([

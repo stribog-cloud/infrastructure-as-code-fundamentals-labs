@@ -3,7 +3,8 @@
 Everything from the course in one small system: a load balancer, two web servers and a database, on two networks.
 
 ```
-you (the host) --> lb 10.20.10.10 (front, NAT) --> web-1, web-2 (back, isolated) --> db 10.20.110.20 (back)
+you (the host) --> lb 10.20.10.10 (front, NAT)
+                   --> web-1, web-2 (back, isolated) --> db 10.20.110.20 (back)
 ```
 
 - **lb**: nginx, on both networks. The only machine on the front network. It passes every request on to a web server,
@@ -32,7 +33,8 @@ output), and `10.20.10.0/24` and `10.20.110.0/24` free: `ip -4 route` must show 
 ```sh
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. The golden image, version 3: nginx and PostgreSQL (packer/variables.pkr.hcl), switched off.
+# 1. The golden image, version 3: nginx and PostgreSQL (packer/variables.pkr.hcl),
+#    switched off.
 cd packer
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .
@@ -43,23 +45,32 @@ cd ..
 
 # 2. The store and the backend.
 store/start.sh
-source store/.env                             # the keys, for this terminal: nothing is printed
+# the keys, for this terminal: nothing is printed
+source store/.env
 tofu init                                     # Successfully configured the backend "s3"
-tofu test                                     # 5 passed: tiers, networks, who is where, reservations
-tofu plan                                     # Plan: 22 to add (2 networks, 4 machines x 5 objects)
+# 5 passed: tiers, networks, who is where, reservations
+tofu test
+# Plan: 22 to add (2 networks, 4 machines x 5 objects)
+tofu plan
 
 # 3. Build it, configure it.
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
-(cd ansible && ansible-playbook -i inventory.ini site.yml)   # db, then the web servers, then lb
-(cd ansible && ansible-playbook -i inventory.ini site.yml)   # again: changed=0 on every machine
+# db, then the web servers, then lb
+(cd ansible && ansible-playbook -i inventory.ini site.yml)
+# again: changed=0 on every machine
+(cd ansible && ansible-playbook -i inventory.ini site.yml)
 
 # 4. Outside in.
 source vm.sh
-curl -s http://10.20.10.10; curl -s http://10.20.10.10      # Hello from web-1, then Hello from web-2
-vm web-1 psql -h db -U app -d app -c 'select 1'              # (1 row): web-1 reaches the database by name
-vm lb psql -h db -U app -d app -c 'select 1'                 # refused: no pg_hba.conf entry for host ...
-vm web-1 curl -sI --max-time 5 https://cloud-images.ubuntu.com   # nothing: the back network has no way out
+# Hello from web-1, then Hello from web-2
+curl -s http://10.20.10.10; curl -s http://10.20.10.10
+# (1 row): web-1 reaches the database by name
+vm web-1 psql -h db -U app -d app -c 'select 1'
+# refused: no pg_hba.conf entry for host ...
+vm lb psql -h db -U app -d app -c 'select 1'
+# nothing: the back network has no way out
+vm web-1 curl -sI --max-time 5 https://cloud-images.ubuntu.com
 ./verify.sh                                   # RESULT: PASS
 ./check.sh                                    # the final assessment: RESULT: PASS
 ```
@@ -74,7 +85,8 @@ write the inventory again and run the playbook again. The load balancer and `pg_
 inventory, so both take in `web-3` without any other change. `./check.sh` then checks all three in turn.
 
 ```sh
-tofu destroy                                  # type yes: Destroy complete! Resources: 22 destroyed
+# type yes: Destroy complete! Resources: 22 destroyed
+tofu destroy
 rm ansible/inventory.ini ansible/db_password  # generated files
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v3.qcow2
 rm -r packer/output-3                         # Packer's own copy

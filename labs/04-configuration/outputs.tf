@@ -1,12 +1,16 @@
-# The addresses, found once and given a name. A local value is just a name for an expression:
-# local.web_1_ip is replaced by the expression, wherever it is used.
+# The addresses, found once and given a name. A local value is just a name for an
+# expression: local.web_1_ip is replaced by the expression, wherever it is used.
 locals {
   web_1_ip = one([
-    for a in flatten(data.libvirt_domain_interface_addresses.web_1.interfaces[*].addrs) : a.addr
+    for a in flatten(
+      data.libvirt_domain_interface_addresses.web_1.interfaces[*].addrs
+    ) : a.addr
     if a.type == "ipv4"
   ])
   web_2_ip = one([
-    for a in flatten(data.libvirt_domain_interface_addresses.web_2.interfaces[*].addrs) : a.addr
+    for a in flatten(
+      data.libvirt_domain_interface_addresses.web_2.interfaces[*].addrs
+    ) : a.addr
     if a.type == "ipv4"
   ])
 }

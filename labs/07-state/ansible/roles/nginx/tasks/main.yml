@@ -1,4 +1,5 @@
-# Each task calls a module. Run twice, each module reports "changed" only if it had to change something.
+# Each task calls a module. Run twice, each module reports "changed" only if it had to
+# change something.
 - name: Wait until cloud-init is done
   ansible.builtin.command: cloud-init status --wait
   changed_when: false   # this only waits and looks; it never changes the machine

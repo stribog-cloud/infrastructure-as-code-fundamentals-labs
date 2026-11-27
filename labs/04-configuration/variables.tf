@@ -10,14 +10,15 @@ variable "memory_mib" {
   default     = 1024
 }
 
+# It sets the size at creation; growing it later is done with virsh blockresize.
 variable "data_disk_gib" {
-  description = "Size of web-1's data disk, in GiB. It sets the size at creation; growing it later is done with virsh blockresize"
+  description = "Size of web-1's data disk, in GiB"
   type        = number
   default     = 2
 }
 
 variable "web_2_mac" {
-  description = "MAC address of web-2: the network's DHCP reservation and web-2's network card must agree"
+  description = "MAC address of web-2: its DHCP reservation must match its card"
   type        = string
   default     = "52:54:00:20:04:0a"
 }

@@ -1,4 +1,5 @@
-# The throwaway build key, the build output (the image itself) and Packer's download cache stay out of git.
+# The throwaway build key, the build output (the image itself) and Packer's download
+# cache stay out of git.
 build_key
 build_key.pub
 output-*/

@@ -9,5 +9,6 @@ terraform {
   }
 }
 
-# No provider block here: a module does not say how to reach libvirt. The environment that calls it does (envs/dev/main.tf),
-# and a test file can give it a mock or a real one (tests/).
+# No provider block here: a module does not say how to reach libvirt. The environment
+# that calls it does (envs/dev/main.tf), and a test file can give it a mock or a real
+# one (tests/).

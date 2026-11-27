@@ -8,7 +8,9 @@ run "fleet_shape" {
   }
 
   assert {
-    condition     = alltrue([for d in libvirt_domain.web : d.vcpu == 2 && d.memory == var.memory_mib])
+    condition = alltrue([
+      for d in libvirt_domain.web : d.vcpu == 2 && d.memory == var.memory_mib
+    ])
     error_message = "Every VM must have 2 vCPU and the memory the variable says"
   }
 
@@ -21,7 +23,8 @@ run "fleet_shape" {
   }
 }
 
-# The same code, four names: four VMs, and each one has its own disk and cloud-init disk.
+# The same code, four names: four VMs, and each one has its own disk and cloud-init
+# disk.
 run "four_vms" {
   command = plan
 
@@ -30,8 +33,12 @@ run "four_vms" {
   }
 
   assert {
-    condition     = length(libvirt_domain.web) == 4 && length(libvirt_volume.disk) == 4 && length(libvirt_volume.init) == 4
-    error_message = "Four names must give four VMs, four disks and four cloud-init volumes"
+    condition = (
+      length(libvirt_domain.web) == 4 &&
+      length(libvirt_volume.disk) == 4 &&
+      length(libvirt_volume.init) == 4
+    )
+    error_message = "Four names must give four VMs, four disks, four cloud-init volumes"
   }
 }
 
@@ -50,7 +57,10 @@ run "network_shape" {
   command = plan
 
   assert {
-    condition     = libvirt_network.lab.ips[0].address == "10.20.5.1" && libvirt_network.lab.forward.mode == "nat"
+    condition = (
+      libvirt_network.lab.ips[0].address == "10.20.5.1" &&
+      libvirt_network.lab.forward.mode == "nat"
+    )
     error_message = "The network must be a NAT network on 10.20.5.0/24"
   }
 }

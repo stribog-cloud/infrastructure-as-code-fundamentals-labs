@@ -1,4 +1,5 @@
-# The outputs of the module: the values the root module can read, as module.web["web-1"].ip
+# The outputs of the module: the values the root module can read, as
+# module.web["web-1"].ip
 output "name" {
   description = "Name of the VM in libvirt"
   value       = libvirt_domain.this.name
@@ -8,7 +9,9 @@ output "name" {
 output "ip" {
   description = "IPv4 address of the VM"
   value = one([
-    for a in flatten(data.libvirt_domain_interface_addresses.this.interfaces[*].addrs) : a.addr
+    for a in flatten(
+      data.libvirt_domain_interface_addresses.this.interfaces[*].addrs
+    ) : a.addr
     if a.type == "ipv4"
   ])
 }

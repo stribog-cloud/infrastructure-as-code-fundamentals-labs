@@ -1,7 +1,9 @@
-# The playbook: which roles run on which machines. The plays run in this order: first the database, then the web
-# servers (they need the database's password file), then the load balancer (it needs the web servers).
+# The playbook: which roles run on which machines. The plays run in this order: first
+# the database, then the web servers (they need the database's password file), then the
+# load balancer (it needs the web servers).
 
-# Every machine: wait until its first boot is done (cloud-init made the user and its key).
+# Every machine: wait until its first boot is done (cloud-init made the user and its
+# key).
 - name: Every machine has finished its first boot
   hosts: all
   gather_facts: false   # nothing to look at yet: this play only waits

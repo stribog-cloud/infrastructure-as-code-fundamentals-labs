@@ -20,37 +20,48 @@ Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of 
 ```sh
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. The starting point: unit 5's code, applied. Two real VMs, so that there is something to refactor.
+# 1. The starting point: unit 5's code, applied. Two real VMs, so that there is
+#    something to refactor.
 cd start
 tofu init
-tofu apply                                    # type yes: Plan: 9 to add (the network, and 4 objects for each of web-1 and web-2)
+# type yes: Plan: 9 to add (the network, and 4 objects for each of web-1 and web-2)
+tofu apply
 tofu output web_ips
 cd ..
 source vm.sh
 ip=$(cd start && tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. The refactor. The state, the record of the two VMs, goes with the code to this folder.
+# 2. The refactor. The state, the record of the two VMs, goes with the code to this
+#    folder.
 mv start/terraform.tfstate .
-tofu init                                     # "Initializing modules... - web in modules/vm": a module needs init too
+# "Initializing modules... - web in modules/vm": a module needs init too
+tofu init
 tofu test                                     # plan-only checks, nothing is created
-tofu plan                                     # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
+# Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
+tofu plan
 
 # 3. Tell OpenTofu the objects only moved.
 cp moved.tf.example moved.tf                  # eight moved blocks: read the file
-tofu plan                                     # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
-tofu apply                                    # type yes: the state is updated, no VM is touched
-tofu state list                               # the addresses now start with module.web["web-1"].
-vm uptime -s                                  # the same time as before: web-1 did not reboot
+# each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
+tofu plan
+# type yes: the state is updated, no VM is touched
+tofu apply
+# the addresses now start with module.web["web-1"].
+tofu state list
+# the same time as before: web-1 did not reboot
+vm uptime -s
 
 # 4. Configure and check, as in unit 5.
 tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 ./verify.sh                                   # RESULT: PASS
 
-# 5. The module from git, at a tag. pinned/ only downloads it and checks it: nothing is built.
+# 5. The module from git, at a tag. pinned/ only downloads it and checks it: nothing is
+#    built.
 cd pinned
-tofu init                                     # Downloading git::https://... for web: the files as they are at the tag
+# Downloading git::https://... for web: the files as they are at the tag
+tofu init
 tofu validate
 cd ..
 ```
@@ -66,7 +77,8 @@ the root module prints as the output `jump_hostname`. Apply it.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
-tofu destroy                                  # type yes: web-1, web-2, jump and the network
+# type yes: web-1, web-2, jump and the network
+tofu destroy
 rm ansible/inventory.ini                      # generated files
 rm -r pinned/.terraform pinned/.terraform.lock.hcl
 virsh -c qemu:///system list --all            # no mod-* VMs

@@ -29,10 +29,14 @@ bash install-packer.sh     # prints: Packer v1.16.3 and OK: you can use /dev/kvm
 Run these in this folder (`packer/`).
 
 ```sh
-ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key   # the throwaway key Packer logs in with
-packer init .                                                 # downloads the QEMU plugin, version 1.1.8
-packer validate .                                             # The configuration is valid.
-packer build .                                                # a few minutes (version 3)
+# the throwaway key Packer logs in with
+ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
+# downloads the QEMU plugin, version 1.1.8
+packer init .
+# The configuration is valid.
+packer validate .
+# a few minutes (version 3)
+packer build .
 qemu-img info output-3/golden-ubuntu-26.04-v3.qcow2 | head -n 4
 sudo install -m 0644 output-3/golden-ubuntu-26.04-v3.qcow2 /var/lib/libvirt/images/
 ```

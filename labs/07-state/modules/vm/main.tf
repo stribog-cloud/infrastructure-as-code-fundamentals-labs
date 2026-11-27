@@ -1,6 +1,7 @@
-# One VM: its disk, its cloud-init disk, and the domain. These are unit 5's blocks, moved here:
-# there is no for_each any more (the root module calls this module once for each machine), and every value that
-# can differ between machines comes from a variable. The domain is called "this": the one VM this module describes.
+# One VM: its disk, its cloud-init disk, and the domain. These are unit 5's blocks,
+# moved here: there is no for_each any more (the root module calls this module once for
+# each machine), and every value that can differ between machines comes from a variable.
+# The domain is called "this": the one VM this module describes.
 
 # The VM disk: a thin layer on top of the read-only Ubuntu image.
 resource "libvirt_volume" "disk" {
@@ -15,7 +16,8 @@ resource "libvirt_volume" "disk" {
   }
 }
 
-# cloud-init settings. local-hostname is the name the VM tells the network's DHCP server: that is what its DNS name comes from.
+# cloud-init settings. local-hostname is the name the VM tells the network's DHCP
+# server: that is what its DNS name comes from.
 resource "libvirt_cloudinit_disk" "init" {
   name      = "${var.name}-init"
   user_data = var.user_data
@@ -53,8 +55,8 @@ resource "libvirt_domain" "this" {
   devices = {
     disks = [
       {
-        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
-        # only lets QEMU open disks it can see as files.
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
+        # libvirt only lets QEMU open disks it can see as files.
         source = { file = { file = libvirt_volume.disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
@@ -72,7 +74,8 @@ resource "libvirt_domain" "this" {
         model  = { type = "virtio" }
         source = { network = { network = var.network } }
 
-        # Wait until the network has given this VM an address (a lease from its DHCP server).
+        # Wait until the network has given this VM an address (a lease from its DHCP
+        # server).
         wait_for_ip = { source = "lease" }
       },
     ]

@@ -1,6 +1,7 @@
-# Unit tests of the web stack: fast, no VM and no network created. They run against a mock provider, so they check
-# the stack's own logic (names, counts, the addresses worked out from the subnet, the rules on the inputs) and
-# nothing about libvirt. The integration test (integration.tftest.hcl) is the one that asks libvirt.
+# Unit tests of the web stack: fast, no VM and no network created. They run against a
+# mock provider, so they check the stack's own logic (names, counts, the addresses
+# worked out from the subnet, the rules on the inputs) and nothing about libvirt. The
+# integration test (integration.tftest.hcl) is the one that asks libvirt.
 # Run them in this folder:  tofu init  then  tofu test -filter=tests/unit.tftest.hcl
 mock_provider "libvirt" {}
 
@@ -12,7 +13,7 @@ variables {
   memory_mib     = 1024
   vcpu           = 1
   base_image     = "/var/lib/libvirt/images/test.img"
-  ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForTestsOnlyNotARealKeyNothingLogsInWithIt tests-only"
+  ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForTestsOnly tests-only"
 }
 
 run "one_vm_for_each_name" {
@@ -39,22 +40,30 @@ run "names_carry_the_environment" {
   }
 }
 
-# The addresses are worked out from the subnet input: for 10.99.1.0/24 the host side is 10.99.1.1 and the DHCP range 100 to 199.
+# The addresses are worked out from the subnet input: for 10.99.1.0/24 the host side is
+# 10.99.1.1 and the DHCP range 100 to 199.
 run "network_follows_the_subnet" {
   command = plan
 
   assert {
-    condition     = libvirt_network.this.ips[0].address == "10.99.1.1" && libvirt_network.this.ips[0].prefix == 24
-    error_message = "the network's address must be the first address of the subnet, with a /24 prefix"
+    condition = (
+      libvirt_network.this.ips[0].address == "10.99.1.1" &&
+      libvirt_network.this.ips[0].prefix == 24
+    )
+    error_message = "the network's address: first of the subnet, with a /24 prefix"
   }
 
   assert {
-    condition     = libvirt_network.this.ips[0].dhcp.ranges[0].start == "10.99.1.100" && libvirt_network.this.ips[0].dhcp.ranges[0].end == "10.99.1.199"
+    condition = (
+      libvirt_network.this.ips[0].dhcp.ranges[0].start == "10.99.1.100" &&
+      libvirt_network.this.ips[0].dhcp.ranges[0].end == "10.99.1.199"
+    )
     error_message = "the DHCP range must be .100 to .199 of the subnet"
   }
 }
 
-# The same stack with the numbers a second environment would give: a different name, another subnet, one server.
+# The same stack with the numbers a second environment would give: a different name,
+# another subnet, one server.
 run "another_environment_gets_other_names_and_addresses" {
   command = plan
 
@@ -65,8 +74,11 @@ run "another_environment_gets_other_names_and_addresses" {
   }
 
   assert {
-    condition     = libvirt_network.this.name == "other-net" && libvirt_network.this.ips[0].address == "10.99.2.1"
-    error_message = "a second environment must get its own network name and its own addresses"
+    condition = (
+      libvirt_network.this.name == "other-net" &&
+      libvirt_network.this.ips[0].address == "10.99.2.1"
+    )
+    error_message = "a second environment gets its own network name and addresses"
   }
 
   assert {
@@ -75,7 +87,8 @@ run "another_environment_gets_other_names_and_addresses" {
   }
 }
 
-# A subnet outside 10.x.y.0/24 breaks the validation rule: the plan must stop with its error message.
+# A subnet outside 10.x.y.0/24 breaks the validation rule: the plan must stop with its
+# error message.
 run "subnet_must_be_private" {
   command = plan
 

@@ -19,8 +19,10 @@ This is the way the Ansible documentation shows for systems like Ubuntu, with `p
 
 ```sh
 sudo apt install -y pipx
-pipx install ansible-core==2.22.0       # ansible-core: Ansible and its built-in modules, all this lab needs
-pipx ensurepath                         # puts ~/.local/bin on your PATH: log out and back in, or open a new terminal
+# ansible-core: Ansible and its built-in modules, all this lab needs
+pipx install ansible-core==2.22.0
+# puts ~/.local/bin on your PATH: log out and back in, or open a new terminal
+pipx ensurepath
 ansible --version                       # core 2.22.0
 ```
 
@@ -30,22 +32,27 @@ ansible --version                       # core 2.22.0
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init
 tofu test                                     # plan-only checks, nothing is created
-tofu plan                                     # Plan: 11 to add, 0 to change, 0 to destroy
+# Plan: 11 to add, 0 to change, 0 to destroy
+tofu plan
 tofu apply                                    # type yes: two VMs, with no nginx yet
 
-tofu output -raw ansible_inventory > ansible/inventory.ini    # the list of machines, written by OpenTofu
+# the list of machines, written by OpenTofu
+tofu output -raw ansible_inventory > ansible/inventory.ini
 cat ansible/inventory.ini
 cd ansible                                    # run Ansible from this folder
 ansible web -i inventory.ini -m ansible.builtin.ping          # two times "pong"
-ansible-playbook -i inventory.ini site.yml    # first run: PLAY RECAP shows changed=3 on both VMs
+# first run: PLAY RECAP shows changed=3 on both VMs
+ansible-playbook -i inventory.ini site.yml
 curl "http://$(tofu -chdir=.. output -raw web_1_ip)"          # Hello from web-1
 curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
 # Change one line of roles/nginx/templates/index.html.j2, then look before you leap:
-ansible-playbook -i inventory.ini site.yml --check --diff     # shows the change, applies nothing
-ansible-playbook -i inventory.ini site.yml    # applies it: changed=2 (the template and the handler)
+# shows the change, applies nothing
+ansible-playbook -i inventory.ini site.yml --check --diff
+# applies it: changed=2 (the template and the handler)
+ansible-playbook -i inventory.ini site.yml
 cd ..
 
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
@@ -58,7 +65,8 @@ Add it to `ansible/site.yml`. Run the playbook twice: the second run must report
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
 tofu destroy                                  # type yes
-rm ansible/inventory.ini                      # a generated file; never edit it by hand, make a new one instead
+# a generated file; never edit it by hand, make a new one instead
+rm ansible/inventory.ini
 virsh -c qemu:///system pool-list --all       # no config-data
 virsh -c qemu:///system vol-list default      # no config-* volumes
 virsh -c qemu:///system list --all            # no config-web-1, config-web-2

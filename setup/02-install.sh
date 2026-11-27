@@ -8,14 +8,17 @@ set -euo pipefail
 OPENTOFU_VERSION=${OPENTOFU_VERSION:-1.13.10}
 
 # OpenTofu: the project's own installer script, deb method.
-curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o /tmp/install-opentofu.sh
+curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh \
+  -o /tmp/install-opentofu.sh
 chmod +x /tmp/install-opentofu.sh
-/tmp/install-opentofu.sh --install-method deb ${OPENTOFU_VERSION:+--opentofu-version "$OPENTOFU_VERSION"}
+/tmp/install-opentofu.sh --install-method deb \
+  ${OPENTOFU_VERSION:+--opentofu-version "$OPENTOFU_VERSION"}
 rm -f /tmp/install-opentofu.sh
 
 # QEMU, libvirt, UEFI firmware, git and the cloud-init tools.
 sudo apt update
-sudo apt install -y qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients ovmf git cloud-image-utils
+sudo apt install -y qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients \
+  ovmf git cloud-image-utils
 sudo usermod -aG libvirt,kvm "$USER"
 
 # libvirt's default network and default storage pool.

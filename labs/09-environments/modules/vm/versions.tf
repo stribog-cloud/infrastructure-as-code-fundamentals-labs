@@ -1,5 +1,6 @@
-# A module says which providers it needs, and never configures them: there is no "provider" block here.
-# The root module (the folder you run tofu in) holds the provider block, with the connection settings.
+# A module says which providers it needs, and never configures them: there is no
+# "provider" block here. The root module (the folder you run tofu in) holds the provider
+# block, with the connection settings.
 terraform {
   required_version = "1.13.10"
 

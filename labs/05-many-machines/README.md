@@ -25,27 +25,38 @@ jq --version
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init
 tofu test                                     # plan-only checks, nothing is created
-tofu plan                                     # Plan: 9 to add: the network, and 4 objects for each of web-1 and web-2
+# Plan: 9 to add: the network, and 4 objects for each of web-1 and web-2
+tofu plan
 tofu apply                                    # type yes
-tofu output web_ips                           # a map: { "web-1" = "10.20.5.1xx", "web-2" = ... }
+# a map: { "web-1" = "10.20.5.1xx", "web-2" = ... }
+tofu output web_ips
 tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 
-# Grow: four names. -var sets a variable for this one command only; it is not remembered.
-tofu plan -var 'web=["web-1","web-2","web-3","web-4"]'     # Plan: 8 to add, 0 to change, 0 to destroy
+# Grow: four names. -var sets a variable for this one command only; it is not
+# remembered.
+# Plan: 8 to add, 0 to change, 0 to destroy
+tofu plan -var 'web=["web-1","web-2","web-3","web-4"]'
 tofu apply -var 'web=["web-1","web-2","web-3","web-4"]'    # type yes
-tofu output -raw ansible_inventory > ansible/inventory.ini  # a new inventory: four VMs now
-(cd ansible && ansible-playbook -i inventory.ini site.yml)  # web-1 and web-2: changed=0; web-3 and web-4: configured
-for ip in $(tofu output -json web_ips | jq -r '.[]'); do curl -s "http://$ip"; done   # four different pages
+# a new inventory: four VMs now
+tofu output -raw ansible_inventory > ansible/inventory.ini
+# web-1 and web-2: changed=0; web-3 and web-4: configured
+(cd ansible && ansible-playbook -i inventory.ini site.yml)
+# four different pages
+for ip in $(tofu output -json web_ips | jq -r '.[]'); do curl -s "http://$ip"; done
 source vm.sh
 vm web-3 hostname                             # the name form of the helper: web-3
 
-# Remove one from the middle: only web-2 would go, the others are not touched. (Plan only, not applied.)
-tofu plan -var 'web=["web-1","web-3","web-4"]'             # Plan: 0 to add, 0 to change, 4 to destroy
+# Remove one from the middle: only web-2 would go, the others are not touched. (Plan
+# only, not applied.)
+# Plan: 0 to add, 0 to change, 4 to destroy
+tofu plan -var 'web=["web-1","web-3","web-4"]'
 
-# Shrink back to two, with a .tfvars file. A file named *.auto.tfvars is read by every plan and apply, without a flag.
+# Shrink back to two, with a .tfvars file. A file named *.auto.tfvars is read by every
+# plan and apply, without a flag.
 echo 'web = ["web-1", "web-2"]' > fleet.auto.tfvars
-tofu plan                                     # Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
+# Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
+tofu plan
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
 ./verify.sh                                   # every VM in web_ips: RESULT: PASS

@@ -1,11 +1,12 @@
-# The load balancer role: nginx again (units 1 and 4), but this nginx keeps no page of its own. It passes every request
-# on to one of the web servers, in turn (round-robin).
+# The load balancer role: nginx again (units 1 and 4), but this nginx keeps no page of
+# its own. It passes every request on to one of the web servers, in turn (round-robin).
 - name: nginx is installed (from the golden image)
   ansible.builtin.apt:
     name: nginx
     state: present
 
-# The site nginx serves: Ubuntu's nginx reads sites-enabled/default, a link to this file. Ours replaces the default page.
+# The site nginx serves: Ubuntu's nginx reads sites-enabled/default, a link to this
+# file. Ours replaces the default page.
 - name: Pass requests on to the web servers
   ansible.builtin.template:
     src: default.j2

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Usage: ./verify.sh <web-1-ip> <web-2-ip>   Checks both VMs from the outside, then each from the inside, then web-1's data disk.
+# Usage: ./verify.sh <web-1-ip> <web-2-ip>   Checks both VMs from the outside, then each
+# from the inside, then web-1's data disk.
 set -uo pipefail
 ip1="${1:?usage: verify.sh <web-1-ip> <web-2-ip>}"
 ip2="${2:?usage: verify.sh <web-1-ip> <web-2-ip>}"
@@ -10,8 +11,13 @@ fail=0
 check() { # check <label> <command...>
   # cloud-init status --wait prints dots while it waits: drop them (one very long line)
   local label=$1; shift
-  if out=$("$@" 2>&1); then out=${out#"${out%%[!.]*}"}; echo "PASS  $label"; [ -n "$out" ] && echo "      $out"
-  else echo "FAIL  $label"; echo "      $out"; fail=1; fi
+  if out=$("$@" 2>&1); then
+    out=${out#"${out%%[!.]*}"}
+    echo "PASS  $label"
+    [ -n "$out" ] && echo "      $out"
+  else
+    echo "FAIL  $label"; echo "      $out"; fail=1
+  fi
 }
 
 for n in 1 2; do
@@ -19,24 +25,35 @@ for n in 1 2; do
   # The VM boots before ssh answers: retry for up to 4 minutes.
   for _ in $(seq 48); do vm true 2>/dev/null && break; sleep 5; done
   check "web-$n: cloud-init finished" vm cloud-init status --wait
-  check "web-$n: page says hello (from outside)" bash -c "curl -fs http://$ip | grep -o 'Hello from web-$n'"
+  check "web-$n: page says hello (from outside)" \
+    bash -c "curl -fs http://$ip | grep -o 'Hello from web-$n'"
 done
 
-# From inside each VM: the other one, by name. The host itself cannot resolve these names.
+# From inside each VM: the other one, by name. The host itself cannot resolve these
+# names.
 ip=$ip1
 check "web-1: web-2 resolves to its reserved address" vm getent hosts web-2
 check "web-1: ping web-2 by name"                     vm ping -c 2 -W 2 web-2
 check "web-1: web-2's page, by name"                  vm curl -fs http://web-2
-check "web-1: reaches the internet (NAT)"             vm curl -sI --max-time 15 https://cloud-images.ubuntu.com
+check "web-1: reaches the internet (NAT)" \
+  vm curl -sI --max-time 15 https://cloud-images.ubuntu.com
 ip=$ip2
 check "web-2: web-1 resolves to its address"          vm getent hosts web-1
 check "web-2: ping web-1 by name"                     vm ping -c 2 -W 2 web-1
 check "web-2: web-1's page, by name"                  vm curl -fs http://web-1
 
 # The data disk: a second disk (vdb) on web-1 only, formatted and mounted by cloud-init.
-data_mounted() { [ "$(vm findmnt -n -o SOURCE /data)" = /dev/vdb ] && echo "/dev/vdb is mounted at /data"; }
-data_labelled() { vm lsblk -n -o FSTYPE,LABEL /dev/vdb | grep -qx 'ext4 *data' && echo "ext4, label data"; }
-data_writable() { vm sudo touch /data/.write-test && vm sudo rm /data/.write-test && echo "writable"; }
+data_mounted() {
+  [ "$(vm findmnt -n -o SOURCE /data)" = /dev/vdb ] &&
+    echo "/dev/vdb is mounted at /data"
+}
+data_labelled() {
+  vm lsblk -n -o FSTYPE,LABEL /dev/vdb | grep -qx 'ext4 *data' &&
+    echo "ext4, label data"
+}
+data_writable() {
+  vm sudo touch /data/.write-test && vm sudo rm /data/.write-test && echo "writable"
+}
 no_vdb() { ! vm test -b /dev/vdb; }
 ip=$ip1
 check "web-1: the data disk is mounted at /data"  data_mounted

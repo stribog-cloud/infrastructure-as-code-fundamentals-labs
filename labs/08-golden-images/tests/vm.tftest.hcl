@@ -48,17 +48,23 @@ run "network_shape" {
   command = plan
 
   assert {
-    condition     = libvirt_network.lab.ips[0].address == "10.20.8.1" && libvirt_network.lab.forward.mode == "nat"
+    condition = (
+      libvirt_network.lab.ips[0].address == "10.20.8.1" &&
+      libvirt_network.lab.forward.mode == "nat"
+    )
     error_message = "The network must be a NAT network on 10.20.8.0/24"
   }
 }
 
-# Unit 8: by default the VM disks start from the golden image (Packer's v1), not from the plain cloud image.
+# Unit 8: by default the VM disks start from the golden image (Packer's v1), not from
+# the plain cloud image.
 run "golden_base" {
   command = plan
 
   assert {
-    condition     = var.base_image == "/var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2"
+    condition = (
+      var.base_image == "/var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2"
+    )
     error_message = "Every VM must start from golden-ubuntu-26.04-v1.qcow2"
   }
 }

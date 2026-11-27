@@ -1,5 +1,6 @@
 #cloud-config
-# The first-boot settings of the build machine: one user for Packer, with the throwaway key.
+# The first-boot settings of the build machine: one user for Packer, with the throwaway
+# key.
 users:
   - name: packer
     shell: /bin/bash

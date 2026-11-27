@@ -25,39 +25,52 @@ ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 # 1. The fleet, with the state in a local file, as before.
 tofu init
 tofu apply                                    # type yes: Plan: 9 to add
-tofu state list                               # the record: the network, and module.web["web-1"]... and ["web-2"]...
+# the record: the network, and module.web["web-1"]... and ["web-2"]...
+tofu state list
 tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 
-# 2. The store. Read store/start.sh first: it installs the store, makes throwaway keys in store/.env, starts it, makes the bucket.
+# 2. The store. Read store/start.sh first: it installs the store, makes throwaway keys
+#    in store/.env, starts it, makes the bucket.
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
 # 3. Move the state into the store.
-cp backend.tf.example backend.tf              # read it: where the state goes, and how to reach the store
-source store/.env                             # the keys, for this terminal: nothing is printed
-tofu init -migrate-state                      # "Do you want to copy existing state to the new backend?" type yes
+# read it: where the state goes, and how to reach the store
+cp backend.tf.example backend.tf
+# the keys, for this terminal: nothing is printed
+source store/.env
+# "Do you want to copy existing state to the new backend?" type yes
+tofu init -migrate-state
 store/ls.sh                                   # lab/terraform.tfstate is in the bucket
-ls -l terraform.tfstate*                      # terraform.tfstate is now empty (0 bytes); the old state is in terraform.tfstate.backup
+# terraform.tfstate is now empty (0 bytes); the old state is in terraform.tfstate.backup
+ls -l terraform.tfstate*
 rm terraform.tfstate                          # the empty file: nothing in it
-mv terraform.tfstate.backup terraform.tfstate.before-store   # the old local copy, out of the way (kept, not deleted)
-tofu plan                                     # No changes: the state in the store is the one in use
+# the old local copy, out of the way (kept, not deleted)
+mv terraform.tfstate.backup terraform.tfstate.before-store
+# No changes: the state in the store is the one in use
+tofu plan
 ./verify.sh                                   # RESULT: PASS
 
 # 4. Drift: web-1 is shut down outside OpenTofu.
 virsh -c qemu:///system shutdown state-web-1
 virsh -c qemu:///system list --all            # state-web-1 shut off
-tofu plan -refresh-only                       # changed outside OpenTofu: web-1 running true -> false (and each disk's
-                                              # physical size: the VMs wrote to their disks, which is normal)
-tofu plan                                     # ~ running = false -> true: Plan: 0 to add, 1 to change, 0 to destroy
+# changed outside OpenTofu: web-1 running true -> false (and each disk's
+# physical size: the VMs wrote to their disks, which is normal)
+tofu plan -refresh-only
+# ~ running = false -> true: Plan: 0 to add, 1 to change, 0 to destroy
+tofu plan
 
 # 5. The lock: two terminals in this folder, both after source store/.env.
 #    Terminal 1:
-tofu apply                                    # stops at "Enter a value:" and holds the lock: do not answer yet
+# stops at "Enter a value:" and holds the lock: do not answer yet
+tofu apply
 #    Terminal 2:
-tofu plan                                     # Error acquiring the state lock, with the lock's ID, who holds it, and since when
+# Error acquiring the state lock, with the lock's ID, who holds it, and since when
+tofu plan
 tofu plan -lock-timeout=3m                    # waits for the lock instead
-#    Terminal 1: type yes. web-1 starts, the lock is released, and terminal 2's plan runs: No changes.
+#    Terminal 1: type yes. web-1 starts, the lock is released, and terminal 2's plan
+#    runs: No changes.
 virsh -c qemu:///system list --all            # both VMs running
 ./verify.sh                                   # RESULT: PASS
 ```
@@ -79,8 +92,10 @@ virsh -c qemu:///system shutdown state-web-2  # after the state has moved to the
 ./check.sh                                    # the practice check: RESULT: PASS
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
-store/ls.sh                                   # the state objects stay: practice/terraform.tfstate is now empty
-store/stop.sh                                 # the store stops; its data and keys stay for later units
+# the state objects stay: practice/terraform.tfstate is now empty
+store/ls.sh
+# the store stops; its data and keys stay for later units
+store/stop.sh
 virsh -c qemu:///system list --all            # no state-* VMs
 virsh -c qemu:///system vol-list default      # no state-* volumes
 virsh -c qemu:///system net-list --all        # no state-net

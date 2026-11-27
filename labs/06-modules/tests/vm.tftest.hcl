@@ -48,7 +48,10 @@ run "network_shape" {
   command = plan
 
   assert {
-    condition     = libvirt_network.lab.ips[0].address == "10.20.6.1" && libvirt_network.lab.forward.mode == "nat"
+    condition = (
+      libvirt_network.lab.ips[0].address == "10.20.6.1" &&
+      libvirt_network.lab.forward.mode == "nat"
+    )
     error_message = "The network must be a NAT network on 10.20.6.0/24"
   }
 }

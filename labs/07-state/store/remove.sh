@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Usage: store/remove.sh   Removes the store for good: the service, its settings, the package, the data folder with
-# every state file in it, and the keys in store/.env. Only when you are done with the course: it cannot be undone.
+# Usage: store/remove.sh   Removes the store for good: the service, its settings, the
+# package, the data folder with every state file in it, and the keys in store/.env. Only
+# when you are done with the course: it cannot be undone.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 echo "This deletes $STORE_DATA (every object in the store), $STORE_CONF,"
@@ -10,6 +11,7 @@ read -r -p "Type yes to delete them: " answer
 sudo systemctl disable --now versitygw@"$STORE_NAME" --quiet 2>/dev/null || true
 sudo rm -f "$STORE_CONF"
 sudo rm -rf "$STORE_DATA"
-if dpkg -s versitygw > /dev/null 2>&1; then sudo apt-get purge -y versitygw; fi   # purge: the package and its settings
+# purge: the package and its settings
+if dpkg -s versitygw > /dev/null 2>&1; then sudo apt-get purge -y versitygw; fi
 rm -f "$STORE_ENV"
 echo "store removed"

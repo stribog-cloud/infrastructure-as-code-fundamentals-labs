@@ -54,8 +54,8 @@ resource "libvirt_domain" "web" {
   devices = {
     disks = [
       {
-        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
-        # only lets QEMU open disks it can see as files.
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
+        # libvirt only lets QEMU open disks it can see as files.
         source = { file = { file = libvirt_volume.disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
@@ -81,10 +81,14 @@ resource "libvirt_domain" "web" {
 
 # The network hands out the address a few seconds after boot: wait for it.
 resource "terraform_data" "wait_for_ip" {
-  depends_on       = [libvirt_domain.web]
+  depends_on = [libvirt_domain.web]
   # Wait again whenever the VM is replaced or restarted with new settings: after a
   # memory change libvirt restarts it, and it comes back with a new address.
-  triggers_replace = [libvirt_domain.web.id, libvirt_domain.web.memory, libvirt_domain.web.vcpu]
+  triggers_replace = [
+    libvirt_domain.web.id,
+    libvirt_domain.web.memory,
+    libvirt_domain.web.vcpu,
+  ]
 
   provisioner "local-exec" {
     # wait-for-ip.sh (in this folder) polls libvirt until the VM has an address.

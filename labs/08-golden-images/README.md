@@ -27,22 +27,26 @@ seed disk), and `10.20.8.0/24` free: `ip -4 route` must not show `10.20.8.0`.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
 # 1. Packer and the image (see packer/README.md for every line).
-(cd packer && bash install-packer.sh)         # Packer v1.16.3, and OK: you can use /dev/kvm
+# Packer v1.16.3, and OK: you can use /dev/kvm
+(cd packer && bash install-packer.sh)
 cd packer
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .                                 # the QEMU plugin, version 1.1.8
 packer validate -var version=1 .              # The configuration is valid.
-packer build -var version=1 .                 # about a minute: boot, Waiting for SSH, nginx, clean, shut down
+# about a minute: boot, Waiting for SSH, nginx, clean, shut down
+packer build -var version=1 .
 qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
 cd ..
 
 # 2. The store and the backend: the store from unit 7, this unit's key.
 store/start.sh
-source store/.env                             # the keys, for this terminal: nothing is printed
+# the keys, for this terminal: nothing is printed
+source store/.env
 tofu init                                     # Successfully configured the backend "s3"
 
-# 3. Time it: the plain cloud image (nginx installed at boot) against the golden image. One VM each time.
+# 3. Time it: the plain cloud image (nginx installed at boot) against the golden image.
+#    One VM each time.
 tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-at-boot.yaml \
   -var base_image=/var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img
 ./time-to-page.sh $(tofu output -json web_ips | jq -r '.["web-1"]')
@@ -53,9 +57,11 @@ tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yam
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
 
 # 4. The fleet from the golden image.
-tofu apply                                    # type yes: Plan: 11 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
+# type yes: Plan: 11 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
+tofu apply
 tofu output -raw ansible_inventory > ansible/inventory.ini
-(cd ansible && ansible-playbook -i inventory.ini site.yml)   # Install nginx: ok (already there); the page: changed
+# Install nginx: ok (already there); the page: changed
+(cd ansible && ansible-playbook -i inventory.ini site.yml)
 ./verify.sh                                   # RESULT: PASS
 ```
 
@@ -72,11 +78,14 @@ means a new disk) and run the playbook again. Version 1 stays as it is.
 ./check.sh                                    # the practice check: RESULT: PASS
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
-sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/golden-ubuntu-26.04-v2.qcow2
+sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2 \
+  /var/lib/libvirt/images/golden-ubuntu-26.04-v2.qcow2
 rm -r packer/output-1 packer/output-2         # Packer's own copies
-store/stop.sh                                 # the store stops; its data and keys stay for later units
+# the store stops; its data and keys stay for later units
+store/stop.sh
 virsh -c qemu:///system list --all            # no golden-* VMs
-virsh -c qemu:///system vol-list default      # no golden-* volumes (and no golden-* image files)
+# no golden-* volumes (and no golden-* image files)
+virsh -c qemu:///system vol-list default
 virsh -c qemu:///system net-list --all        # no golden-net
 ```
 

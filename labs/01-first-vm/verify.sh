@@ -9,8 +9,13 @@ fail=0
 check() { # check <label> <command...>
   # cloud-init status --wait prints dots while it waits: drop them (one very long line)
   local label=$1; shift
-  if out=$("$@" 2>&1); then out=${out#"${out%%[!.]*}"}; echo "PASS  $label"; [ -n "$out" ] && echo "      $out"
-  else echo "FAIL  $label"; echo "      $out"; fail=1; fi
+  if out=$("$@" 2>&1); then
+    out=${out#"${out%%[!.]*}"}
+    echo "PASS  $label"
+    [ -n "$out" ] && echo "      $out"
+  else
+    echo "FAIL  $label"; echo "      $out"; fail=1
+  fi
 }
 
 # The VM boots before ssh answers: retry for up to 4 minutes.
@@ -18,6 +23,7 @@ for _ in $(seq 48); do vm true 2>/dev/null && break; sleep 5; done
 
 check "cloud-init finished" vm cloud-init status --wait
 check "nginx is active"     vm systemctl is-active nginx
-check "web page says hello" bash -c "curl -fs http://$ip | grep -o 'Hello from the first VM'"
+check "web page says hello" \
+  bash -c "curl -fs http://$ip | grep -o 'Hello from the first VM'"
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

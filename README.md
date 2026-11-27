@@ -10,8 +10,10 @@ with KVM and OpenTofu should work, but they are not covered. macOS and Windows a
 
 ```sh
 bash setup/host-check.sh        # episode 00: five checks, read-only
-bash setup/02-install.sh        # episode 02: OpenTofu, QEMU, libvirt; then log out and back in
-bash setup/03-ubuntu-image.sh   # episode 03: the Ubuntu 26.04 cloud image, checked against SHA256SUMS
+# episode 02: OpenTofu, QEMU, libvirt; then log out and back in
+bash setup/02-install.sh
+# episode 03: the Ubuntu 26.04 cloud image, checked against SHA256SUMS
+bash setup/03-ubuntu-image.sh
 ```
 
 ## Labs

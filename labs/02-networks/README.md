@@ -14,7 +14,8 @@ Before you start: unit 1's host setup is done. Check that `10.20.2.0/24` is free
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init
 tofu test                                     # plan-only checks, nothing is created
-tofu plan                                     # Plan: 9 to add, 0 to change, 0 to destroy
+# Plan: 9 to add, 0 to change, 0 to destroy
+tofu plan
 tofu apply                                    # type yes
 tofu output                                   # web_1_ip, web_2_ip = "10.20.2.10"
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"

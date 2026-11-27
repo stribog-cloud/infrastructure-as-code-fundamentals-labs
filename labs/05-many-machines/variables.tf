@@ -4,17 +4,19 @@ variable "name" {
   default     = "fleet"
 }
 
-# The fleet: one VM for every name in this set. Change the set to grow or shrink the fleet.
-# set(string): a collection of names, each at most once, in no order. for_each needs a set (or a map), not a list.
+# The fleet: one VM for every name in this set. Change the set to grow or shrink the
+# fleet. set(string): a collection of names, each at most once, in no order. for_each
+# needs a set (or a map), not a list.
 variable "web" {
   description = "Names of the web servers: one VM for each name"
   type        = set(string)
   default     = ["web-1", "web-2"]
 
-  # A rule the value must follow. If it does not, plan and apply stop with the error message, before anything is built.
+  # A rule the value must follow. If it does not, plan and apply stop with the error
+  # message, before anything is built.
   validation {
     condition     = length(var.web) >= 1 && length(var.web) <= 4
-    error_message = "The fleet must have 1 to 4 web servers: this lab host has room for at most 4."
+    error_message = "The fleet must have 1 to 4 web servers: this host fits at most 4."
   }
 }
 

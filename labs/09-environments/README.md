@@ -30,7 +30,8 @@ tofu fmt -check -recursive                    # no output: every file is formatt
 
 # 1. The store from units 7 and 8, with a state key for each environment.
 store/start.sh
-source store/.env                             # the keys, for this terminal: nothing is printed
+# the keys, for this terminal: nothing is printed
+source store/.env
 
 # 2. Unit tests of the module: a mock provider, so nothing is built.
 cd modules/web_stack
@@ -38,28 +39,39 @@ tofu init
 tofu test -filter=tests/unit.tftest.hcl       # Success! 6 passed, 0 failed.
 cd ../..
 
-# 3. The environments: each one starts with its own state key; each one has a settings test.
-tofu -chdir=envs/dev init                     # Successfully configured the backend "s3"; key unit9/dev/terraform.tfstate
+# 3. The environments: each one starts with its own state key; each one has a settings
+#    test.
+# Successfully configured the backend "s3"; key unit9/dev/terraform.tfstate
+tofu -chdir=envs/dev init
 tofu -chdir=envs/dev test                     # Success! 4 passed, 0 failed.
 tofu -chdir=envs/prod init                    # key unit9/prod/terraform.tfstate
 tofu -chdir=envs/prod test                    # Success! 5 passed, 0 failed.
 
-# 4. A test that fails, on purpose: make every VM name lose its environment prefix, read the message, put it back.
-sed -i 's|name     = "${var.name}-${each.key}"|name     = each.key|' modules/web_stack/main.tf
-(cd modules/web_stack && tofu test -filter=tests/unit.tftest.hcl)    # fail: every VM name must start with ...
-sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' modules/web_stack/main.tf
-(cd modules/web_stack && tofu test -filter=tests/unit.tftest.hcl)    # Success! 6 passed, 0 failed.
+# 4. A test that fails, on purpose: make every VM name lose its environment prefix, read
+#    the message, put it back.
+sed -i 's|name     = "${var.name}-${each.key}"|name     = each.key|' \
+  modules/web_stack/main.tf
+# fail: every VM name must start with ...
+(cd modules/web_stack && tofu test -filter=tests/unit.tftest.hcl)
+sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' \
+  modules/web_stack/main.tf
+# Success! 6 passed, 0 failed.
+(cd modules/web_stack && tofu test -filter=tests/unit.tftest.hcl)
 
-# 5. The apply test: it builds a network and a VM, checks the VM's address, and destroys both. About a minute.
-(cd modules/web_stack && tofu test -filter=tests/integration.tftest.hcl)   # Success! 1 passed, 0 failed.
+# 5. The apply test: it builds a network and a VM, checks the VM's address, and destroys
+#    both. About a minute.
+# Success! 1 passed, 0 failed.
+(cd modules/web_stack && tofu test -filter=tests/integration.tftest.hcl)
 virsh -c qemu:///system list --all            # no itest-* VM
 virsh -c qemu:///system net-list --all        # no itest-net
 
 # 6. Build both environments.
 tofu -chdir=envs/dev apply                    # type yes: Plan: 6 to add
 tofu -chdir=envs/prod apply                   # type yes: Plan: 11 to add
-store/ls.sh                                   # two state objects: unit9/dev/... and unit9/prod/...
-./verify.sh                                   # RESULT: PASS (the VMs need about two minutes to install nginx: it waits)
+# two state objects: unit9/dev/... and unit9/prod/...
+store/ls.sh
+# RESULT: PASS (the VMs need about two minutes to install nginx: it waits)
+./verify.sh
 ```
 
 The practice task: QA needs a second web server in dev. Add `"web-2"` to `web` in `envs/dev/dev.auto.tfvars`. Run
@@ -71,7 +83,8 @@ the test again (it passes), then apply dev (the plan adds one VM and leaves the 
 ./check.sh                                    # the practice check: RESULT: PASS
 tofu -chdir=envs/prod destroy                 # type yes: prod's network and two VMs
 tofu -chdir=envs/dev destroy                  # type yes: dev's network and its VMs
-store/stop.sh                                 # the store stops; its data and keys stay for later units
+# the store stops; its data and keys stay for later units
+store/stop.sh
 virsh -c qemu:///system list --all            # no dev-*, prod-* or itest-* VMs
 virsh -c qemu:///system vol-list default      # no dev-*, prod-* or itest-* volumes
 virsh -c qemu:///system net-list --all        # no dev-net, prod-net or itest-net

@@ -1,9 +1,11 @@
-# One VM: its disk, its cloud-init disk, and the domain. These are unit 5's blocks, moved here:
-# there is no for_each any more (the root module calls this module once for each machine), and every value that
-# can differ between machines comes from a variable. The domain is called "this": the one VM this module describes.
+# One VM: its disk, its cloud-init disk, and the domain. These are unit 5's blocks,
+# moved here: there is no for_each any more (the root module calls this module once for
+# each machine), and every value that can differ between machines comes from a variable.
+# The domain is called "this": the one VM this module describes.
 
-# Unit 8: remembers which image the disk starts from. The provider cannot change a disk's base in place ("Storage
-# volumes cannot be updated"): when base_image changes, this is replaced, and so is the disk (replace_triggered_by below).
+# Unit 8: remembers which image the disk starts from. The provider cannot change a
+# disk's base in place ("Storage volumes cannot be updated"): when base_image changes,
+# this is replaced, and so is the disk (replace_triggered_by below).
 resource "terraform_data" "base" {
   triggers_replace = var.base_image
 }
@@ -25,7 +27,8 @@ resource "libvirt_volume" "disk" {
   }
 }
 
-# cloud-init settings. local-hostname is the name the VM tells the network's DHCP server: that is what its DNS name comes from.
+# cloud-init settings. local-hostname is the name the VM tells the network's DHCP
+# server: that is what its DNS name comes from.
 resource "libvirt_cloudinit_disk" "init" {
   name      = "${var.name}-init"
   user_data = var.user_data
@@ -63,8 +66,8 @@ resource "libvirt_domain" "this" {
   devices = {
     disks = [
       {
-        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
-        # only lets QEMU open disks it can see as files.
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
+        # libvirt only lets QEMU open disks it can see as files.
         source = { file = { file = libvirt_volume.disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
@@ -82,7 +85,8 @@ resource "libvirt_domain" "this" {
         model  = { type = "virtio" }
         source = { network = { network = var.network } }
 
-        # Wait until the network has given this VM an address (a lease from its DHCP server).
+        # Wait until the network has given this VM an address (a lease from its DHCP
+        # server).
         wait_for_ip = { source = "lease" }
       },
     ]
@@ -90,8 +94,9 @@ resource "libvirt_domain" "this" {
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }
 
-  # Unit 8: a new base image means a new disk, and a new disk needs a new VM: replace the domain whenever its disk is
-  # replaced, instead of changing a running VM's disk under it. The plan says "replaced".
+  # Unit 8: a new base image means a new disk, and a new disk needs a new VM: replace
+  # the domain whenever its disk is replaced, instead of changing a running VM's disk
+  # under it. The plan says "replaced".
   lifecycle {
     replace_triggered_by = [libvirt_volume.disk]
   }

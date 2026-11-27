@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Usage: ./check.sh   The unit 2 practice check. Run it in this folder after `tofu apply`.
-# Read-only: it creates and changes nothing. Prints PASS or FAIL for each check, then RESULT.
+# Usage: ./check.sh   The unit 2 practice check. Run it in this folder after `tofu
+# apply`. Read-only: it creates and changes nothing. Prints PASS or FAIL for each check,
+# then RESULT.
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key and the OpenTofu state live in this folder
 source ./vm.sh              # defines vm(): ssh to the VM, uses $ip
@@ -11,11 +12,15 @@ check() { # check <label> <command...>
   if out=$("$@" 2>&1); then echo "PASS  $label"
   else echo "FAIL  $label"; echo "      $out" | head -n 3; fail=1; fi
 }
-page() { vm curl -fs "http://$1" | grep -q "Hello from $1"; }   # run on a VM: fetch another VM's page by name
+# run on a VM: fetch another VM's page by name
+page() { vm curl -fs "http://$1" | grep -q "Hello from $1"; }
 
-check "network networks-net is active"  bash -c "virsh -c qemu:///system net-info networks-net | grep -q '^Active: *yes'"
-check "networks-web-1 is running"       bash -c "virsh -c qemu:///system domstate networks-web-1 | grep -q running"
-check "networks-web-2 is running"       bash -c "virsh -c qemu:///system domstate networks-web-2 | grep -q running"
+check "network networks-net is active" \
+  bash -c "virsh -c qemu:///system net-info networks-net | grep -q '^Active: *yes'"
+check "networks-web-1 is running" \
+  bash -c "virsh -c qemu:///system domstate networks-web-1 | grep -q running"
+check "networks-web-2 is running" \
+  bash -c "virsh -c qemu:///system domstate networks-web-2 | grep -q running"
 
 ip1=$(tofu output -raw web_1_ip 2>/dev/null) || ip1=""
 ip2=$(tofu output -raw web_2_ip 2>/dev/null) || ip2=""

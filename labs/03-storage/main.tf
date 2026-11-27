@@ -1,8 +1,10 @@
-# Two VMs on the private network. The blocks for web-1 and web-2 are copies of each other
-# on purpose: a later unit replaces the copies with one definition.
-# New in unit 3: web-1 has a second disk, the data disk (storage.tf), and its cloud-init formats and mounts it.
+# Two VMs on the private network. The blocks for web-1 and web-2 are copies of each
+# other on purpose: a later unit replaces the copies with one definition. New in unit 3:
+# web-1 has a second disk, the data disk (storage.tf), and its cloud-init formats and
+# mounts it.
 
-# ---------------------------------------------------------------- web-1: gets its address from the DHCP range
+# ---------------------------------------------------------------- web-1: gets its
+# address from the DHCP range
 
 # The VM disk: a thin 10 GiB layer on top of the read-only Ubuntu image.
 resource "libvirt_volume" "web_1_disk" {
@@ -18,7 +20,8 @@ resource "libvirt_volume" "web_1_disk" {
 }
 
 # cloud-init settings, packed into a small ISO that the VM reads on first boot.
-# local-hostname is the name the VM tells the network's DHCP server: that is what the DNS name comes from.
+# local-hostname is the name the VM tells the network's DHCP server: that is what the
+# DNS name comes from.
 resource "libvirt_cloudinit_disk" "web_1" {
   name = "${var.name}-web-1-init"
 
@@ -63,14 +66,15 @@ resource "libvirt_domain" "web_1" {
   devices = {
     disks = [
       {
-        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for libvirt
-        # only lets QEMU open disks it can see as files.
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
+        # libvirt only lets QEMU open disks it can see as files.
         source = { file = { file = libvirt_volume.web_1_disk.path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
       {
-        # The data disk: a second disk with its own lifetime, apart from the OS disk. The VM sees it as vdb.
+        # The data disk: a second disk with its own lifetime, apart from the OS disk.
+        # The VM sees it as vdb.
         source = { file = { file = libvirt_volume.data.path } }
         target = { dev = "vdb", bus = "virtio" }
         driver = { type = "qcow2" }
@@ -88,7 +92,8 @@ resource "libvirt_domain" "web_1" {
         model  = { type = "virtio" }
         source = { network = { network = libvirt_network.lab.name } }
 
-        # Wait until the network has given this VM an address (replaces unit 1's wait helper).
+        # Wait until the network has given this VM an address (replaces unit 1's wait
+        # helper).
         wait_for_ip = { source = "lease", network = "10.20.3.0/24" }
       },
     ]
@@ -103,7 +108,8 @@ data "libvirt_domain_interface_addresses" "web_1" {
   source = "lease"
 }
 
-# ---------------------------------------------------------------- web-2: fixed address (DHCP reservation)
+# ---------------------------------------------------------------- web-2: fixed address
+# (DHCP reservation)
 
 resource "libvirt_volume" "web_2_disk" {
   name     = "${var.name}-web-2-disk.qcow2"
@@ -176,7 +182,8 @@ resource "libvirt_domain" "web_2" {
         model  = { type = "virtio" }
         source = { network = { network = libvirt_network.lab.name } }
 
-        # The same MAC address as the reservation in network.tf: that is how the network knows this VM.
+        # The same MAC address as the reservation in network.tf: that is how the network
+        # knows this VM.
         mac = { address = var.web_2_mac }
 
         wait_for_ip = { source = "lease", network = "10.20.3.0/24" }

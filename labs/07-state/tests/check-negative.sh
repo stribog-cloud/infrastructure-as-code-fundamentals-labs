@@ -43,7 +43,11 @@ rc=$(run_check $ntmp/neg-untouched.txt); cat $ntmp/neg-untouched.txt
 [ "$rc" -eq 1 ] || { note "exit code $rc, expected 1"; bad=1; }
 labels_ok $ntmp/neg-untouched.txt "$sol/untouched.expect" || bad=1
 hints_ok $ntmp/neg-untouched.txt || { note "a FAIL has no hint line"; bad=1; }
-for n in 1 2 3; do [ -n "$(./check.sh --hint $n 2>&1)" ] || { note "no hint $n"; bad=1; }; done
+for n in 1 2 3; do # the hints in check.sh are the hints in HINTS.md
+  want=$(awk -v n="$n" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$sol/HINTS.md")
+  [ -n "$want" ] && [ "$(./check.sh --hint "$n" 2>&1)" = "$want" ] ||
+    { note "hint $n in check.sh differs from HINTS.md"; bad=1; }
+done
 
 for patch in "$sol"/wrong/*.patch; do
   [ -e "$patch" ] || continue

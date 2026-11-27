@@ -7,16 +7,35 @@ behind OpenTofu's back (**drift**), a plan finds it, and the apply that repairs 
 a second run, in a second terminal, is refused. The network moves to `10.20.7.0/24` so that it does not clash with
 unit 6's. Everything it creates is named `state-*`.
 
-**Episodes, skeletons and restart points.** `episodes/ep27/` and `episodes/ep28/` each hold the
-episode's `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type`
-that you replace by your own lines; ready-made files such as `store/*`), `answers/` (the typed lines
-for every gap, in order) and `done/` (the finished files). Start an episode with
-`cp -r episodes/ep27/start/. .`, type into the gaps, delete each marker line, and compare with
-`diff episodes/ep27/done/backend.tf backend.tf` (only what you typed wrong shows). Stuck at
-episode 27 or 28: copy its `start/` set again. The folder you cloned is the finished state, equal
-to the `done/` sets, except that the backend block is `backend.tf.example` here: the lab starts
-with the state in a local file. `tests/skeleton.sh` proves that every skeleton plus its answers
-equals `done`.
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code episode has a
+start set: the files with gaps (`TYPE HERE` lines) that you fill, and every ready-made file the
+episode needs (the store's scripts, the encryption settings). It also holds the finished files
+(`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`). A gap is a line
+`# TYPE HERE (n): what to type`: you type the lines under it and delete the marker line;
+compare with `diff` against the finished file.
+
+```sh
+LAB=~/iac-labs/labs/07-state                  # the lab in your clone of this repo
+mkdir -p ~/state && cd ~/state
+cp -r $LAB/episodes/ep27/start/. .            # episode 27: the backend block
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
+every file the earlier episodes built. The commands below run in your own folder.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 27 | `ep27` | the backend block in `backend.tf` |
+| 28 | `ep28` | nothing: `demo_token`, `.gitignore` come ready-made |
+| 28, second part | `ep28b` | nothing: `encryption.tf` comes ready-made (read it) |
+| 29 | `ep29` | the practice task; `check.sh` comes ready-made |
+
+The finished state is the same as `episodes/ep29/done/`, except that the two settings files are
+called `backend.tf.example` and `encryption.tf.example` in this folder: the lab starts with the
+state in a local file. `tests/skeleton.sh` proves that every start set plus its answers equals
+`done`.
 
 What changed from unit 6: `backend.tf.example` (the S3 backend block) and `store/` (the store's scripts) are new;
 `verify.sh` also checks where the state is and that there is no drift; `check.sh` is the new practice check; `start/`,
@@ -49,9 +68,9 @@ store/ls.sh                                   # bucket tfstate: (no objects)
 
 # 3. Move the state into the store. Episode 27: copy its start set (backend.tf with the block
 #    left for you, and the store's scripts), type the block into the gap, delete the marker.
-cp -r episodes/ep27/start/. .
+cp -r $LAB/episodes/ep27/start/. .
 # compare: only what you typed differently shows
-diff backend.tf.example backend.tf
+diff $LAB/episodes/ep27/done/backend.tf backend.tf
 # the keys, for this terminal: nothing is printed
 source store/.env
 # "Do you want to copy existing state to the new backend?" type yes
@@ -67,7 +86,7 @@ tofu plan
 ./verify.sh                                   # RESULT: PASS
 
 # 3b. Episode 28: a secret in the state. Copy the start set (variables, outputs, .gitignore).
-cp -r episodes/ep28/start/. .
+cp -r $LAB/episodes/ep28/start/. .
 tofu apply                                    # type yes: the output demo_token is new
 tofu output                                   # demo_token = <sensitive>
 tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
@@ -77,11 +96,11 @@ tests/gitignore.sh                            # the state and the keys are never
 # store as plain JSON, demo_token included. Copy the start set: encryption.tf, ready-made,
 # in its migration form (a fallback reads the old plain state once). Read it, do not type it.
 store/cat.sh lab/terraform.tfstate
-cp -r episodes/ep28b/start/. .
+cp -r $LAB/episodes/ep28b/start/. .
 tofu apply -refresh-only                      # type yes: the state is written encrypted
 store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
 # Now the fallback has done its job: delete the fallback block and the method "unencrypted"
-# line, add enforced = true (compare: diff episodes/ep28b/after/encryption.tf encryption.tf)
+# line, add enforced = true (compare: diff $LAB/episodes/ep28b/after/encryption.tf encryption.tf)
 tofu plan                                     # No changes: tofu decrypts for you
 # Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
 TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
@@ -125,7 +144,7 @@ The practice task: move the state to a new key in the same bucket, `practice/ter
 and repair it with OpenTofu, with the lock in the picture: in terminal 1 `tofu apply` waits at its prompt (it holds the
 lock); in terminal 2 `tofu plan 2>&1 | tee lock.txt` is refused, and `lock.txt` keeps the refusal, which names the lock on
 the new key; then answer `yes` in terminal 1.
-A worked solution is in `solutions/07-state/` at the top of this repo: try the task first.
+A worked solution is in `$LAB/../../solutions/07-state/` at the top of this repo: try the task first.
 
 ```sh
 virsh -c qemu:///system shutdown state-web-2  # after the state has moved to the new key
@@ -143,7 +162,7 @@ virsh -c qemu:///system net-list --all        # no state-net
 ```
 
 **Stuck for 15 minutes on the practice?** Open hint 1 (`./check.sh --hint 1`, or
-`solutions/07-state/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
+`$LAB/../../solutions/07-state/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or

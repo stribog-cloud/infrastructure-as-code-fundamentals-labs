@@ -1,0 +1,5 @@
+# A handler runs once at the end, and only if a task notified it.
+- name: Restart nginx
+  ansible.builtin.service:
+    name: nginx
+    state: restarted

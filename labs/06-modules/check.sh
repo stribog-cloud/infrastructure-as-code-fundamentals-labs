@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh           The unit 6 practice check. Run it in this folder after
 #        ./check.sh --hint N  the practice task is applied. --hint 1, 2 or 3 prints that
-#                             hint from solutions/06-modules/HINTS.md (one at a time).
+#                             (one at a time; the same text is in HINTS.md).
 # Read-only: it creates and changes nothing (it only reads outputs, state and plans, and
 # asks the VMs). Prints PASS or FAIL for each check, a "hint:" line under each FAIL,
 # then RESULT. The practice task: add one more machine, jump, from the module, with
@@ -12,9 +12,25 @@ set -uo pipefail
 cd "$(dirname "$0")"        # lab_key and the OpenTofu state live in this folder
 
 if [ "${1:-}" = "--hint" ]; then
-  f=../../solutions/06-modules/HINTS.md
-  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
-  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
+  case "${2:-}" in
+    1) cat <<'EOF'
+The check wants a second module call, a module output hostname, a root output,
+and a VM with 2048 MiB.
+EOF
+      ;;
+    2) cat <<'EOF'
+Copy the module "web" block, drop the for_each, change the name and the memory;
+outputs go in modules/vm/outputs.tf and the root outputs.tf.
+EOF
+      ;;
+    3) cat <<'EOF'
+name = "${var.name}-jump", hostname = "jump", memory_mib = 2048; the module
+output hostname returns the hostname input; run tofu init first, because a new
+module call needs it.
+EOF
+      ;;
+    *) echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2 ;;
+  esac
   exit 0
 fi
 fail=0

@@ -8,15 +8,33 @@ Then the running VMs of unit 5 are moved into the module without rebuilding anyt
 and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `10.20.6.0/24` so that it does not clash
 with unit 5's. Everything it creates is named `mod-*`.
 
-**Episodes, skeletons and restart points.** `episodes/ep24/` and `episodes/ep25/` each hold the
-episode's `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type`
-that you replace by your own lines), `answers/` (the typed lines for every gap, in order) and
-`done/` (the finished files). Start an episode with `cp -r episodes/ep24/start/. .`, type into the
-gaps, delete each marker line, and compare with `diff -r episodes/ep24/done/main.tf main.tf` (only
-what you typed wrong shows). Stuck at episode 24 or 25: copy its `start/` set again. The folder
-you cloned is the finished state: equal to `episodes/ep25/done/`, except that the last file is
-called `moved.tf.example` here, so that you can read the plan without it first.
-`tests/skeleton.sh` proves that every skeleton plus its answers equals `done`.
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code episode has a
+start set: the files with gaps (`TYPE HERE` lines) that you fill, and every ready-made file the
+episode needs. It also holds the finished files (`episodes/epNN/done`) and the typed lines
+(`episodes/epNN/answers`). A gap is a line `# TYPE HERE (n): what to type`: you type the lines
+under it and delete the marker line; compare with `diff` against the finished file.
+
+```sh
+LAB=~/iac-labs/labs/06-modules                # the lab in your clone of this repo
+mkdir -p ~/mod && cd ~/mod
+cp -r $LAB/episodes/ep24/start/. .            # episode 24: the module and the call
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
+every file the earlier episodes built, so you continue from a known state. The commands below
+run in your own folder.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 24 | `ep24` | the input `name`, the output `ip`, the `module "web"` block |
+| 25 | `ep25` | the first `moved` block |
+| 26 | `ep26` | the practice task; `check.sh` comes ready-made |
+
+The finished state is the same as `episodes/ep25/done/`, except that `moved.tf` is called
+`moved.tf.example` in this folder, so that you can read the plan without it first.
+`tests/skeleton.sh` proves that every start set plus its answers equals `done`.
 
 What changed from unit 5: `modules/vm/` is new (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`); `main.tf`
 has a `module "web"` block instead of the VM blocks; `outputs.tf` reads each copy's `ip`; `moved.tf.example` holds the
@@ -45,7 +63,7 @@ vm uptime -s                                  # when web-1 booted: remember this
 
 # 2. The refactor. Episode 24: the module. Copy its start set, type into its three gaps
 #    (the input name, the output ip, the module "web" block), delete the marker lines.
-cp -r episodes/ep24/start/. .
+cp -r $LAB/episodes/ep24/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
@@ -58,8 +76,8 @@ tofu plan
 
 # 3. Tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
 #    left for you), type the first moved block, delete the marker line.
-cp -r episodes/ep25/start/. .
-cat moved.tf.example                          # the same eight blocks: compare
+cp -r $LAB/episodes/ep25/start/. .
+diff $LAB/episodes/ep25/done/moved.tf moved.tf   # no output: yours is the finished file
 # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
 tofu plan
 # type yes: the state is updated, no VM is touched
@@ -91,7 +109,7 @@ repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
 the root module prints as the output `jump_hostname`. Apply it.
-A worked solution is in `solutions/06-modules/` at the top of this repo: try the task first.
+A worked solution is in `$LAB/../../solutions/06-modules/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
@@ -106,7 +124,7 @@ virsh -c qemu:///system net-list --all        # no mod-net
 ```
 
 **Stuck for 15 minutes on the practice?** Open hint 1 (`./check.sh --hint 1`, or
-`solutions/06-modules/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
+`$LAB/../../solutions/06-modules/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
 `check.sh` prints one `hint:` line under every check that fails, saying what it tested.
 
 **Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or

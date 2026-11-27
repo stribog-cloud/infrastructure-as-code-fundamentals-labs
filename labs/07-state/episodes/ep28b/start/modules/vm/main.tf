@@ -1,0 +1,94 @@
+# One VM: its disk, its cloud-init disk, and the domain. These are unit 5's blocks,
+# moved here: there is no for_each any more (the root module calls this module once for
+# each machine), and every value that can differ between machines comes from a variable.
+# The domain is called "this": the one VM this module describes.
+
+# The VM disk: a thin layer on top of the read-only Ubuntu image.
+resource "libvirt_volume" "disk" {
+  name     = "${var.name}-disk.qcow2"
+  pool     = "default"
+  capacity = var.disk_gib * 1024 * 1024 * 1024
+  target   = { format = { type = "qcow2" } }
+
+  backing_store = {
+    path   = var.base_image
+    format = { type = "qcow2" }
+  }
+}
+
+# cloud-init settings. local-hostname is the name the VM tells the network's DHCP
+# server: that is what its DNS name comes from.
+resource "libvirt_cloudinit_disk" "init" {
+  name      = "${var.name}-init"
+  user_data = var.user_data
+  meta_data = yamlencode({
+    instance-id    = var.name
+    local-hostname = var.hostname
+  })
+}
+
+resource "libvirt_volume" "init" {
+  name   = "${var.name}-init.iso"
+  pool   = "default"
+  create = { content = { url = libvirt_cloudinit_disk.init.path } }
+}
+
+resource "libvirt_domain" "this" {
+  name        = var.name
+  type        = "kvm"
+  vcpu        = var.vcpu
+  memory      = var.memory_mib
+  memory_unit = "MiB"
+  running     = true
+
+  # Give the guest the host's CPU features, and boot with UEFI (q35 + ACPI).
+  cpu      = { mode = "host-passthrough" }
+  features = { acpi = true }
+
+  os = {
+    type         = "hvm"
+    type_arch    = "x86_64"
+    type_machine = "q35"
+    firmware     = "efi"
+  }
+
+  devices = {
+    disks = [
+      {
+        # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
+        # libvirt only lets QEMU open disks it can see as files.
+        source = { file = { file = libvirt_volume.disk.path } }
+        target = { dev = "vda", bus = "virtio" }
+        driver = { type = "qcow2" }
+      },
+      {
+        device = "cdrom"
+        source = { file = { file = libvirt_volume.init.path } }
+        target = { dev = "sda", bus = "sata" }
+      },
+    ]
+
+    interfaces = [
+      {
+        type   = "network"
+        model  = { type = "virtio" }
+        source = { network = { network = var.network } }
+
+        # Wait until the network has given this VM an address (a lease from its DHCP
+        # server).
+        wait_for_ip = { source = "lease" }
+      },
+    ]
+
+    graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
+
+    # A serial console: virsh -c qemu:///system console <vm name> shows the boot.
+    consoles = [{ target = { type = "serial", port = 0 } }]
+  }
+}
+
+# Ask libvirt which address the VM got.
+data "libvirt_domain_interface_addresses" "this" {
+  domain = libvirt_domain.this.name
+  source = "lease"
+}

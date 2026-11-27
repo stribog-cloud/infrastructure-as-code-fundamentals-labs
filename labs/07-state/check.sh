@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh           The unit 7 practice check. Run it in this folder after the
 #        ./check.sh --hint N  practice task is done. --hint 1, 2 or 3 prints that hint
-#                             from solutions/07-state/HINTS.md (one at a time).
+#                             (one at a time; the same text is in HINTS.md).
 # Read-only: it creates and changes nothing (it only reads the backend settings, the
 # store, the state, lock.txt and a plan, and asks libvirt and the VM). Prints PASS or
 # FAIL for each check, a "hint:" line under each FAIL, then RESULT. The practice task:
@@ -16,9 +16,24 @@ set -uo pipefail
 cd "$(dirname "$0")"
 
 if [ "${1:-}" = "--hint" ]; then
-  f=../../solutions/07-state/HINTS.md
-  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
-  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
+  case "${2:-}" in
+    1) cat <<'EOF'
+The check wants the state under a new key, web-2 repaired, and a saved refusal
+that names the new key.
+EOF
+      ;;
+    2) cat <<'EOF'
+Change key in backend.tf and run tofu init -migrate-state; hold the repair apply
+at its prompt in one terminal; save the refused plan's output with tee.
+EOF
+      ;;
+    3) cat <<'EOF'
+Terminal 2: source store/.env, then tofu plan 2>&1 | tee lock.txt; answer yes in
+terminal 1 afterwards.
+EOF
+      ;;
+    *) echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2 ;;
+  esac
   exit 0
 fi
 # the store's keys, for tofu and the store scripts (never printed)

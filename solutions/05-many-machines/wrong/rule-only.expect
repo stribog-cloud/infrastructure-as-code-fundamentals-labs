@@ -1,0 +1,9 @@
+tofu output web_ips: the fleet is app-1, app-2, app-3
+tofu plan: No changes (the variable says app-1 to app-3)
+app-1: answers over ssh by name (vm app-1)
+app-1: page says Hello from app-1
+app-2: answers over ssh by name (vm app-2)
+app-2: page says Hello from app-2
+app-3: answers over ssh by name (vm app-3)
+app-3: page says Hello from app-3
+without app-2: only app-2's 4 objects would be destroyed

@@ -1,0 +1,8 @@
+
+Error: Module not installed
+
+  on main.tf line 18:
+  18: module "web" {
+
+This module is not yet installed. Run "tofu init" to install all modules
+required by this configuration.

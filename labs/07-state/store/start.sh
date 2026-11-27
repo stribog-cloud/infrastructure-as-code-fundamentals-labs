@@ -36,6 +36,29 @@ if [ ! -f "$STORE_ENV" ]; then
 else
   echo "keys: already in store/.env (not shown)"
 fi
+# The passphrase that encrypts the state (episode 28; OpenTofu needs 16 characters or
+# more), added if it is not in store/.env yet (a new file, or an older one).
+# LAB SHORTCUT: the passphrase lives in store/.env, next to the store's keys
+# (git-ignored, readable by you only, never shown). A real team keeps it in a
+# secrets manager or a KMS.
+if ! grep -q '^export TF_VAR_state_passphrase=' "$STORE_ENV"; then
+  echo "export TF_VAR_state_passphrase=$(openssl rand -hex 16)" >> "$STORE_ENV"
+  echo "passphrase: added to store/.env (not shown)"
+fi
+# A backup of the passphrase: without it the encrypted state cannot be read, ever. It is
+# written once, readable by you only, and is in .gitignore.
+# LAB SHORTCUT: a second copy in a local file. A real team keeps the passphrase in a
+# secrets manager that is itself backed up.
+if [ ! -f "$STORE_DIR/passphrase.backup" ]; then
+  (
+    umask 077
+    sed -n 's/^export TF_VAR_state_passphrase=//p' "$STORE_ENV" \
+      > "$STORE_DIR/passphrase.backup"
+  )
+  echo "passphrase backup: store/passphrase.backup (not shown). Without the"
+  echo "passphrase the encrypted state cannot be read: keep a copy outside this"
+  echo "folder, and never in git."
+fi
 source "$STORE_ENV"
 
 # 3. The service's settings: where the objects go (a folder: the posix backend), where

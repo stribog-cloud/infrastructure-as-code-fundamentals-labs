@@ -7,18 +7,18 @@
 # the next one only after you have tried for a while.
 # The practice task: change the fleet to three VMs named app-1, app-2 and app-3, through
 # the variable only (its default, or a .tfvars file; main.tf stays as it is), lower the
-# limit to three, add a second rule that refuses names not starting with app-, apply it,
-# make a new inventory, and run the playbook so that every VM serves its page.
+# limit to three, add a second rule that refuses a fleet of one (at least two names),
+# apply it, make a new inventory, and run the playbook so that every VM serves its page.
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key and the OpenTofu state live in this folder
 
 hints=(
   "The check wants three machines named app-1 to app-3, a limit of three, and a rule
-that refuses other names."
+that refuses a fleet of one."
   "The web variable in variables.tf already has one validation block; the new rule is
 a second block in the same variable."
-  "Second block: condition = alltrue([for n in var.web : startswith(n, \"app-\")]) and
-an error_message that says names must start with app-."
+  "The second block has the shape of the first: a condition that compares
+length(var.web) with a number, and an error_message that says what is wrong."
 )
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"
@@ -58,7 +58,7 @@ refused() {
   echo "$out" | grep -q 'Invalid value for variable'
 }
 fourth_refused() { refused '["app-1","app-2","app-3","app-4"]'; }
-wrong_name_refused() { refused '["x-1"]'; }
+single_refused() { refused '["app-1"]'; }
 # Plan the fleet without app-2, and read the plan: every change must be a delete, of
 # app-2's objects only.
 only_app_2_goes() {
@@ -92,8 +92,8 @@ check "a fourth VM is refused by the validation rule" \
 check "without app-2: only app-2's 4 objects would be destroyed" \
   "plan with web=[app-1,app-3]: the fleet must be keyed by name; main.tf unchanged" \
   only_app_2_goes
-check "a name without the app- prefix is refused by a second rule" \
-  "plan with web=[\"x-1\"]: a second validation block must stop it" \
-  wrong_name_refused
+check "a single name is refused by a second rule (at least two)" \
+  "plan with web=[\"app-1\"]: a second validation block must stop it" \
+  single_refused
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

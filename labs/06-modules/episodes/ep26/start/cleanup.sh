@@ -4,7 +4,7 @@
 # after you deleted the state file by hand). It asks for "yes" unless you pass --yes.
 #   1. it prints the exact objects it will remove (no pattern: the names this unit
 #      creates, nothing that merely starts the same way);
-#   2. if this lab has state, tofu destroy -auto-approve (., start);
+#   2. if this lab has state, tofu destroy -auto-approve (.);
 #   3. removes those libvirt objects if they are still there;
 #   4. removes the files this lab generates: ansible/inventory.ini, pinned/.terraform,
 #      pinned/.terraform.lock.hcl;
@@ -99,7 +99,7 @@ list=$(found)
 if [ -n "$list" ]; then echo "$list" | sed 's/^/  /'; else
   echo "  (no libvirt object or image file of this unit exists now)"; fi
 echo "  and the generated files, if present: ${generated[*]:-none}"
-echo "  and: tofu destroy for the state in . and in start, if there is one"
+echo "  and: tofu destroy for the state in this folder, if there is one"
 if [ "${1:-}" != "--yes" ]; then
   read -r -p "Type yes to delete all of this: " answer
   [ "$answer" = yes ] || { echo "nothing deleted"; exit 1; }
@@ -112,34 +112,23 @@ if [ -f ./terraform.tfstate ]; then
     tofu destroy -auto-approve -input=false
   ) || echo "tofu destroy did not finish: virsh cleans up next"
 fi
-if [ -f start/terraform.tfstate ]; then
-  echo "== tofu destroy in start"
-  (
-    cd start || exit 1
-    [ -d .terraform ] || tofu init -input=false > /dev/null 2>&1
-    tofu destroy -auto-approve -input=false
-  ) || echo "tofu destroy did not finish: virsh cleans up next"
-fi
 echo "== exact libvirt objects of this unit"
 sweep
 echo "== generated files"
 for f in "${generated[@]}"; do [ -e "$f" ] && rm -rf -- "$f" && echo "removed $f"; done
 echo "== stale state"
-for d in . start; do
-  if grep -qs '"type": "libvirt_' "$d/terraform.tfstate"; then
-    rm -f "$d"/terraform.tfstate "$d"/terraform.tfstate.backup
-    echo "removed the state in $d: it listed objects that are gone"
-  fi
-done
+if grep -qs '"type": "libvirt_' terraform.tfstate; then
+  rm -f terraform.tfstate terraform.tfstate.backup
+  echo "removed the state in this folder: it listed objects that are gone"
+fi
 
 echo "== what is left (all of these must be empty)"
 left=0
 list=$(found)
 [ -z "$list" ] || { echo "left in libvirt:"; echo "$list"; left=1; }
-for d in . start; do
-  [ -f "$d/terraform.tfstate" ] || continue
-  s=$(cd "$d" && tofu state list 2> /dev/null || true)
-  [ -z "$s" ] || { echo "left in the state of $d:"; echo "$s"; left=1; }
-done
+if [ -f terraform.tfstate ]; then
+  s=$(tofu state list 2> /dev/null || true)
+  [ -z "$s" ] || { echo "left in tofu state list:"; echo "$s"; left=1; }
+fi
 if [ "$left" -eq 0 ]; then echo "Nothing this unit created is left."; else
   echo "NOT clean: see the lists above"; exit 1; fi

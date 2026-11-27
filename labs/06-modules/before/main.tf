@@ -1,8 +1,9 @@
 # START POINT of unit 6: unit 5's code, as it was (one for_each block of each kind, no
-# module), with this unit's names and network. Apply it here to get real VMs; the unit
-# then moves them into a module (see ../README.md). Changes from unit 5: the prefix is
-# mod, the network 10.20.6.0/24, wait_for_ip names no network (a lease is enough), and
-# the files cloud-init.yaml and lab_key.pub are read from the folder above.
+# module), with this unit's names and network. Apply it in your own folder to get real
+# VMs; the unit then refactors this same folder into a module (see ../README.md): the
+# state stays where it is, and moved blocks tell OpenTofu where each object went.
+# Changes from unit 5: the prefix is mod, the network 10.20.6.0/24, and wait_for_ip
+# names no network (a lease is enough).
 
 # The web servers. Unit 4 had two copied blocks, one for web-1 and one for web-2. Now
 # there is one block of each kind, and for_each makes one copy for every name in var.web
@@ -34,7 +35,7 @@ resource "libvirt_cloudinit_disk" "init" {
 
   name = "${var.name}-${each.key}-init"
 
-  user_data = templatefile("${path.module}/../cloud-init.yaml", {
+  user_data = templatefile("${path.module}/cloud-init.yaml", {
     ssh_public_key = trimspace(file("${path.module}/${var.ssh_public_key_file}"))
   })
   meta_data = yamlencode({

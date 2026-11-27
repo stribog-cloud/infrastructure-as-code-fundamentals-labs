@@ -27,6 +27,13 @@ set -uo pipefail
 MIN_MEM_GIB=${HOSTCHECK_MIN_MEM_GIB:-10}
 MIN_DISK_GIB=${HOSTCHECK_MIN_DISK_GIB:-25}
 DISK_PATH=${HOSTCHECK_DISK_PATH:-/var/lib}
+# Packer's images (about 2.4 GiB each, units 8 and 10) and the lab folders live in your
+# home folder, not under /var/lib: check it too.
+MIN_HOME_GIB=${HOSTCHECK_MIN_HOME_GIB:-8}
+HOME_PATH=${HOSTCHECK_HOME_PATH:-$HOME}
+# Four VMs run at once in the capstone, each with 2 vCPUs: fewer than 4 cores is slow.
+MIN_CPUS=${HOSTCHECK_MIN_CPUS:-4}
+CPUS=${HOSTCHECK_CPUS:-$(nproc 2>/dev/null || echo 0)}
 KVM=${HOSTCHECK_KVM:-/dev/kvm}
 OSREL=${HOSTCHECK_OSREL:-/etc/os-release}
 CPUINFO=${HOSTCHECK_CPUINFO:-/proc/cpuinfo}
@@ -95,19 +102,22 @@ else
   row FAIL "4 names" "$HOST_NAME does not resolve: check your internet connection"
 fi
 
-# 5. Enough free memory and disk
+# 5. Enough free memory, processor cores and disk
 mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
 mem_gib=$(( ${mem_kb:-0} / 1048576 ))
 disk_gib=$(df -P -BG "$DISK_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
-if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ]; then
-  msg="$mem_gib GiB memory free (need $MIN_MEM_GIB),"
-  msg+=" $disk_gib GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
-  row PASS "5 memory, disk" "$msg"
+home_gib=$(df -P -BG "$HOME_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
+msg="$mem_gib GiB memory free (need $MIN_MEM_GIB), $CPUS cores (need $MIN_CPUS)"
+dmsg="disk: ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB),"
+dmsg+=" ${home_gib:-0} GiB in your home folder (need $MIN_HOME_GIB)"
+if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${CPUS:-0}" -ge "$MIN_CPUS" ] &&
+  [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ] &&
+  [ "${home_gib:-0}" -ge "$MIN_HOME_GIB" ]; then
+  row PASS "5 memory, cpus, disk" "$msg"
 else
-  msg="$mem_gib GiB memory free (need $MIN_MEM_GIB),"
-  msg+=" ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
-  row FAIL "5 memory, disk" "$msg"
+  row FAIL "5 memory, cpus, disk" "$msg"
 fi
+fix "$dmsg"
 
 # Which firewall rules does libvirt use? Checks 6 and 7 both depend on it (see below).
 # "nftables" if libvirt's config says so or its nftables table exists, else "iptables"
@@ -256,6 +266,9 @@ else
     esac
     case $dest in unreachable | blackhole | prohibit | throw) dest=${rest%% *} ;; esac
     [[ $dest == [0-9]* ]] || continue
+    # A VPN that sends everything through itself adds 0.0.0.0/1 and 128.0.0.0/1: they
+    # cover every lab network, but the more specific lab routes still win. Skip them.
+    [ "${dest#*/}" != "$dest" ] && [ "${dest#*/}" -lt 8 ] && continue
     dev=$(sed -n 's/.* dev \([^ ]*\).*/\1/p' <<<" $rest")
     case $dev in virbr* | vnet* | lo) continue ;; esac
     present+="$dest ${dev:-?}"$'\n'

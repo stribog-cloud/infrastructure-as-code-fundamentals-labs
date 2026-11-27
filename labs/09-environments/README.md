@@ -48,8 +48,9 @@ episodes built, so you continue from a known state. Your `lab_key` and the state
 
 `tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.
 
-Before you start: unit 7's host setup (the store's package, `jq`), 8 GiB of free memory (dev 1 GiB; prod 2 x 2 GiB; one more
-GiB during the apply test; the practice adds another dev server), 10 GiB free under `/var/lib/libvirt`, `/dev/kvm`
+Before you start: unit 7's host setup (the store's package, `jq`), 8 GiB of free memory for the VMs (dev 1 GiB; prod 2 x 2 GiB; one more
+GiB during the apply test; the practice adds another dev server; `setup/host-check.sh` asks for
+10 GiB in all, so that your browser and editor fit too), 10 GiB free under `/var/lib/libvirt`, `/dev/kvm`
 usable by you, the Ubuntu cloud image from episode 3, and `10.20.9.0/24`, `10.20.19.0/24` and `10.20.99.0/24` free:
 `ip -4 route` must not show `10.20.9.0`, `10.20.19.0` or `10.20.99.0`.
 
@@ -88,6 +89,7 @@ cp -r $LAB/episodes/ep35/start/. .
 tofu -chdir=envs/dev init
 tofu -chdir=envs/prod init                    # key unit9/prod/terraform.tfstate
 tofu -chdir=envs/dev apply                    # type yes: Plan: 6 to add
+# a saved plan holds the same values as the state, in plain text: *.plan is in .gitignore
 tofu -chdir=envs/prod plan -out=prod.plan     # Plan: 11 to add; saved in envs/prod/prod.plan
 tofu -chdir=envs/prod apply prod.plan         # applies the saved plan: no question, no new plan
 # two state objects: unit9/dev/... and unit9/prod/...
@@ -167,7 +169,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the `learner` user | `modules/web_stack/cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh` | keep checking on and keep `known_hosts` |
 | a key without a passphrase | the `lab_key` made above | a passphrase and an agent |
-| the state store on plain `http`, no encryption, no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
+| the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | dev and prod share one host, one store and one set of keys | `envs/*/backend.tf` | each environment has its own credentials or account, and reviewed plans |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.

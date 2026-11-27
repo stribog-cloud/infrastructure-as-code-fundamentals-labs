@@ -108,7 +108,7 @@ tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value 
 Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in
 `variables.tf`). Lower the limit in the validation rule from four to three, and add a
-second `validation` block to the variable `web`: every name must start with `app-`.
+second `validation` block to the variable `web`: a fleet needs at least two names.
 Apply it, make a new inventory, run the playbook, then `./check.sh`: it shows FAIL
 lines first, each with a `hint:` line, and PASS when you are done. Stuck for 15 minutes:
 open hint 1 with `./check.sh --hint 1` (or read `solutions/05-many-machines/HINTS.md`).

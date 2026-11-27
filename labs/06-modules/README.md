@@ -20,12 +20,13 @@ under it and delete the marker line; compare with `diff` against the finished fi
 # the lab in your clone of this repo
 LAB=~/infrastructure-as-code-fundamentals-labs/labs/06-modules
 mkdir -p ~/mod && cd ~/mod
-cp -r $LAB/episodes/ep24/start/. .            # episode 24: the module and the call
+cp -r $LAB/before/. .                         # unit 5's code, with this unit's names
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
-every file the earlier episodes built, so you continue from a known state. The commands below
-run in your own folder.
+every file the earlier episodes built, so you continue from a known state. (The VMs of step 1
+below must exist for the `moved` episode to have anything to move: apply `before/` first if
+you start there.) The commands below run in your own folder.
 
 | Episode | Start set | You type |
 |---|---|---|
@@ -39,8 +40,8 @@ The finished state is the same as `episodes/ep25/done/`, except that `moved.tf` 
 
 What changed from unit 5: `modules/vm/` is new (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`); `main.tf`
 has a `module "web"` block instead of the VM blocks; `outputs.tf` reads each copy's `ip`; `moved.tf.example` holds the
-eight `moved` blocks; `start/` is unit 5's code, the starting point to apply and then refactor; `pinned/` shows a
-module taken from git at a tag; `tests/` and `check.sh` are new versions.
+eight `moved` blocks; `before/` is unit 5's code, the starting point you apply first and then refactor in the same
+folder; `pinned/` shows a module taken from git at a tag; `tests/` and `check.sh` are new versions.
 
 Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of free memory (two 1 GiB VMs, and the
 2 GiB `jump` VM of the practice task), 5 GiB free under `/var/lib/libvirt`, and `10.20.6.0/24` is free:
@@ -50,27 +51,24 @@ Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of 
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. The starting point: unit 5's code, applied. Two real VMs, so that there is
-#    something to refactor.
-cd start
+# 1. The starting point: unit 5's code (copied above), applied. Two real VMs, so that
+#    there is something to refactor. This folder keeps its state for the whole unit.
 tofu init
 # type yes: Plan: 9 to add (the network, and 4 objects for each of web-1 and web-2)
 tofu apply
 tofu output web_ips
-cd ..
 source vm.sh
-ip=$(cd start && tofu output -json web_ips | jq -r '.["web-1"]')
+ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. The refactor. Episode 24: the module. Copy its start set, type into its three gaps
+# 2. The refactor, in the same folder. Episode 24: the module. Copy its start set over
+#    the files (the .tf files are replaced, the state stays), type into its three gaps
 #    (the input name, the output ip, the module "web" block), delete the marker lines.
 cp -r $LAB/episodes/ep24/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
 tofu validate
-# Episode 25: the state, the record of the two VMs, goes with the code to this folder.
-mv start/terraform.tfstate .
 tofu test                                     # plan-only checks, nothing is created
 # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
 tofu plan
@@ -155,6 +153,9 @@ Make a new `inventory.ini` after every `tofu apply` that adds or removes a web s
 `tofu init` is needed again whenever a module block is added or its `source` changes ("Module not installed").
 The module has no `provider` block: the root module's `versions.tf` holds the one `provider "libvirt"` block, and every
 module in the tree uses it.
-After the refactor, `start/` has done its work. Do not apply there again: its state moved to this folder.
+The state never moves: the refactor happens in the folder that applied unit 5's code, so its
+`terraform.tfstate` already records the two VMs. The `moved` blocks only tell OpenTofu that each
+object now has a new address; they are the supported way to rename or re-home an object, and
+`tofu state mv` is the command that does the same by hand (it is not needed here).
 `moved.tf` may stay for good: it does nothing once the objects have moved.
 If a VM fails to start, an unfinished copy of it can stay defined: `virsh -c qemu:///system undefine mod-web-1 --nvram`.

@@ -169,4 +169,23 @@ if [ $# -eq 0 ]; then
   say $ok "the done files equal the lab folder's files"
 fi
 
+# before/ is unit 5's code, applied first in the learner's folder; episode 24's start set is
+# then copied over it. Every .tf file of before/ must be replaced by that copy (otherwise
+# the old VM blocks stay and clash with the module), and before/ must hold no module.
+if [ -d "$unit/before" ]; then
+  ok=0
+  for f in "$unit"/before/*.tf; do
+    [ -e "$unit/episodes/ep24/start/$(basename "$f")" ] ||
+      { echo "      before/$(basename "$f") is not replaced by episode 24's start set"; ok=1; }
+  done
+  ! grep -q '^module ' "$unit"/before/*.tf || { echo "      before/ has a module block"; ok=1; }
+  say $ok "before/ (unit 5's code) is fully replaced by episode 24's start set"
+  if [ "$static" = 0 ]; then
+    b="$tmp/before"; work "$b" "$unit/before"
+    (cd "$b" && tofu fmt -check -recursive > /dev/null && tofu init -backend=false -input=false \
+      > /dev/null 2>&1 && tofu validate > /dev/null 2>&1)
+    say $? "before/ passes tofu fmt -check, init and validate"
+  fi
+fi
+
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

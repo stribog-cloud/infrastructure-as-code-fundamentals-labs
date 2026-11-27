@@ -3,7 +3,8 @@
 Try the practice task first. This is one correct answer, not the only one.
 
 The task: a fleet of three VMs, `app-1` to `app-3`, through the variable only; a
-limit of three names; and a second rule that refuses names not starting with `app-`.
+limit of three names; and a second rule that refuses a fleet of one (at least two
+names).
 Stuck? `HINTS.md` has three hints, one at a time (`./check.sh --hint 1` prints the
 first). Note that `fleet.auto.tfvars` wins over the default in `variables.tf`.
 

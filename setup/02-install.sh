@@ -76,6 +76,10 @@ aptg install -y --allow-downgrades \
   qemu-system-x86 qemu-utils libvirt-daemon-system libvirt-clients ovmf \
   "tofu=$OPENTOFU_VERSION" "packer=$PACKER_VERSION-1"
 sudo apt-mark hold tofu packer
+# LAB SHORTCUT: membership of the libvirt group lets you start and stop VMs without
+# sudo, and it is root-equivalent on this computer (a VM can be given any disk of the
+# host). Fine on your own lab computer. On a real server the way is a separate admin
+# account, or a role limited to the VMs it manages.
 sudo usermod -aG libvirt,kvm "$USER"
 
 # Fail loudly if the version on the machine is not the one the labs ask for. (The

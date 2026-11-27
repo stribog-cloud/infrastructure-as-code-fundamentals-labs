@@ -18,6 +18,7 @@ vm() {
   # the same address with new host keys, which ssh would refuse. Never for real servers.
   local opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
   # -i lab_key     log in with the private key we generated
+  # IdentitiesOnly=yes use only that key: an ssh agent with many keys would be refused
   # LogLevel=ERROR hide the "Permanently added" warning
-  ssh -i lab_key "${opts[@]}" -o LogLevel=ERROR "learner@$to" "$@"
+  ssh -i lab_key -o IdentitiesOnly=yes "${opts[@]}" -o LogLevel=ERROR "learner@$to" "$@"
 }

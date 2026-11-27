@@ -65,6 +65,8 @@ ip=$(tofu output -raw web_1_ip)
 vm cat /data/proof.txt                        # still: written before the rebuild
 
 # Grow the data disk while web-1 runs: first the disk, then the filesystem on it.
+# This lab disk holds no database, so a live grow is safe here. With a database on it, stop
+# the database first and have a backup (and a restore you have tried).
 virsh -c qemu:///system blockresize storage-web-1 vdb 4G
 vm sudo resize2fs /dev/vdb
 vm df -h /data                                # about 3.9G

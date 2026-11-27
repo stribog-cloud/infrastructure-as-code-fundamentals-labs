@@ -4,6 +4,11 @@
 # lookup makes a random one the first time and saves it in ansible/db_password (next to
 # site.yml); every later run reads the same file. The file is in .gitignore: never
 # commit it, never show it.
+# LAB SHORTCUT: the password sits in a plain file on the machine that runs Ansible
+# (mode 600, git-ignored). Real teams keep it in a secrets manager that the playbook
+# asks at run time. Do not delete the file while the stack is up: the db role sets the
+# password only when it makes the login, so a new file would hold a password that the
+# database does not know, and the web servers' .pgpass would stop working.
 db_password: >-
   {{ lookup('ansible.builtin.password', playbook_dir + '/db_password',
   length=24, chars=['ascii_letters', 'digits']) }}

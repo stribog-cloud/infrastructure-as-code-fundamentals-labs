@@ -115,7 +115,10 @@ vm web-1 curl -sI --max-time 5 https://cloud-images.ubuntu.com
 ```
 
 The database password is made by Ansible on its first run and saved in `ansible/db_password` (in `.gitignore`); the
-web servers get it in `~/.pgpass`, so `psql` asks for nothing. Never commit it, never show it.
+web servers get it in `~/.pgpass`, so `psql` asks for nothing. Never commit it, never show it. Do not delete
+the file while the stack is up: the role sets the password only when it makes the login, so a new file would hold a
+password the database does not know, and `~/.pgpass` on the web servers would stop working (`./cleanup.sh` removes
+the file together with the stack).
 
 This shows the pattern, not a production database: backups, TLS and monitoring are out of scope.
 
@@ -184,7 +187,9 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the Packer build user, until the build ends | `packer/seed-user-data.pkrtpl`, `packer/ubuntu.pkr.hcl` | remove the user in the same way, and never reuse its key |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
 | a key without a passphrase | the `-N ''` option of `ssh-keygen`, above | a passphrase and an agent |
-| the state store on plain `http`, no encryption, no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
+| the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
+| the database password in a plain file on the machine that runs Ansible (mode 600, git-ignored) | `ansible/group_vars/all.yml`, `ansible/db_password` | a secrets manager that the playbook asks at run time |
+| PostgreSQL's ready-made "snake-oil" TLS key, the same in every machine made from the image | the package, baked into the image | a certificate for each machine from your own certificate authority |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 

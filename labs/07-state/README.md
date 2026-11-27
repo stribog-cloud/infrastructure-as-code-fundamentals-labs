@@ -97,9 +97,15 @@ tests/gitignore.sh                            # the state and the keys are never
 # store as plain JSON, demo_token included. Copy the start set: encryption.tf, ready-made,
 # in its migration form (a fallback reads the old plain state once). Read it, do not type it.
 store/cat.sh lab/terraform.tfstate
+# First a copy of the plain state: OpenTofu's documentation says to keep one before you
+# turn encryption on. It holds the secrets in plain text: .gitignore covers the name.
+store/cat.sh lab/terraform.tfstate > terraform.tfstate.before-encryption
 cp -r $LAB/episodes/ep28b/start/. .
 tofu apply -refresh-only                      # type yes: the state is written encrypted
 store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
+# Encryption covers the state only. A plan saved with "tofu plan -out" is a separate file
+# and stays plain text unless you add a plan block to the encryption setup (see the
+# OpenTofu documentation); keep saved plans out of git, as .gitignore does (*.plan).
 # Now the fallback has done its job: delete the fallback block and the method "unencrypted"
 # line, add enforced = true (compare: diff $LAB/episodes/ep28b/after/encryption.tf encryption.tf)
 tofu plan                                     # No changes: tofu decrypts for you

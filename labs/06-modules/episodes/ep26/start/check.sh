@@ -70,9 +70,9 @@ hostname_output() { grep -qE '^output "hostname"' modules/vm/outputs.tf; }
 root_prints_it() { [ "$(tofu output -raw jump_hostname)" = jump ]; }
 jump_answers() {
   local ip; ip=$(jump_ip); [ -n "$ip" ] || return 1
-  [ "$(ssh -i lab_key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-    -o LogLevel=ERROR -o ConnectTimeout=10 -o ConnectionAttempts=60 \
-    "learner@$ip" hostname)" = jump ]
+  [ "$(ssh -i lab_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
+    -o ConnectionAttempts=60 "learner@$ip" hostname)" = jump ]
 }
 web_untouched() {
   [ "$(tofu output -json web_ips | jq -c 'keys')" = '["web-1","web-2"]' ]

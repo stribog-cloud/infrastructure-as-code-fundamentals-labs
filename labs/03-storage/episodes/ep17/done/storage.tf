@@ -20,6 +20,8 @@ resource "libvirt_volume" "data" {
   # Supported") and never reads the real size back. So we grow the disk with virsh
   # blockresize and tell OpenTofu to leave the size alone. The variable data_disk_gib
   # only sets the size at creation.
+  # LAB SHORTCUT: no prevent_destroy on this data volume, so that tofu destroy and
+  # ./cleanup.sh can remove it. A real data volume has prevent_destroy = true.
   lifecycle {
     ignore_changes = [capacity]
   }

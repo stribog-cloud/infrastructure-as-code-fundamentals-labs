@@ -71,9 +71,9 @@ web2_answers() {
   local ip
   ip=$(tofu output -json web_ips | jq -r '.["web-2"]')
   { [ -n "$ip" ] && [ "$ip" != null ]; } || return 1
-  [ "$(ssh -i lab_key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-    -o LogLevel=ERROR -o ConnectTimeout=10 -o ConnectionAttempts=60 \
-    "learner@$ip" hostname)" = web-2 ]
+  [ "$(ssh -i lab_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no \
+    -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
+    -o ConnectionAttempts=60 "learner@$ip" hostname)" = web-2 ]
 }
 # exit code 0: the code, the state and the VMs agree
 no_drift() { tofu plan -detailed-exitcode -no-color > /dev/null; }

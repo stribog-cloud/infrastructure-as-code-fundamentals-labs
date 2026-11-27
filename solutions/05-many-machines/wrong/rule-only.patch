@@ -11,8 +11,8 @@
    }
 +
 +  validation {
-+    condition     = alltrue([for n in var.web : startswith(n, "app-")])
-+    error_message = "Every name must start with app-, for example app-1."
++    condition     = length(var.web) >= 2
++    error_message = "A fleet needs at least 2 web servers."
 +  }
  }
  

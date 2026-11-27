@@ -53,6 +53,28 @@ virsh -c qemu:///system vol-list default
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
 plan has four resources and no helper script.
 
+### A change is shown as `~`: it is not "no restart" (episode 10)
+
+`~` in a plan means the object stays in the state and its settings change. For a VM here
+it is a stop and a start: the provider stops the domain, changes its definition and
+starts it again, so the VM restarts (a new boot, and the address may change). Prove it:
+
+```sh
+source vm.sh                                  # the helper that reaches the VM by ssh
+ip=$(tofu output -raw vm_ip)                  # vm.sh needs the address in $ip
+vm uptime -s                                  # when the VM booted: remember this time
+# Plan: 0 to add, 1 to change, 0 to destroy: one ~ line, memory
+tofu plan -var memory_mib=3072
+tofu apply -var memory_mib=3072               # type yes
+ip=$(tofu output -raw vm_ip)                  # the address may have changed
+vm uptime -s                                  # a new time: the VM restarted
+tofu apply                                    # type yes: back to the default memory
+```
+
+The real-world answer to a restart you cannot afford is a rolling change: build the new
+VM first, then remove the old one (`create_before_destroy`, a lifecycle setting that
+this course only names; the OpenTofu documentation covers it).
+
 ## When the VM does not come up
 
 The domain has a serial console, so you can watch it boot and see the login prompt.
@@ -75,7 +97,7 @@ writes.)
 ## Practice (episode 11)
 
 Set the VM's memory to 1536 MiB in `variables.tf` (the same kind of change episode 10
-showed), add the output `vm_memory_mib` (the domain's `memory`) to `outputs.tf`, run
+showed: the VM restarts, so `check.sh` waits for it), add the output `vm_memory_mib` (the domain's `memory`) to `outputs.tf`, run
 `tofu apply`, then `./check.sh`. Stuck for 15 minutes: open hint 1 with
 `./check.sh --hint 1` (or read `solutions/01-first-vm/HINTS.md`). A worked solution is
 in `solutions/01-first-vm/`: try the task first.

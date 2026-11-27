@@ -6,7 +6,9 @@
 #      creates, nothing that merely starts the same way);
 #   2. if this lab has state, tofu destroy -auto-approve (.);
 #   3. removes those libvirt objects if they are still there;
-#   4. removes the files this lab generates: ansible/inventory.ini, lock.txt;
+#   4. removes the files this lab generates: ansible/inventory.ini, lock.txt
+#      and the two kept copies of the plain state (terraform.tfstate.before-store and
+#      terraform.tfstate.before-encryption);
 #   5. prints the leftover check and exits 1 if anything is left.
 # It never touches the shared Ubuntu base image or your lab_key. Safe to run
 # again.
@@ -29,7 +31,8 @@ done
 networks=("$name-net")
 pools=()
 files=()
-generated=(ansible/inventory.ini lock.txt)
+generated=(ansible/inventory.ini lock.txt terraform.tfstate.before-store
+  terraform.tfstate.before-encryption)
 
 present() {   # present KIND NAME [POOL]: does this exact object exist?
   case $1 in

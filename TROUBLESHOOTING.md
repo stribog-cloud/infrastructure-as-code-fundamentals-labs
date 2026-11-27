@@ -21,7 +21,7 @@ fix it. The same fixes, a little longer:
 | 2 virtualisation | The CPU's virtualisation is off | Switch on Intel VT-x or AMD-V in the firmware (BIOS) settings, then reboot. |
 | 3 /dev/kvm | KVM is missing | Fix row 2 first, then reboot. Inside a cloud VM it needs nested virtualisation. |
 | 4 names | `cloud-images.ubuntu.com` does not resolve | Check your internet connection and DNS. |
-| 5 memory, disk | Less than 10 GiB of memory available, or less than 25 GiB free in `/var/lib` | Close the browser tabs and apps you do not need, or free disk space. The labs stop with an out-of-memory error without the margin. |
+| 5 memory, cpus, disk | Less than 10 GiB of memory available, fewer than 4 processor cores, less than 25 GiB free in `/var/lib`, or less than 8 GiB free in your home folder | Close the browser tabs and apps you do not need, or free disk space. The labs stop with an out-of-memory error without the margin. |
 | 6 docker | Docker set the firewall's FORWARD policy to DROP, and libvirt uses nftables | See section 5. |
 | 7 ufw | Ubuntu's firewall is on, libvirt uses nftables, and ufw has no rules for the labs | See section 5. |
 | 8 networks | Another network on your computer uses an address range the labs use | Disconnect the VPN or other network while you do the labs, or ask for help. |

@@ -1,0 +1,2 @@
+sed -i 's|name     = "${var.name}-${each.key}"|name     = each.key|' modules/web_stack/main.tf
+(cd modules/web_stack && tofu test -filter=tests/unit.tftest.hcl)

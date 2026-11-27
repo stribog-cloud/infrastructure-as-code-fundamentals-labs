@@ -10,6 +10,8 @@ terraform {
     bucket = "tfstate"
     key    = "unit9/dev/terraform.tfstate"
 
+    # Real prod: its own credentials or account, an encrypted bucket, reviewed plans.
+    # LAB SHORTCUT: dev and prod share one host, one store (http) and one set of keys.
     endpoints = { s3 = "http://127.0.0.1:7070" }
     region    = "us-east-1"
 

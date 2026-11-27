@@ -1,0 +1,5 @@
+name       = "dev"
+subnet     = "10.20.9.0/24"
+web        = ["web-1"]
+memory_mib = 1024
+vcpu       = 1

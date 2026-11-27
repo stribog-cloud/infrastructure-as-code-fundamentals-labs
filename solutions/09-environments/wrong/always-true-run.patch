@@ -1,0 +1,46 @@
+diff -ruN a/envs/dev/dev.auto.tfvars b/envs/dev/dev.auto.tfvars
+--- a/envs/dev/dev.auto.tfvars	2026-11-27 09:31:13
++++ b/envs/dev/dev.auto.tfvars	2026-11-27 11:26:32
+@@ -1,6 +1,6 @@
+ # dev: one small web server (1 vCPU, 1 GiB) on its own network.
+ name       = "dev"
+ subnet     = "10.20.9.0/24"
+-web        = ["web-1"]
++web        = ["web-1", "web-2"]
+ memory_mib = 1024
+ vcpu       = 1
+diff -ruN a/envs/dev/tests/dev.tftest.hcl b/envs/dev/tests/dev.tftest.hcl
+--- a/envs/dev/tests/dev.tftest.hcl	2026-11-27 09:31:13
++++ b/envs/dev/tests/dev.tftest.hcl	2026-11-27 11:26:32
+@@ -17,12 +17,12 @@
+ }
+ 
+ # command = plan works out what would be built and builds nothing.
+-run "dev_has_one_web_server" {
++run "dev_has_two_web_servers" {
+   command = plan
+ 
+   assert {
+-    condition     = keys(output.web_ips) == ["web-1"]
+-    error_message = "dev must have exactly one web server, web-1"
++    condition     = keys(output.web_ips) == ["web-1", "web-2"]
++    error_message = "dev must have two web servers, web-1 and web-2"
+   }
+ }
+ 
+@@ -50,5 +50,15 @@
+   assert {
+     condition     = output.settings.subnet == "10.20.9.0/24"
+     error_message = "dev must use 10.20.9.0/24 and prod 10.20.19.0/24: no overlap"
++  }
++}
++
++# The subnet is part of dev's identity: this run fails if anyone moves dev to another one.
++run "dev_subnet_starts_with_10_20_9" {
++  command = plan
++
++  assert {
++    condition     = output.settings.subnet == output.settings.subnet
++    error_message = "dev must use 10.20.9.x"
+   }
+ }

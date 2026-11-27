@@ -9,8 +9,10 @@
 #
 # The limits can be overridden to test the FAIL lines, for example:
 #   HOSTCHECK_MIN_MEM_GIB=9999 bash setup/host-check.sh
-#   HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=DROP bash setup/host-check.sh
-#   HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=unreadable bash setup/host-check.sh
+#   HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=DROP \
+#     HOSTCHECK_LIBVIRT_BACKEND=nftables bash setup/host-check.sh
+#   HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=unreadable \
+#     HOSTCHECK_LIBVIRT_BACKEND=nftables bash setup/host-check.sh
 #   HOSTCHECK_UFW=on HOSTCHECK_UFW_STATUS=/path/to/ufw-status.txt \
 #     bash setup/host-check.sh
 #   HOSTCHECK_NETS="10.0.0.0/8 192.168.122.0/24" bash setup/host-check.sh
@@ -32,6 +34,7 @@ HOST_NAME=${HOSTCHECK_HOST:-cloud-images.ubuntu.com}
 # Checks 6 to 8. Each override stands in for what the machine would report.
 DOCKER=${HOSTCHECK_DOCKER:-}                  # yes | no (default: look at the machine)
 FORWARD_POLICY=${HOSTCHECK_FORWARD_POLICY:-}  # ACCEPT | DROP | unreadable
+LIBVIRT_BACKEND=${HOSTCHECK_LIBVIRT_BACKEND:-}  # nftables | iptables
 UFW=${HOSTCHECK_UFW:-}                        # on | off
 UFW_STATUS=${HOSTCHECK_UFW_STATUS:-}          # a file holding "ufw status verbose" text
 NETS=${HOSTCHECK_NETS:-}                      # CIDRs to treat as present on the host
@@ -97,19 +100,39 @@ mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
 mem_gib=$(( ${mem_kb:-0} / 1048576 ))
 disk_gib=$(df -P -BG "$DISK_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
 if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ]; then
-  msg="$mem_gib GiB memory available (need $MIN_MEM_GIB),"
+  msg="$mem_gib GiB memory free (need $MIN_MEM_GIB),"
   msg+=" $disk_gib GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
   row PASS "5 memory, disk" "$msg"
 else
-  msg="$mem_gib GiB memory available (need $MIN_MEM_GIB),"
+  msg="$mem_gib GiB memory free (need $MIN_MEM_GIB),"
   msg+=" ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB)"
   row FAIL "5 memory, disk" "$msg"
 fi
 
-# 6. Docker. When Docker starts it sets the firewall's FORWARD policy to DROP (Docker
-#    docs, "Docker with iptables"). The lab VMs sit behind libvirt's NAT, which needs
-#    forwarding: a VM then gets an address but cannot reach the internet, so cloud-init
-#    cannot install nginx, and the lab fails minutes later with no clue.
+# Which firewall rules does libvirt use? Checks 6 and 7 both depend on it (see below).
+# "nftables" if libvirt's config says so or its nftables table exists, else "iptables"
+# (the default on Ubuntu 26.04). The nft table can be read only as root: "sudo -n".
+backend=$LIBVIRT_BACKEND
+if [ -z "$backend" ]; then
+  backend=iptables
+  grep -E -q '^[[:space:]]*firewall_backend[[:space:]]*=[[:space:]]*"nftables"' \
+    /etc/libvirt/network.conf 2>/dev/null && backend=nftables
+  tables=$(sudo -n nft list tables 2>/dev/null) || tables=""
+  grep -q libvirt_network <<<"$tables" && backend=nftables
+fi
+
+# 6. Docker. When Docker starts while IP forwarding is still off, it switches forwarding
+#    on and sets the firewall's FORWARD policy to DROP (Docker docs, "Docker with
+#    iptables"). The lab VMs sit behind libvirt's NAT, which needs forwarding. Measured
+#    2026-11-27 on Ubuntu 26.04 (libvirt 12, Docker 29):
+#      - libvirt's default firewall rules (iptables backend) are in the same FORWARD
+#        chain and accept the lab bridges: the VMs keep their internet, DROP or not;
+#      - with firewall_backend = "nftables" in /etc/libvirt/network.conf, libvirt's
+#        rules sit in a separate table, Docker's DROP still applies, and a VM gets an
+#        address but no internet: cloud-init cannot install nginx, and the lab fails
+#        minutes later with no clue.
+#    So the row fails only for DROP with libvirt on nftables and no rule accepting the
+#    lab bridges. Docker alone is not a failure.
 if [ -n "$DOCKER" ]; then
   docker_on=$([ "$DOCKER" = yes ] && echo 1 || echo 0)
 elif systemctl is-active --quiet docker 2>/dev/null \
@@ -133,16 +156,19 @@ else
     policy=""    # stands in for a machine where "sudo -n" is refused
   fi
   if [ "$policy" = ACCEPT ] || [ "$accepts" = 1 ]; then
-    row PASS "6 docker" "Docker is on, but the firewall lets the lab networks through"
+    row PASS "6 docker" "Docker is on, and the firewall lets the lab networks through"
+  elif [ "$backend" != nftables ]; then
+    row PASS "6 docker" "Docker is on; libvirt's own firewall rules let the labs pass"
   else
     if [ -z "$policy" ]; then
       row FAIL "6 docker" \
-        "Docker is on, and this check cannot read the firewall without a password"
-      fix "Docker sets the FORWARD policy to DROP. Fix it as below, or run 'sudo -v'"
-      fix "and this check again, and it will look."
+        "Docker is on, libvirt uses nftables, and this check cannot read the firewall"
+      fix "Docker can set the FORWARD policy to DROP, which cuts the lab VMs off. Run"
+      fix "'sudo -v' (one password) and this check again, and it will look. Or apply"
+      fix "the fix below, which does no harm if the policy is fine."
     else
       row FAIL "6 docker" \
-        "Docker is on and the FORWARD policy is $policy: lab VMs get no internet"
+        "Docker set FORWARD to $policy, libvirt uses nftables: lab VMs get no internet"
     fi
     fix "Fix, until the next reboot (one line each; they let the lab bridges through):"
     fix "  sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT"
@@ -154,9 +180,12 @@ else
   fi
 fi
 
-# 7. ufw (Ubuntu's firewall front end). When it is on, its rules block what a lab VM
-#    needs from the host: DHCP and DNS from the libvirt bridge (the VM never gets an
-#    address, "virsh domifaddr" stays empty) and forwarded traffic (no internet).
+# 7. ufw (Ubuntu's firewall front end). Same story as Docker (check 6), measured the
+#    same day: with libvirt's default iptables rules, which sit above ufw's in the same
+#    chains, a lab VM gets its address and its internet with ufw on. With libvirt on
+#    nftables, ufw's rules (default: deny incoming, deny routed) still apply on top of
+#    libvirt's: DHCP and DNS from the lab bridge are refused ("virsh domifaddr" stays
+#    empty, the lab gives up waiting for the address) and forwarded traffic is refused.
 if [ -n "$UFW" ]; then
   ufw_on=$([ "$UFW" = on ] && echo 1 || echo 0)
 elif grep -qi '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null \
@@ -173,25 +202,23 @@ else
   else
     status=$(sudo -n ufw status verbose 2>/dev/null) || status=""
   fi
-  # The fix below adds rules for the lab address range, so look for those rules.
-  if grep -q '10\.20\.0\.0/16' <<<"$status" \
-    && grep -q '192\.168\.122\.0/24' <<<"$status"; then
+  # The fix below adds rules for the lab bridges (virbr...), so look for those rules.
+  if grep -q 'virbr+' <<<"$status" && grep -q 'FWD' <<<"$status"; then
     row PASS "7 ufw" "ufw is on, with rules that let the lab networks through"
+  elif [ "$backend" != nftables ]; then
+    row PASS "7 ufw" "ufw is on; libvirt's own firewall rules let the labs pass"
   else
     if [ -z "$status" ]; then
       row FAIL "7 ufw" \
-        "ufw is on and this check cannot read its rules without a password"
+        "ufw is on, libvirt uses nftables, and this check cannot read ufw's rules"
       fix "Fix it as below (safe to repeat), or run 'sudo -v' and this check again."
     else
-      row FAIL "7 ufw" "ufw is on and has no rules for the lab networks"
+      row FAIL "7 ufw" "ufw is on, libvirt uses nftables, and ufw has no lab rules"
     fi
-    fix "Fix: let the lab address range in, and let its traffic be forwarded:"
-    fix "  sudo ufw allow from 10.20.0.0/16"
-    fix "  sudo ufw allow from 192.168.122.0/24"
-    fix "  sudo ufw route allow from 10.20.0.0/16"
-    fix "  sudo ufw route allow from 192.168.122.0/24"
-    fix "  sudo ufw route allow to 10.20.0.0/16"
-    fix "  sudo ufw route allow to 192.168.122.0/24"
+    fix "Fix: let in what comes from the lab networks, and let it be forwarded:"
+    fix "  sudo ufw allow in on virbr+"
+    fix "  sudo ufw route allow in on virbr+"
+    fix "  sudo ufw route allow out on virbr+"
     fix "Or switch it off while you do the labs: sudo ufw disable"
     fix "See TROUBLESHOOTING.md."
   fi
@@ -220,7 +247,7 @@ overlap() { # overlap <cidr> <cidr>: true if the two networks share an address
 }
 present=""   # "<cidr> <where>" per line
 if [ -n "$NETS" ]; then
-  for c in $NETS; do present+="$c override"$'\n'; done
+  for c in $NETS; do present+="$c HOSTCHECK_NETS"$'\n'; done
 else
   # Routes, from every routing table (VPN clients keep theirs outside the main one).
   while read -r dest rest; do
@@ -242,20 +269,21 @@ else
     present+="$(int2ip "$n")/$l $dev"$'\n'
   done < <(ip -4 -o addr show 2>/dev/null)
 fi
-clash=""
+clashes=()
 while read -r cidr where; do
   [ -n "$cidr" ] || continue
   for lab in $LAB_NETS; do
     if overlap "$cidr" "$lab"; then
-      clash+="$cidr on $where overlaps $lab; "
+      clashes+=("$cidr on $where overlaps $lab")
       break
     fi
   done
 done <<<"$present"
-if [ -z "$clash" ]; then
+if [ "${#clashes[@]}" -eq 0 ]; then
   row PASS "8 networks" "nothing here overlaps 10.20.x.0/24 or 192.168.122.0/24"
 else
-  row FAIL "8 networks" "${clash%; }"
+  row FAIL "8 networks" "${clashes[0]}"
+  for c in "${clashes[@]:1}"; do fix "and $c"; done
   fix "The labs use these networks: 10.20.2.0/24 to 10.20.10.0/24, 10.20.19.0/24,"
   fix "  10.20.99.0/24, 10.20.110.0/24, and libvirt's default 192.168.122.0/24."
   fix "Fix: disconnect the VPN (or the other network) while you do the labs. Look with:"

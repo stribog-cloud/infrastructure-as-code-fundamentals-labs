@@ -22,8 +22,8 @@ fix it. The same fixes, a little longer:
 | 3 /dev/kvm | KVM is missing | Fix row 2 first, then reboot. Inside a cloud VM it needs nested virtualisation. |
 | 4 names | `cloud-images.ubuntu.com` does not resolve | Check your internet connection and DNS. |
 | 5 memory, disk | Less than 10 GiB of memory available, or less than 25 GiB free in `/var/lib` | Close the browser tabs and apps you do not need, or free disk space. The labs stop with an out-of-memory error without the margin. |
-| 6 docker | Docker is on, and it sets the firewall's FORWARD policy to DROP | See section 5. |
-| 7 ufw | Ubuntu's firewall is on and blocks the lab networks | See section 5. |
+| 6 docker | Docker set the firewall's FORWARD policy to DROP, and libvirt uses nftables | See section 5. |
+| 7 ufw | Ubuntu's firewall is on, libvirt uses nftables, and ufw has no rules for the labs | See section 5. |
 | 8 networks | Another network on your computer uses an address range the labs use | Disconnect the VPN or other network while you do the labs, or ask for help. |
 
 Rows 6 and 7 can read the firewall only as root. They use `sudo -n`, which never asks
@@ -68,12 +68,14 @@ Press Enter once to see the login prompt. You will see the boot messages and, ne
 end, cloud-init's own lines. There is no password for the lab user, so you can only
 watch: you log in with ssh.
 
-**To leave the console, press Ctrl and `]` together.** (Ctrl+C and `exit` do not leave
-it: they go to the VM.)
+**To leave the console, press Ctrl and `]` together.** Ctrl+C does not leave it: it goes
+to the VM. (If your keyboard cannot type `]` with Ctrl, close the terminal tab. The VM
+keeps running.)
 
-If it prints `error: ... no console`, the VM has no console device. Then use the VM's
-graphical screen instead: `virsh -c qemu:///system screenshot first-vm-web /tmp/vm.png`
-saves a picture of it.
+virsh itself prints "Escape character is ^] (Ctrl + ])" when the console opens. If the
+console answers with an error, the VM was made without a console device. Then take a
+picture of the VM's graphical screen instead:
+`virsh -c qemu:///system screenshot first-vm-web /tmp/vm.png`.
 
 ## 4. cloud-init: did my settings run?
 
@@ -106,10 +108,16 @@ VMs sit behind libvirt's NAT: your computer forwards their traffic, and Docker's
 ufw's rules can refuse to.
 
 Test it: inside the VM, `curl -sI --max-time 10 https://cloud-images.ubuntu.com`. It
-must print `HTTP/2 200` or a redirect.
+must print a line that starts with `HTTP/`. Nothing at all means no internet.
 
-**Docker** sets the FORWARD policy to DROP when it starts (Docker's own documentation,
-"Docker with iptables"). Fix, until you reboot:
+**Docker**: when it starts while IP forwarding is still off, it switches forwarding on
+and sets the firewall's FORWARD policy to DROP (Docker's own documentation, "Docker
+with iptables"). With libvirt's default firewall rules this does no harm: they sit in
+the same chain and let the lab networks through. It cuts the VMs off when libvirt uses
+nftables (`firewall_backend = "nftables"` in `/etc/libvirt/network.conf`), because then
+libvirt's rules are in a separate table that Docker's DROP overrules. Look:
+`sudo iptables -S FORWARD | head -n 1` prints `-P FORWARD DROP`, and `sudo nft list
+tables` lists `libvirt_network`. Fix, until you reboot:
 
 ```sh
 sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT
@@ -124,16 +132,17 @@ sudo systemctl restart docker
 sudo iptables -P FORWARD ACCEPT
 ```
 
-**ufw** (Ubuntu's firewall) blocks what a VM needs from your computer: DHCP and DNS
-from the lab network, and forwarding. Fix:
+**ufw** (Ubuntu's firewall) has the same story. With libvirt's default firewall rules
+the lab works with ufw on. When libvirt uses nftables, ufw's rules (deny incoming, deny
+routed) still apply on top of libvirt's: the VM's DHCP and DNS requests are refused, so
+`virsh ... domifaddr` stays empty, and its forwarded traffic is refused too. Look:
+`sudo ufw status verbose`. Fix (`virbr+` means every libvirt bridge, whatever its
+number):
 
 ```sh
-sudo ufw allow from 10.20.0.0/16
-sudo ufw allow from 192.168.122.0/24
-sudo ufw route allow from 10.20.0.0/16
-sudo ufw route allow from 192.168.122.0/24
-sudo ufw route allow to 10.20.0.0/16
-sudo ufw route allow to 192.168.122.0/24
+sudo ufw allow in on virbr+
+sudo ufw route allow in on virbr+
+sudo ufw route allow out on virbr+
 ```
 
 Or switch ufw off while you do the labs: `sudo ufw disable`, and `sudo ufw enable`

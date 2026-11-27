@@ -29,8 +29,18 @@ variable "cloud_image" {
   default     = "file:///var/lib/libvirt/images/ubuntu-26.04-server-cloudimg-amd64.img"
 }
 
-variable "cloud_image_checksum" {
-  description = "Ubuntu's checksum list; Packer finds the line for the image file"
+# Ubuntu's checksum list sits next to the image, in a dated release folder, not in the
+# moving "release/" folder (setup/03-ubuntu-image.sh downloads the same one). The
+# template builds "<site>/<release>/SHA256SUMS" from these two; Packer finds the image's
+# line.
+variable "cloud_image_site" {
+  description = "Where Ubuntu publishes the 26.04 cloud images"
   type        = string
-  default     = "file:https://cloud-images.ubuntu.com/releases/26.04/release/SHA256SUMS"
+  default     = "file:https://cloud-images.ubuntu.com/releases/26.04"
+}
+
+variable "cloud_image_release" {
+  description = "The dated release folder of the image, locked 2026-11-27"
+  type        = string
+  default     = "release-20261108"
 }

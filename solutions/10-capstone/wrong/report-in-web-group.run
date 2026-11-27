@@ -1,0 +1,3 @@
+tofu init -input=false > /dev/null &&
+  tofu apply -auto-approve -input=false > /dev/null &&
+  configure

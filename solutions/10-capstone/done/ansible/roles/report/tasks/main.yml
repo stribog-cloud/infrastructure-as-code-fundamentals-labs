@@ -1,0 +1,21 @@
+# The report role: a machine that only reads from the database. It gets the database
+# password in ~/.pgpass, as the web servers do (psql then asks for nothing), and a small
+# script, db-report, that prints how many tables the database lists. nginx and
+# PostgreSQL are in the golden image, switched off: this role leaves them off.
+- name: The password file for the database (learner's ~/.pgpass)
+  ansible.builtin.copy:
+    content: "db:5432:app:app:{{ db_password }}\n"
+    dest: /home/learner/.pgpass
+    mode: "0600"
+    owner: learner
+    group: learner
+  no_log: true   # the task holds the password: keep it off the screen
+
+- name: The db-report script
+  ansible.builtin.copy:
+    content: "#!/bin/sh\n\
+      psql -h db -U app -d app -wtAc 'select count(*) from pg_tables'\n"
+    dest: /usr/local/bin/db-report
+    mode: "0755"
+    owner: root
+    group: root

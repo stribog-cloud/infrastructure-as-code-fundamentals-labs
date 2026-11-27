@@ -1,0 +1,2 @@
+tofu output -raw ansible_inventory > ansible/inventory.ini
+(cd ansible && ansible-playbook -i inventory.ini site.yml)

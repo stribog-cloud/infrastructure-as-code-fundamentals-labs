@@ -1,0 +1,1 @@
+vm web-3 psql -h db -U app -d app -c 'select 1'

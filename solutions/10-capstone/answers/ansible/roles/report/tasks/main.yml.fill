@@ -1,0 +1,8 @@
+    content: "db:5432:app:app:{{ db_password }}\n"
+    dest: /home/learner/.pgpass
+    mode: "0600"
+@@
+    content: "#!/bin/sh\n\
+      psql -h db -U app -d app -wtAc 'select count(*) from pg_tables'\n"
+    dest: /usr/local/bin/db-report
+    mode: "0755"

@@ -1,7 +1,9 @@
 # The capstone: four machines from one module (modules/vm, unit 6), on two networks
 # (network.tf).
 #   lb      the load balancer: nginx, on both networks. The only machine you reach from
-#   outside. web-1   the web servers: nginx with a page, on the back network only. web-2
+#           outside.
+#   web-1   the web servers: nginx with a page, on the back network only.
+#   web-2
 #   db      the database: PostgreSQL, on the back network only.
 # Every machine starts from the same golden image (unit 8); the Ansible roles in
 # ansible/ decide what each one runs.
@@ -47,11 +49,14 @@ module "web" {
 # The database: on the back network only, with the MAC of its reservation, and more
 # memory.
 module "db" {
-  source     = "./modules/vm"
-  name       = "${var.name}-db"
-  hostname   = "db"
-  networks   = [merge(local.back, { mac = var.db_mac })]
+  source = "./modules/vm"
+
+  name     = "${var.name}-db"
+  hostname = "db"
+  networks = [merge(local.back, { mac = var.db_mac })]
+
   user_data  = local.user_data
   base_image = var.base_image
+
   memory_mib = var.db_memory_mib
 }

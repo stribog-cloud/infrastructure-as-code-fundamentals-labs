@@ -4,6 +4,8 @@
 users:
   - name: packer
     shell: /bin/bash
+    # LAB SHORTCUT: the build user has passwordless sudo until the build ends; the last
+    # build command removes the user and this rule. Never reuse the build key.
     sudo: ALL=(ALL) NOPASSWD:ALL
     lock_passwd: true
     ssh_authorized_keys:

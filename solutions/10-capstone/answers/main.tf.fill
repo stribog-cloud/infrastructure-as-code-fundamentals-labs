@@ -1,0 +1,9 @@
+module "report" {
+  source     = "./modules/vm"
+  name       = "${var.name}-report"
+  hostname   = "report"
+  networks   = [local.back]
+  user_data  = local.user_data
+  base_image = var.base_image
+  memory_mib = var.memory_mib
+}

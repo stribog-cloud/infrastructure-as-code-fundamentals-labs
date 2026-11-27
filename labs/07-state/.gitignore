@@ -4,6 +4,7 @@
 *.tfstate.*
 .terraform/
 store/.env
+store/passphrase.backup
 lab_key
 lab_key.pub
 *.plan

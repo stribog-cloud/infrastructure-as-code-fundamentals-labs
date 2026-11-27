@@ -74,8 +74,8 @@ tofu output -raw demo_token                   # prints the value: sensitive hide
 tofu state pull | grep demo_token             # the state holds it in plain text
 tests/gitignore.sh                            # the state and the keys are never committed
 # Episode 28, second part: encrypt the state at rest. store/cat.sh shows the state in the
-# store as plain JSON, demo_token included. Copy the start set (encryption.tf with three
-# gaps and the migration fallback), type into the gaps, delete the marker lines.
+# store as plain JSON, demo_token included. Copy the start set: encryption.tf, ready-made,
+# in its migration form (a fallback reads the old plain state once). Read it, do not type it.
 store/cat.sh lab/terraform.tfstate
 cp -r episodes/ep28b/start/. .
 tofu apply -refresh-only                      # type yes: the state is written encrypted
@@ -84,7 +84,7 @@ store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no dem
 # line, add enforced = true (compare: diff episodes/ep28b/after/encryption.tf encryption.tf)
 tofu plan                                     # No changes: tofu decrypts for you
 # Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
-TF_VAR_passphrase=wrong-passphrase-0123456789 tofu plan
+TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
 # Planned error, in a second terminal where store/.env was NOT sourced:
 # Error: No valid credential sources found. The fix: source store/.env
 tofu plan
@@ -169,8 +169,8 @@ does not answer.
 The state holds every value of every resource, secrets included, in plain text: `sensitive = true`
 only hides a value in plans and in `tofu output`. Episode 28 then encrypts the state at rest with
 OpenTofu's own encryption (`encryption.tf`): the store only ever holds ciphertext, while `tofu`
-decrypts it for you. The passphrase is `TF_VAR_passphrase` in `store/.env`: lose it and the state
-cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,
+decrypts it for you. The passphrase is `TF_VAR_state_passphrase` in `store/.env`, with a backup in `store/passphrase.backup` (both git-ignored,
+readable by you only): lose it and the state cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,
 `store/.env` and the other generated files, and `tests/gitignore.sh` asks git about each one.
 
 ### Lab shortcuts

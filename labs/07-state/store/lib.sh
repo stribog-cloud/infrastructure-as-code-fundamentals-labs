@@ -31,7 +31,8 @@ REGION=us-east-1
 
 # The keys live in store/.env, next to this file. It is made by store/start.sh, is not
 # in git, and is never shown.
-STORE_ENV=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.env
+STORE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+STORE_ENV=$STORE_DIR/.env
 
 # s3 <method> <path> [curl options...]: one signed S3 request to the store. curl signs
 # it itself (--aws-sigv4). The keys go to curl on its standard input, not on the command

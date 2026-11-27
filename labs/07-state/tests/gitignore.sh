@@ -10,7 +10,7 @@ git -C "$tmp" init -q
 cp "$unit/.gitignore" "$tmp/.gitignore"
 fail=0
 for f in terraform.tfstate terraform.tfstate.backup terraform.tfstate.1.backup .terraform/x \
-  store/.env lab_key prod.plan lock.txt ansible/inventory.ini ansible/db_password; do
+  store/.env store/passphrase.backup lab_key prod.plan lock.txt ansible/inventory.ini ansible/db_password; do
   mkdir -p "$tmp/$(dirname "$f")"; : > "$tmp/$f"
   if git -C "$tmp" check-ignore -q "$f"; then echo "PASS  $f is ignored"
   else echo "FAIL  $f is not ignored"; fail=1; fi

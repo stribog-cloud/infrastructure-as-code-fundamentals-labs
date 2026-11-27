@@ -7,7 +7,7 @@
 # as moved.tf.example so that you can read the plan without it first; episode 25's
 # start set has it as moved.tf, with the first block left for you to type.
 
-# TYPE HERE (1): the first moved block: from the old address, to the new one
+# TYPE HERE (1): the first moved block, 4 lines
 
 moved {
   from = libvirt_cloudinit_disk.init["web-1"]

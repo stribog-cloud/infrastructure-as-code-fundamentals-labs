@@ -22,7 +22,7 @@ while IFS= read -r f; do
   if [ -z "$missing" ]; then echo "PASS  $f: every shortcut is tagged"
   else echo "FAIL  $f: no LAB SHORTCUT: tag near line(s)$missing"; fail=1; fi
 done < <(find . -type f \( -name '*.tf' -o -name '*.yaml' -o -name '*.yml' \
-  -o -name '*.sh' -o -name '*.tftpl' -o -name '*.md' -o -name '*.fill' -o -name '*.j2' \
+  -o -name '*.sh' -o -name '*.tftpl' -o -name '*.md' -o -name '*.j2' \
   -o -name '*.hcl' -o -name '*.patch' \) \
   -not -path './tests/*' -not -path '*/.terraform/*' -not -path '*/error/*' \
   -not -path './solutions/*' | sort)

@@ -1,21 +1,51 @@
 # Unit 4 lab: configure the VMs with Ansible
 
-Starts from unit 3's folder. nginx and the web page leave cloud-init: an Ansible role does that now. cloud-init keeps
-the first-boot work (the user, its key, the data disk). Run the playbook once and nginx is installed on both VMs.
-Run it again and it reports `changed=0`: nothing left to change.
-The network moves to `10.20.4.0/24` so that it does not clash with unit 3's. Everything it creates is named `config-*`.
+Starts from unit 3's folder. nginx and the web page leave cloud-init: an Ansible role
+does that now. cloud-init keeps the first-boot work (the user, its key, the data disk).
+Run the playbook once and nginx is installed on both VMs. Run it again and it reports
+`changed=0`: nothing left to change. The network moves to `10.20.4.0/24` so that it
+does not clash with unit 3's. Everything it creates is named `config-*`. This folder is
+the finished, proven lab.
 
-What changed from unit 3: `cloud-init.yaml` loses `packages`, `write_files` and `runcmd`; `outputs.tf` gains
-`ansible_inventory` (and names the two addresses once, in `locals`); new `inventory.tftpl`; new folder `ansible/`
-with `site.yml` and the role `roles/nginx` (`tasks`, `templates`, `handlers`); `verify.sh` also asks Ansible;
+What changed from unit 3: `cloud-init.yaml` loses `packages`, `write_files` and
+`runcmd`; `outputs.tf` gains `ansible_inventory` (and names the two addresses once, in
+`locals`); new `inventory.tftpl`; new folder `ansible/` with `site.yml` and the role
+`roles/nginx` (`tasks`, `templates`, `handlers`); `verify.sh` also asks Ansible;
 `check.sh` is the practice check.
 
-Before you start: unit 1's host setup is done, 5 GiB are free under `/var/lib/libvirt`, and `10.20.4.0/24` is free:
-`ip -4 route` must not show `10.20.4.0`.
+Before you start: unit 1's host setup is done, 5 GiB are free under `/var/lib/libvirt`,
+and `10.20.4.0/24` is free: `ip -4 route` must not show `10.20.4.0`.
 
-Install Ansible on your computer (the control node; the VMs need nothing, they already have Python 3).
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code
+episode has a start set: the files with gaps (`TYPE HERE` lines) that you fill, and
+the ready-made files that episode needs. It also holds the finished files
+(`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
+
+```sh
+LAB=~/iac-labs/labs/04-configuration          # the lab in your clone of this repo
+mkdir -p ~/config-lab && cd ~/config-lab
+cp -r $LAB/episodes/ep18/start/. .            # episode 18
+```
+
+The episode 18 start set holds everything that came before, ready-made: the files of
+units 2 and 3 (network, storage, VMs), `cloud-init.yaml` without nginx, the nginx
+role's tasks and handler, `vm.sh`, `verify.sh` and `cleanup.sh`. Stuck at episode NN?
+Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`).
+
+| Episode | Start set | You type |
+|---|---|---|
+| 18 | `ep18` | `inventory.tftpl`, `ansible/site.yml`, the page template |
+| 19 | `ep19` | one line: a second line in the page template |
+| 20 | `ep20` | the practice task; `check.sh` and `practice/` come ready-made |
+
+## Install Ansible
+
+On your computer (the control node; the VMs need nothing, they already have Python 3).
 This is the way the Ansible documentation shows for systems like Ubuntu, with `pipx`
-(https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html). The version is locked:
+(https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html).
+The version is locked. `setup-ansible.sh` in this folder runs the four commands:
 
 ```sh
 sudo apt install -y pipx
@@ -28,7 +58,10 @@ ansible --version                       # core 2.22.0
 
 (`sudo apt install ansible` also works on Ubuntu 26.04, with an older version.)
 
+## Commands
+
 ```sh
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 tofu init
 tofu test                                     # plan-only checks, nothing is created
@@ -48,7 +81,7 @@ curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
-# Change one line of roles/nginx/templates/index.html.j2, then look before you leap:
+# Change the page template (episode 19), then look before you leap:
 # shows the change, applies nothing
 ansible-playbook -i inventory.ini site.yml --check --diff
 # applies it: changed=2 (the template and the handler)
@@ -58,24 +91,67 @@ cd ..
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
 ```
 
-The practice task: write a second role, `ncdu`, in `ansible/roles/ncdu/`. It installs the package `ncdu` and puts
-a config file `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the nginx role).
-Add it to `ansible/site.yml`. Run the playbook twice: the second run must report `changed=0`.
-A worked solution is in `solutions/04-configuration/` at the top of this repo: try the task first.
+A planned error (episode 19): `ansible-playbook site.yml` without `-i inventory.ini`
+finds no machines. Its real output and the fix are in `episodes/ep19/error/`.
+
+## Practice (episode 20)
+
+Write a second role, `ncdu`. It installs the package `ncdu` and puts a config file
+`/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the
+nginx role). A half-written role is in `practice/ncdu-skeleton/roles/ncdu/`: copy it
+to `ansible/roles/ncdu/`, fill the gaps, add `- ncdu` to `ansible/site.yml`. Run the
+playbook twice: the first run changes 2 things on each VM, the second `changed=0`.
 
 ```sh
-./check.sh                                    # the practice check: RESULT: PASS
-tofu destroy                                  # type yes
-# a generated file; never edit it by hand, make a new one instead
-rm ansible/inventory.ini
+cp -r practice/ncdu-skeleton/roles/ncdu ansible/roles/
+./check.sh                                    # first: RESULT: FAIL, with hints
+./check.sh                                    # when the role works: RESULT: PASS
+```
+
+Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
+`solutions/04-configuration/HINTS.md`). A worked solution is in
+`solutions/04-configuration/` at the top of this repo: try the task first.
+
+## Clean up
+
+```sh
+./cleanup.sh                                  # type yes, or ./cleanup.sh --yes
+```
+
+It runs `tofu destroy`, removes every `config-*` VM, volume, network and pool that is
+left, removes `ansible/inventory.ini` (a generated file; never edit it by hand, make a
+new one instead) and your copy `ansible/roles/ncdu`, and lists what remains. It never
+touches the Ubuntu image, `lab_key` or `practice/`. Check by hand:
+
+```sh
 virsh -c qemu:///system pool-list --all       # no config-data
 virsh -c qemu:///system vol-list default      # no config-* volumes
 virsh -c qemu:///system list --all            # no config-web-1, config-web-2
 virsh -c qemu:///system net-list --all        # no config-net
 ```
 
-Run Ansible only after `cloud-init` has finished on the VM: the first task of the role waits for it
-(`cloud-init status --wait`), so the playbook does not fight cloud-init for the package manager.
-Make a new `inventory.ini` after every `tofu apply` that replaces a VM: the address can change.
-The host-key options in the inventory are fine for a throwaway lab, never for real servers.
-If a VM fails to start, an unfinished copy of it can stay defined: `virsh -c qemu:///system undefine config-web-1 --nvram`.
+## Notes
+
+Run Ansible only after `cloud-init` has finished on the VM: the first task of the role
+waits for it (`cloud-init status --wait`), so the playbook does not fight cloud-init
+for the package manager. Make a new `inventory.ini` after every `tofu apply` that
+replaces a VM: the address can change. If a VM fails to start, an unfinished copy of
+it can stay defined: `virsh -c qemu:///system undefine config-web-1 --nvram`. When
+a VM does not come up, `virsh -c qemu:///system console config-web-1` shows its boot.
+
+## Lab shortcuts
+
+Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one carries
+a `LAB SHORTCUT:` comment where it sits.
+
+| Habit | Where | The real way |
+|---|---|---|
+| Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
+| No host-key check, no known_hosts | `vm.sh`, `inventory.tftpl` | keep both |
+| A key with no passphrase | `ssh-keygen` above | a passphrase and an agent |
+
+## Tests of the lab itself
+
+`tests/skeleton.sh` (start sets plus answers equal the finished files),
+`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
+practice check tells right from wrong) and `tofu test`.

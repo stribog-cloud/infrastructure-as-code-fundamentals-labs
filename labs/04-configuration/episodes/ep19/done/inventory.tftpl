@@ -6,15 +6,15 @@ ${name} ansible_host=${ip}
 %{ endfor ~}
 
 # How Ansible logs in. Run Ansible from the ansible folder: the key path is relative to
-# it. python3 is named so that Ansible does not have to guess it (and warn).
+# it. python3 is named so that Ansible does not have to guess it (and warn). The first
+# two host-key lines below also cover scp and sftp; ConnectionAttempts makes ssh try
+# again while the VM boots.
 [web:vars]
 ansible_user=learner
 ansible_ssh_private_key_file=../lab_key
 ansible_python_interpreter=/usr/bin/python3
 
-# LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh); never for real
-# servers. The first two also cover scp and sftp. ConnectionAttempts: ssh tries again
-# while the VM boots.
+# LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh). Never for real.
 ansible_host_key_checking=false
 ansible_ssh_common_args=-o UserKnownHostsFile=/dev/null
 ansible_ssh_extra_args=-o ConnectionAttempts=30

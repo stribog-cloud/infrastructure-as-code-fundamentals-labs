@@ -71,7 +71,7 @@ cp -r episodes/ep28/start/. .
 tofu apply                                    # type yes: the output demo_token is new
 tofu output                                   # demo_token = <sensitive>
 tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
-tofu state pull | grep demo_token             # the state holds it in plain text
+tofu state pull | jq .outputs.demo_token       # the state holds it in plain text
 tests/gitignore.sh                            # the state and the keys are never committed
 # Episode 28, second part: encrypt the state at rest. store/cat.sh shows the state in the
 # store as plain JSON, demo_token included. Copy the start set: encryption.tf, ready-made,

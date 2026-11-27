@@ -4,13 +4,13 @@
 # episode's start set is a sound skeleton and that the answers finish it:
 #   (a) the start set plus the answers equals the finished set (done), byte for byte;
 #   (b) the typed lines (answers, not blank, not comments; "#cloud-config" counts) are at
-#       most 25 and at most the outline's number plus 2 (OUTLINE_TYPED in episode.env);
+#       most 25 and at most the outline's number plus 2 (OUTLINE_TYPED in episode.cfg);
 #   (c) start and done pass tofu fmt -check; done passes tofu init and tofu validate and,
-#       where episode.env names PLAN_LINE, tofu plan prints exactly that line;
+#       where episode.cfg names PLAN_LINE, tofu plan prints exactly that line;
 #   (d) with the gaps left empty, tofu validate fails or the episode's own check
-#       (EMPTY_CHECK in episode.env) fails: the gaps are not decoration.
+#       (EMPTY_CHECK in episode.cfg) fails: the gaps are not decoration.
 # It also checks that the done files equal the lab folder's files, unless a later
-# episode finishes the same file (FOLDER_AS in episode.env maps a done file to the name it
+# episode finishes the same file (FOLDER_AS in episode.cfg maps a done file to the name it
 # has in the folder, for example moved.tf=moved.tf.example).
 # Works on throwaway copies under /tmp, removed on exit. Prints PASS or FAIL per check.
 set -uo pipefail
@@ -43,9 +43,9 @@ typed_lines() { # typed_lines <episode dir>: non-blank, non-comment lines in the
 for epdir in "$unit"/episodes/ep*/; do
   ep=$(basename "$epdir")
   [ $# -eq 0 ] || [[ " $* " == *" $ep "* ]] || continue
-  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" DONE_CHECK="" FOLDER_AS=""
+  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" FOLDER_AS="" PACKER_DIR="" DONE_CHECK=""
   # shellcheck disable=SC1091
-  source "$epdir/episode.env"
+  source "$epdir/episode.cfg"
   echo "== $ep"
 
   # (a)
@@ -68,7 +68,7 @@ for epdir in "$unit"/episodes/ep*/; do
   say $? "$ep: start passes tofu fmt -check"
   (cd "$d" && tofu fmt -check -recursive >/dev/null)
   say $? "$ep: done passes tofu fmt -check"
-  if [ -d "$d/$TOFU_DIR" ] && ls "$d/$TOFU_DIR"/*.tf >/dev/null 2>&1; then
+  if [ "$TOFU_DIR" != "-" ] && [ -d "$d/$TOFU_DIR" ] && ls "$d/$TOFU_DIR"/*.tf >/dev/null 2>&1; then
     (cd "$d/$TOFU_DIR" && tofu init -backend=false -input=false >"$tmp/init.txt" 2>&1)
     say $? "$ep: done passes tofu init"
     (cd "$d/$TOFU_DIR" && tofu validate >"$tmp/val.txt" 2>&1)
@@ -104,6 +104,24 @@ for epdir in "$unit"/episodes/ep*/; do
       (cd "$e" && bash -c "$EMPTY_CHECK" >/dev/null 2>&1); [ $? -ne 0 ]
       say $? "$ep: with the gaps empty, the episode check fails"
     fi
+  fi
+  # A Packer template (PACKER_DIR in episode.cfg): fmt, init and validate with a throwaway
+  # build key; with the gaps empty, validate or the episode check must fail.
+  if [ -n "$PACKER_DIR" ]; then
+    for w in "$s" "$d" "$e"; do
+      ssh-keygen -q -t ed25519 -N '' -f "$w/$PACKER_DIR/build_key" >/dev/null
+    done
+    (cd "$d/$PACKER_DIR" && packer fmt -check -diff . >/dev/null)
+    say $? "$ep: done passes packer fmt -check"
+    (cd "$d/$PACKER_DIR" && packer init . >/dev/null 2>&1 &&
+      packer validate -var version=check . >/dev/null 2>&1)
+    say $? "$ep: done passes packer init and packer validate"
+    (cd "$e/$PACKER_DIR" && packer validate -var version=check . >/dev/null 2>&1)
+    v=$?
+    c=1
+    if [ -n "$EMPTY_CHECK" ]; then (cd "$e" && bash -c "$EMPTY_CHECK" >/dev/null 2>&1); c=$?; fi
+    [ "$v" -ne 0 ] || [ "$c" -ne 0 ]
+    say $? "$ep: with the gaps empty, packer validate or the episode check fails"
   fi
   eps="${eps:-} $ep"
   echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"

@@ -1,0 +1,20 @@
+#cloud-config
+users:
+  - name: learner
+    shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo, so the lab asks for no password.
+    # Real servers: sudo asks, or lists the commands that are allowed.
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+packages:
+  - nginx
+
+write_files:
+  - path: /var/www/html/index.html
+    content: |
+      <h1>Hello from ${hostname}</h1>
+
+runcmd:
+  - systemctl enable --now nginx

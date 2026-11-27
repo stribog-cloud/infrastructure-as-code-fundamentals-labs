@@ -1,0 +1,9 @@
+#-- gap 1
+  ansible.builtin.apt:
+    name: ncdu
+    state: present
+#-- gap 2
+  ansible.builtin.template:
+    src: ncdu.conf.j2
+    dest: /etc/ncdu.conf
+    mode: "0644"

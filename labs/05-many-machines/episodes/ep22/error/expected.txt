@@ -1,0 +1,10 @@
+Error: Invalid value for variable
+
+  on variables.tf line 12:
+  12: variable "web" {
+    ├────────────────
+    │ var.web is set of string with 5 elements
+
+The fleet must have 1 to 4 web servers: this host fits at most 4.
+
+This was checked by the validation rule at variables.tf:17,3-13.

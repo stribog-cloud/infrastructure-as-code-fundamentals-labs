@@ -1,0 +1,11 @@
+Error: Resource instance cannot be destroyed
+
+  on storage.tf line 13:
+  13: resource "libvirt_volume" "data" {
+
+Resource instance libvirt_volume.data has prevent_destroy set, but the plan
+calls for it to be destroyed.
+
+To proceed, either disable prevent_destroy for this resource or exclude
+instances of this resource from this round using:
+    -exclude="libvirt_volume.data"

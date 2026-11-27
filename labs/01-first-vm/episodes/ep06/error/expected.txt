@@ -1,0 +1,12 @@
+Error: Cloud config schema errors: format-l3.c3: File cloud-init.broken.yaml is not valid YAML. while parsing a block collection
+  in "<unicode string>", line 3, column 3:
+      - name: learner
+      ^
+expected <block end>, but found '<block mapping start>'
+  in "<unicode string>", line 4, column 4:
+       shell: /bin/bash
+       ^
+
+Error: Invalid schema: user-data
+
+Invalid user-data cloud-init.broken.yaml

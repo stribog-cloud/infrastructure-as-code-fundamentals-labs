@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Usage: tests/check-negative.sh   Proves that check.sh tells right from wrong. Run
+# it in an applied lab (VMs up) that has NOT been changed by the practice task. It runs:
+#   1. the untouched lab: check.sh must exit 1, and exactly the labels listed in
+#      solutions/03-storage/wrong/untouched.expect must FAIL;
+#   2. each wrong solution (solutions/03-storage/wrong/NAME.patch, applied with
+#      patch -p1, then done the wrong way by tests/practice-run.sh NAME):
+#      exactly the labels in NAME.expect must FAIL; the patch is then reverted and the
+#      lab applied again;
+#   3. the shipped solution: check.sh must exit 0 with no FAIL line.
+# Every FAIL must be followed by a "hint:" line, and ./check.sh --hint 1..3 must print
+# the text of HINTS.md. It leaves the lab as it found it. The output shows every
+# check.sh run, FAIL and PASS lines both. This one creates and changes VMs.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+sol=../../solutions/03-storage
+fail=0
+ok()  { echo "PASS  $*"; }
+bad() { echo "FAIL  $*"; fail=1; }
+backup=$(mktemp -d /tmp/check-negative.XXXXXX); trap 'rm -rf "$backup"' EXIT
+cp main.tf storage.tf "$backup"/
+
+apply() { tofu apply -auto-approve -input=false -no-color "$@" 2>&1 | tail -n 3; }
+# run_check <title> <expected-FAIL-labels-file|none>
+run_check() {
+  local title=$1 expect=$2 out rc got want
+  echo "=== $title"
+  out=$(./check.sh 2>&1); rc=$?
+  echo "$out"
+  got=$(echo "$out" | sed -n 's/^FAIL  //p' | sort)
+  if [ "$expect" = none ]; then
+    [ "$rc" -eq 0 ] && [ -z "$got" ] && ok "$title: RESULT PASS, no FAIL" ||
+      bad "$title: expected PASS (exit $rc)"
+  else
+    want=$(sort "$expect")
+    [ "$rc" -eq 1 ] && ok "$title: exit 1" || bad "$title: exit $rc, expected 1"
+    if [ "$got" = "$want" ]; then ok "$title: exactly the listed checks FAIL"
+    else bad "$title: FAIL set differs"; echo "--- wanted"; echo "$want"
+      echo "--- got"; echo "$got"; fi
+    # every FAIL line is followed by a hint line
+    [ "$(echo "$out" | grep -c '^FAIL  ')" = "$(echo "$out" | grep -c '^hint: ')" ] &&
+      ok "$title: a hint under every FAIL" || bad "$title: a FAIL has no hint line"
+  fi
+}
+
+# back to the untouched lab: files as shipped, web-2 rebuilt without a data disk
+reset_lab() {
+  rm -f before.txt
+  apply > /dev/null
+  apply -replace=libvirt_volume.web_2_disk -replace=libvirt_domain.web_2 > /dev/null
+}
+
+run_check "untouched lab" "$sol/wrong/untouched.expect"
+for p in "$sol"/wrong/*.patch; do
+  name=$(basename "$p" .patch)
+  echo "=== apply wrong solution $name"
+  patch -s -p1 < "$p" || { bad "$name: patch does not apply"; continue; }
+  tests/practice-run.sh "$name" > /dev/null 2>&1   # the wrong way, as a learner does it
+  run_check "wrong solution $name" "$sol/wrong/$name.expect"
+  patch -s -R -p1 < "$p"; reset_lab
+done
+echo "=== apply the shipped solution"
+cp "$sol"/main.tf "$sol"/storage.tf .
+tests/practice-run.sh rebuild | tail -n 4
+run_check "shipped solution" none
+cp "$backup"/main.tf "$backup"/storage.tf .
+reset_lab
+
+# the hints: check.sh --hint N prints the N-th hint of HINTS.md
+for n in 1 2 3; do
+  want=$(awk -v n="$n" '$0 == "## Hint " n {f=1; next} /^## / {f=0}
+    f && NF {printf "%s ", $0}' "$sol/HINTS.md" | sed 's/ *$//')
+  got=$(./check.sh --hint "$n" | tr '\n' ' ' | sed 's/^hint [0-9]: //; s/ *$//')
+  [ "$got" = "$want" ] && ok "hint $n matches HINTS.md" ||
+    bad "hint $n differs from HINTS.md"
+done
+if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

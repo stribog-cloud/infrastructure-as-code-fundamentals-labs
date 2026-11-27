@@ -1,0 +1,1 @@
+Delete the prevent_destroy line from the lifecycle block (a real data volume keeps it).

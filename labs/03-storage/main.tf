@@ -72,9 +72,9 @@ resource "libvirt_domain" "web_1" {
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
+      # The data disk: a second disk with its own lifetime, apart from the OS disk.
+      # The VM sees it as vdb.
       {
-        # The data disk: a second disk with its own lifetime, apart from the OS disk.
-        # The VM sees it as vdb.
         source = { file = { file = libvirt_volume.data.path } }
         target = { dev = "vdb", bus = "virtio" }
         driver = { type = "qcow2" }
@@ -92,11 +92,14 @@ resource "libvirt_domain" "web_1" {
         model  = { type = "virtio" }
         source = { network = { network = libvirt_network.lab.name } }
 
-        # Wait until the network has given this VM an address (replaces unit 1's wait
-        # helper).
+        # Wait until the network has given this VM an address (as in unit 1, with the
+        # network's range added).
         wait_for_ip = { source = "lease", network = "10.20.3.0/24" }
       },
     ]
+
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }
@@ -189,6 +192,9 @@ resource "libvirt_domain" "web_2" {
         wait_for_ip = { source = "lease", network = "10.20.3.0/24" }
       },
     ]
+
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }

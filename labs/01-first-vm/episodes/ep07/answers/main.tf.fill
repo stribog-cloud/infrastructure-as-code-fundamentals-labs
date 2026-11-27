@@ -1,0 +1,28 @@
+#-- gap 1
+resource "libvirt_volume" "disk" {
+  name     = "${var.name}-disk.qcow2"
+  pool     = "default"
+  capacity = 10 * 1024 * 1024 * 1024
+  target   = { format = { type = "qcow2" } }
+
+  backing_store = {
+    path   = var.base_image
+    format = { type = "qcow2" }
+  }
+}
+#-- gap 2
+resource "libvirt_cloudinit_disk" "init" {
+  name = "${var.name}-init"
+
+  user_data = templatefile("${path.module}/cloud-init.yaml", {
+    ssh_public_key = trimspace(file("${path.module}/${var.ssh_public_key_file}"))
+  })
+  meta_data = yamlencode({
+    instance-id    = var.name
+    local-hostname = var.name
+  })
+}
+#-- gap 3
+        source = { file = { file = libvirt_volume.disk.path } }
+#-- gap 4
+        source = { file = { file = libvirt_volume.init.path } }

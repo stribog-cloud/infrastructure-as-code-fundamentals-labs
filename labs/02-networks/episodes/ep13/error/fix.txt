@@ -1,0 +1,1 @@
+Run it inside a VM: source vm.sh, set ip to the address of web-1, then vm getent hosts web-2.

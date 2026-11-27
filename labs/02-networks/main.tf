@@ -78,15 +78,20 @@ resource "libvirt_domain" "web_1" {
 
     interfaces = [
       {
-        type   = "network"
-        model  = { type = "virtio" }
+        type  = "network"
+        model = { type = "virtio" }
+
+        # The VM joins our own network, not the default one (unit 1).
         source = { network = { network = libvirt_network.lab.name } }
 
-        # Wait until the network has given this VM an address (replaces unit 1's wait
-        # helper).
+        # Wait until the network has given this VM an address in its range, as in
+        # unit 1, now with the network named.
         wait_for_ip = { source = "lease", network = "10.20.2.0/24" }
       },
     ]
+
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }
@@ -178,6 +183,9 @@ resource "libvirt_domain" "web_2" {
         wait_for_ip = { source = "lease", network = "10.20.2.0/24" }
       },
     ]
+
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
 
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }

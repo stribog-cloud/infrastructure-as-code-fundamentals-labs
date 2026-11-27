@@ -1,0 +1,42 @@
+--- a/main.tf
++++ b/main.tf
+@@ -132,7 +132,7 @@
+   user_data = templatefile("${path.module}/cloud-init.yaml", {
+     ssh_public_key = trimspace(file("${path.module}/${var.ssh_public_key_file}"))
+     hostname       = "web-2"
+-    data_disk      = false
++    data_disk      = true
+   })
+   meta_data = yamlencode({
+     instance-id    = "${var.name}-web-2"
+@@ -173,6 +173,11 @@
+         driver = { type = "qcow2" }
+       },
+       {
++        source = { file = { file = libvirt_volume.data_2.path } }
++        target = { dev = "vdb", bus = "virtio" }
++        driver = { type = "qcow2" }
++      },
++      {
+         device = "cdrom"
+         source = { file = { file = libvirt_volume.web_2_init.path } }
+         target = { dev = "sda", bus = "sata" }
+--- a/storage.tf
++++ b/storage.tf
+@@ -24,3 +24,16 @@
+     ignore_changes = [capacity]
+   }
+ }
++
++# web-2's data disk: the same as web-1's, but 1 GiB. Its filesystem survives a rebuild
++# of web-2 for the same reason: the volume is not part of the VM.
++resource "libvirt_volume" "data_2" {
++  name     = "${var.name}-web-2-data.qcow2"
++  pool     = libvirt_pool.data.name
++  capacity = 1 * 1024 * 1024 * 1024
++  target   = { format = { type = "qcow2" } }
++
++  lifecycle {
++    ignore_changes = [capacity]
++  }
++}

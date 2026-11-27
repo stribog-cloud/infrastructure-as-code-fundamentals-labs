@@ -97,6 +97,9 @@ resource "libvirt_domain" "web" {
       },
     ]
 
+    # A serial console: `virsh console` shows the boot messages and the login prompt.
+    consoles = [{ target = { type = "serial", port = 0 } }]
+
     graphics = [{ vnc = { auto_port = true, listen = "127.0.0.1" } }]
   }
 }

@@ -1,15 +1,24 @@
-# Solution: the unit 5 practice task
+# Worked solution: the unit 5 practice task
 
 Try the practice task first. This is one correct answer, not the only one.
 
-The task: a fleet of three VMs, `app-1` to `app-3`, through the variable only, and a
-validation rule that refuses a fourth.
+The task: a fleet of three VMs, `app-1` to `app-3`, through the variable only; a
+limit of three names; and a second rule that refuses names not starting with `app-`.
+Stuck? `HINTS.md` has three hints, one at a time (`./check.sh --hint 1` prints the
+first). Note that `fleet.auto.tfvars` wins over the default in `variables.tf`.
 
-Copy the files over yours with `cp`, from the lab folder `labs/05-many-machines/`:
+Copy the two files over yours with `cp`, from your lab folder (the path is the top
+folder of this repo):
 
 ```sh
-cp ../../solutions/05-many-machines/fleet.auto.tfvars fleet.auto.tfvars
-cp ../../solutions/05-many-machines/variables.tf variables.tf
+S=~/iac-labs/solutions/05-many-machines
+cp $S/fleet.auto.tfvars $S/variables.tf .
+tofu apply                                    # type yes
+tofu output -raw ansible_inventory > ansible/inventory.ini
+(cd ansible && ansible-playbook -i inventory.ini site.yml)
+./check.sh                                    # RESULT: PASS
 ```
 
-Then `tofu apply`, make a new inventory, and run the playbook.
+`wrong/` holds two answers that look right and are not: each one is a patch (`patch -p1
+< wrong/NAME.patch`) and a `.expect` file with the checks that must FAIL when it is
+applied. They are for the repo's own tests (`tests/check-negative.sh`).

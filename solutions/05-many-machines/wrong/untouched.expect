@@ -1,0 +1,10 @@
+tofu output web_ips: the fleet is app-1, app-2, app-3
+app-1: answers over ssh by name (vm app-1)
+app-1: page says Hello from app-1
+app-2: answers over ssh by name (vm app-2)
+app-2: page says Hello from app-2
+app-3: answers over ssh by name (vm app-3)
+app-3: page says Hello from app-3
+a fourth VM is refused by the validation rule
+without app-2: only app-2's 4 objects would be destroyed
+a name without the app- prefix is refused by a second rule

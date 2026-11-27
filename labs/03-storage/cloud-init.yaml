@@ -2,6 +2,8 @@
 users:
   - name: learner
     shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo, so the lab never asks for a
+    # password. Real servers: sudo asks, or lists the allowed commands.
     sudo: ALL=(ALL) NOPASSWD:ALL
     ssh_authorized_keys:
       - ${ssh_public_key}

@@ -1,0 +1,8 @@
+#-- gap 1
+output "vm_name" {
+  description = "Name of the VM"
+  value       = libvirt_domain.web.name
+}
+#-- gap 2
+output "vm_ip" {
+  description = "IPv4 address of the VM"

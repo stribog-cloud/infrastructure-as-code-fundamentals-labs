@@ -1,0 +1,6 @@
+networks-web-3 is running
+web-1 reaches web-3 by name (ping)
+web-1 gets web-3's page by name
+web-3 reaches web-1 by name (ping)
+web-3 gets web-1's page by name
+output web_3_ip exists

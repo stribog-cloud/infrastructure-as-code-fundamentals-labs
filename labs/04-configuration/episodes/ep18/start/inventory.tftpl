@@ -2,11 +2,11 @@
 #   tofu output -raw ansible_inventory > ansible/inventory.ini
 # TYPE HERE (4): the [web] group: one line for each VM, from the hosts map
 
-# How Ansible logs in. Run Ansible from the ansible folder: the key path is relative to
-# it. python3 is named so that Ansible does not have to guess it (and warn). The first
-# two host-key lines below also cover scp and sftp; ConnectionAttempts makes ssh try
-# again while the VM boots.
+# How Ansible logs in. Run Ansible from the ansible folder: the key path
+# is relative to it. python3 is named so that Ansible does not have to
+# guess it (and warn). The first two host-key lines below also cover scp
+# and sftp; ConnectionAttempts makes ssh try again while the VM boots.
 # TYPE HERE (4): [web:vars]: the user, the key path, the python path
 
-# LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh). Never for real.
+# LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh).
 # TYPE HERE (3): the host-key line and the two ssh-argument lines

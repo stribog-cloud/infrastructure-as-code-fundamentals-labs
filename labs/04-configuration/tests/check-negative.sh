@@ -73,7 +73,8 @@ rm -rf ansible/roles/ncdu; cp "$backup"/site.yml ansible/site.yml; reset
 for n in 1 2 3; do
   want=$(awk -v n="$n" '$0 == "## Hint " n {f=1; next} /^## / {f=0}
     f && NF {printf "%s ", $0}' "$sol/HINTS.md" | sed 's/ *$//')
-  got=$(./check.sh --hint "$n" | sed 's/^hint [0-9]: //')
+  got=$(./check.sh --hint "$n" | sed 's/^hint [0-9]: //' | tr '\n' ' ' |
+    sed 's/ *$//')
   [ "$got" = "$want" ] && ok "hint $n matches HINTS.md" ||
     bad "hint $n differs from HINTS.md"
 done

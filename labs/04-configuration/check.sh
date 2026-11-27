@@ -16,13 +16,14 @@ with the VM's own name, the nginx page."
   "Look at the nginx role next to it: the apt module installs, the template module
 writes a file; the VM's name is inventory_hostname."
   "Task 1: ansible.builtin.apt with name: ncdu and state: present; task 2:
-ansible.builtin.template from ncdu.conf.j2 to /etc/ncdu.conf; the template line:
-# Managed by Ansible for {{ inventory_hostname }}"
+ansible.builtin.template from ncdu.conf.j2 to /etc/ncdu.conf; the first line of
+the template is a comment: Managed by Ansible for {{ inventory_hostname }}"
 )
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"
   case "$n" in
-    1 | 2 | 3) h=${hints[$((n - 1))]}; echo "hint $n: ${h//$'\n'/ }"; exit 0 ;;
+    1 | 2 | 3) h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 86 | sed 's/ *$//'; exit 0 ;;
   esac
   echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi

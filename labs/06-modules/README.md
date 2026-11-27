@@ -119,8 +119,9 @@ cd bump
 tofu init
 cp .terraform.lock.hcl lock-before.hcl
 sed -i 's/"0.9.8"/"0.9.9"/' versions.tf       # the on-purpose bump: edit the pin
-# Error: ... locked provider ... 0.9.8 does not match configured version constraint
-# 0.9.9; must use tofu init -upgrade to allow selection of new versions
+# Error: Failed to resolve provider packages: locked provider ... 0.9.8 does not match
+# configured version constraint 0.9.9; must use tofu init -upgrade to allow selection of
+# new versions
 tofu init
 # Installing dmacvicar/libvirt v0.9.9; the lock file is rewritten
 tofu init -upgrade

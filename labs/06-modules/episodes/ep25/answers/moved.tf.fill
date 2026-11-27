@@ -1,0 +1,4 @@
+moved {
+  from = libvirt_volume.disk["web-1"]
+  to   = module.web["web-1"].libvirt_volume.disk
+}

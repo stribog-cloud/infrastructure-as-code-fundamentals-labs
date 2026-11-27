@@ -23,15 +23,7 @@ locals {
 # The load balancer: two network cards. The first is on the front network, with the MAC
 # of the reservation; the second on the back network, where the web servers are. merge()
 # adds the mac to the front network's entry.
-module "lb" {
-  source     = "./modules/vm"
-  name       = "${var.name}-lb"
-  hostname   = "lb"
-  networks   = [merge(local.front, { mac = var.lb_mac }), local.back]
-  user_data  = local.user_data
-  base_image = var.base_image
-  memory_mib = var.memory_mib
-}
+# TYPE HERE (1): the load balancer: two network cards, front first
 
 # The web servers: one module copy for each name in var.web (as in unit 5), on the back
 # network only.
@@ -51,12 +43,10 @@ module "web" {
 module "db" {
   source = "./modules/vm"
 
-  name     = "${var.name}-db"
-  hostname = "db"
-  networks = [merge(local.back, { mac = var.db_mac })]
+  # TYPE HERE (2): the database: name, host name, network
 
   user_data  = local.user_data
   base_image = var.base_image
 
-  memory_mib = var.db_memory_mib
+  # TYPE HERE (3): the database memory
 }

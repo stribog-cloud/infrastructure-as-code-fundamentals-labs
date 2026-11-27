@@ -65,7 +65,7 @@ say $? "$dom is shut off"
 #    requests takes more than 10 s (the load balancer gives up on a dead server after 2
 #    s: proxy_connect_timeout in roles/lb/templates/default.j2).
 survivors() {
-  local i t0 got
+  local i t0 got seen=""
   for i in 1 2 3 4; do
     t0=$SECONDS
     got=$(answers 1)
@@ -73,8 +73,10 @@ survivors() {
       echo "request $i: '$got'"; return 1
     fi
     echo "$got"
-  done | sort -u | tr '\n' ' ' > /tmp/integration-survivors.txt
-  [ "$(cat /tmp/integration-survivors.txt)" = "$others" ]
+    seen="$seen$got"$'\n'
+  done
+  seen=$(printf '%s' "$seen" | sort -u | tr '\n' ' ')
+  [ "$seen" = "$others" ]
 }
 survivors
 say $? "lb: with $first down, $(echo $others) answers every request within 10 s"

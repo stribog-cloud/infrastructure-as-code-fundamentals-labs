@@ -43,17 +43,22 @@ resource "libvirt_network" "front" {
 # free address from the range; the database always gets 10.20.110.20 (a reservation by
 # MAC address): PostgreSQL listens on this one address.
 resource "libvirt_network" "back" {
-  # TYPE HERE (1): the name and autostart of the back network
+  name      = "${var.name}-back"
+  autostart = true
 
-  # TYPE HERE (2): the DNS domain of the back network
+  domain = { name = "${var.name}-back.internal", local_only = "yes" }
 
   ips = [{
-    # TYPE HERE (3): the host address and prefix
+    address = cidrhost(local.back_cidr, 1)
+    prefix  = 24
 
     dhcp = {
-      # TYPE HERE (4): the DHCP range: start and end
+      ranges = [{
+        start = cidrhost(local.back_cidr, 100)
+        end   = cidrhost(local.back_cidr, 199)
+      }]
 
-      # TYPE HERE (5): the reservation for the database
+      hosts = [{ mac = var.db_mac, name = "db", ip = cidrhost(local.back_cidr, 20) }]
     }
   }]
 }

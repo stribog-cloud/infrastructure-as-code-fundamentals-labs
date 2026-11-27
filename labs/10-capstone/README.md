@@ -18,13 +18,13 @@ you (the host) --> lb 10.20.10.10 (front, NAT)
 Everything this lab creates is named `cap-*`. The state is in the store from unit 7, under the key
 `unit10/terraform.tfstate`.
 
-**Episodes, skeletons and restart points.** `episodes/ep38/`, `ep39/`, `ep40/` and `ep40b/` each hold the
+**Episodes, skeletons and restart points.** `episodes/ep39/`, `ep40/`, `ep41/` and `ep41b/` each hold the
 episode's `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type` that you replace
 by your own lines; the ready-made files the episode needs), `answers/` (the typed lines for every gap, in order) and
-`done/` (the finished files). Start an episode with `cp -r episodes/ep38/start/. .`, type into the gaps, delete each
-marker line, and compare with `diff -r episodes/ep38/done/network.tf network.tf` (only what you typed wrong shows).
-Stuck at episode 38, 39, 40: copy its `start/` set again. The folder you cloned is the finished state, equal to
-`episodes/ep40/done/` (episode 40b is the worked change that is undone again). `tests/skeleton.sh` proves that every
+`done/` (the finished files). Start an episode with `cp -r episodes/ep39/start/. .`, type into the gaps, delete each
+marker line, and compare with `diff -r episodes/ep39/done/network.tf network.tf` (only what you typed wrong shows).
+Stuck at episode 39, 40, 41: copy its `start/` set again. The folder you cloned is the finished state, equal to
+`episodes/ep41/done/` (episode 41b is the worked change that is undone again). `tests/skeleton.sh` proves that every
 skeleton plus its answers equals `done`, and that every set passes `tofu validate` and `tofu fmt -check`.
 
 Starts from unit 8's folder. What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
@@ -54,10 +54,10 @@ packer build .                                # a few minutes
 sudo install -m 0644 output-3/golden-ubuntu-26.04-v3.qcow2 /var/lib/libvirt/images/
 cd ..
 
-# 2. The store and the backend. Episode 38: the networks, from its start set.
-cp -r episodes/ep38/start/. .                  # type into the gaps, delete the marker lines
-# Episode 39: the load balancer and the database.
+# 2. The store and the backend. Episode 39: the networks, from its start set.
 cp -r episodes/ep39/start/. .                  # type into the gaps, delete the marker lines
+# Episode 40: the load balancer and the database.
+cp -r episodes/ep40/start/. .                  # type into the gaps, delete the marker lines
 store/start.sh
 # the keys, for this terminal: nothing is printed
 source store/.env
@@ -67,8 +67,8 @@ tofu test
 # Plan: 22 to add (2 networks, 4 machines x 5 objects)
 tofu plan
 
-# 3. Build it, configure it. Episode 40: the roles and the integration test (ready-made).
-cp -r episodes/ep40/start/. .
+# 3. Build it, configure it. Episode 41: the roles and the integration test (ready-made).
+cp -r episodes/ep41/start/. .
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
 # db, then the web servers, then lb
@@ -97,7 +97,7 @@ web servers get it in `~/.pgpass`, so `psql` asks for nothing. Never commit it, 
 
 This shows the pattern, not a production database: backups, TLS and monitoring are out of scope.
 
-**The worked change (episode 40).** Add a third web server through the variable only: `episodes/ep40b/` has
+**The worked change (episode 41).** Add a third web server through the variable only: `episodes/ep41b/` has
 the one line (`"web-3"` in the default of `web` in `variables.tf`). `tofu apply` (`Plan: 5 to add`). Forget the
 inventory and the playbook, and web-3 is refused by the database: `vm web-3 psql -h db -U app -d app -c 'select 1'`
 prints `FATAL:  no pg_hba.conf entry for host ...`. Write the inventory again and run the playbook again: the same

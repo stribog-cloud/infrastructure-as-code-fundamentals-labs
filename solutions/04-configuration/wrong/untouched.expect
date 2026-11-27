@@ -1,0 +1,5 @@
+role ncdu exists and site.yml runs it
+web-1: ncdu is installed
+web-1: /etc/ncdu.conf has the VM's name
+web-2: ncdu is installed
+web-2: /etc/ncdu.conf has the VM's name

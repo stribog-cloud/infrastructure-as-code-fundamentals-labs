@@ -1,0 +1,5 @@
+- name: Install ncdu
+  # TYPE HERE (3): the apt module: its name line and its two arguments
+
+- name: Put the ncdu config in place
+  # TYPE HERE (4): the template module: src, dest and mode

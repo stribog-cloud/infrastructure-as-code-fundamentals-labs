@@ -1,0 +1,6 @@
+#-- gap 1
+- name: Web servers
+  hosts: web      # the group in inventory.ini
+  become: true    # run as root (sudo)
+  roles:
+    - nginx       # the folder roles/nginx

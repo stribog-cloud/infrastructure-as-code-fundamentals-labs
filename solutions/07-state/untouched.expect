@@ -3,4 +3,4 @@ tofu init set up the S3 backend with the key practice/terraform.tfstate
 the old key (lab/terraform.tfstate) is not the one in use
 the store lists practice/terraform.tfstate
 lock.txt: the refused plan names the lock on practice/terraform.tfstate
-the state object at practice/terraform.tfstate is encrypted (encrypted_data, no demo_token)
+the object at practice/terraform.tfstate is encrypted

@@ -27,5 +27,8 @@ run "the_vm_gets_an_address_in_its_subnet" {
 
   # TYPE HERE (3): the first assertion: the address starts with 10.20.99.
 
-  # TYPE HERE (4): the second assertion: the network is named itest-net
+  assert {
+    condition     = output.network_name == "itest-net"
+    error_message = "the network must be named itest-net"
+  }
 }

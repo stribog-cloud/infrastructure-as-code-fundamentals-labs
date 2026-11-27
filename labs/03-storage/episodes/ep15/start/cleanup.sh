@@ -94,7 +94,10 @@ echo "== what this will delete (exact names; nothing else is touched)"
 list=$(found)
 if [ -n "$list" ]; then echo "$list" | sed 's/^/  /'; else
   echo "  (no libvirt object or image file of this unit exists now)"; fi
-echo "  and the generated files, if present: ${generated[*]:-none}"
+if [ "${#generated[@]}" -gt 0 ]; then
+  echo "  and the generated files, if present:"
+  printf '    %s\n' "${generated[@]}"
+fi
 echo "  and: tofu destroy for the state in this folder, if there is one"
 if [ "${1:-}" != "--yes" ]; then
   read -r -p "Type yes to delete all of this: " answer

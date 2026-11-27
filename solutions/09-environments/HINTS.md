@@ -4,8 +4,8 @@ Stuck for 15 minutes? Open hint 1. Open the next one only if you are still stuck
 `./check.sh --hint 1` (or 2, or 3) prints the same text.
 
 ## Hint 1
-The check wants dev with two web servers, a dev test that says two, one more
-test run that limits the number of web servers and can fail, and prod untouched.
+The check wants dev with two web servers, a dev test that says two, one more test
+run that limits the web servers and can fail, and prod untouched.
 
 ## Hint 2
 Settings: envs/dev/dev.auto.tfvars; tests: envs/dev/tests/dev.tftest.hcl; a new

@@ -105,8 +105,8 @@ check "the old key ($old_key) is not the one in use" \
 check "the store lists $new_key" \
   "tested: store/ls.sh lists $new_key; source store/.env first" \
   store_has_new_key
-check "the state object at $new_key is encrypted (encrypted_data, no demo_token)" \
-  "tested: store/cat.sh $new_key holds encrypted_data; is encryption.tf here?" \
+check "the object at $new_key is encrypted" \
+  "tested: store/cat.sh $new_key shows encrypted_data (encryption.tf)" \
   state_is_encrypted
 check "the state at the new key holds web-1 and web-2" \
   "tested: tofu state list shows both module.web copies; source store/.env first" \

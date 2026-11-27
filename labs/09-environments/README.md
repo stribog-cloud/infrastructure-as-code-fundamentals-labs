@@ -47,7 +47,7 @@ episodes built, so you continue from a known state. Your `lab_key` and the state
 | 38 | `ep38` | dev's five values in `envs/dev/dev.auto.tfvars` and its state key in `envs/dev/backend.tf` |
 | 39 | `ep39` | `envs/dev/tests/dev.tftest.hcl`: the mock provider, the variables block, the first run |
 | 40 | `ep40` | the run `too_many_servers` (unit tests of the module, a failing assertion) |
-| 41 | `ep41` | the apply test: the `provider` block, `command = apply` and two assertions |
+| 41 | `ep41` | the apply test: the `provider` block, `command = apply` and the first assertion |
 | 42 | `ep42` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.

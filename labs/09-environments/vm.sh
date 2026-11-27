@@ -23,8 +23,8 @@ vm() {
   # LogLevel=ERROR               hide the "Permanently added" warning
   # StrictHostKeyChecking=no     do not ask "are you sure?" on first connect
   # UserKnownHostsFile=/dev/null do not save the host key (the VM is throwaway)
-  # LAB SHORTCUT: host-key checking is off, because every rebuilt lab VM gets new host
-  # keys. For real servers keep it on and keep known_hosts.
+  # Every rebuilt lab VM gets new host keys. For real servers keep checking on.
+  # LAB SHORTCUT: host-key checking is off and no host key is kept.
   ssh -i lab_key \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \

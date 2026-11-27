@@ -23,7 +23,8 @@ an error_message that says names must start with app-."
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"
   case "$n" in
-    1 | 2 | 3) h=${hints[$((n - 1))]}; echo "hint $n: ${h//$'\n'/ }"; exit 0 ;;
+    1 | 2 | 3) h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 80 | sed 's/ *$//'; exit 0 ;;
   esac
   echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi

@@ -73,7 +73,7 @@ apply > /dev/null
 for n in 1 2 3; do
   want=$(awk -v n="$n" '$0 == "## Hint " n {f=1; next} /^## / {f=0}
     f && NF {printf "%s ", $0}' "$sol/HINTS.md" | sed 's/ *$//')
-  got=$(./check.sh --hint "$n" | sed 's/^hint [0-9]: //')
+  got=$(./check.sh --hint "$n" | tr '\n' ' ' | sed 's/^hint [0-9]: //; s/ *$//')
   [ "$got" = "$want" ] && ok "hint $n matches HINTS.md" ||
     bad "hint $n differs from HINTS.md"
 done

@@ -124,7 +124,7 @@ cp -r practice/ncdu-skeleton/roles/ncdu ansible/roles/
 ./check.sh                                    # first: RESULT: FAIL, with hints
 # fill the gaps, add "- ncdu" to ansible/site.yml, then look before you leap
 cd ansible
-# shows the two new tasks as changed and the diff of /etc/ncdu.conf; applies nothing
+# shows the two new tasks as changed and the new ncdu.conf text; applies nothing
 ansible-playbook -i inventory.ini site.yml --check --diff
 ansible-playbook -i inventory.ini site.yml    # first run: changed=2 on each VM
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0

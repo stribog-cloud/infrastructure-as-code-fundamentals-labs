@@ -86,7 +86,7 @@ inventory, so both take in `web-3` without any other change. `./check.sh` then c
 A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
 
 ```sh
-# type yes: Destroy complete! Resources: 22 destroyed
+# type yes: Destroy complete! Resources: 22 destroyed (27 after the practice)
 tofu destroy
 rm ansible/inventory.ini ansible/db_password  # generated files
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v3.qcow2

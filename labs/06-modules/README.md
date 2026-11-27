@@ -65,7 +65,7 @@ source vm.sh
 ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. The refactor, in the same folder. Episode 25: the module itself. Copy its start set
+# 2. Episode 25: the module itself, in the same folder. Copy its start set
 #    over the files (the root .tf files are the same flat code, the state stays), type
 #    into its two gaps (the input name, the output ip), delete the marker lines.
 cp -r $LAB/episodes/ep25/start/. .
@@ -141,6 +141,8 @@ and names a tag in `?ref=`: the code then gets the module as it was at that tag,
 cannot reach it until the ref is changed on purpose. `pinned/main.tf` is such a source (`git::` says it is a git
 repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.0` is the tag).
 
+### Episode 28: the practice
+
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
 the root module prints as the output `jump_hostname`. Apply it.
@@ -173,6 +175,18 @@ the Ubuntu base image or your `lab_key`.
 boot and the login prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh
 does not answer; `cloud-init status --long` and `/var/log/cloud-init-output.log` on the VM
 say what the first boot did.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation: modules](https://opentofu.org/docs/language/modules/), [the moved block](https://opentofu.org/docs/language/modules/develop/refactoring/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 25 | the module's `main.tf` (read as a `diff`); its `cloud-init.yaml` |
+| 26 | the `Module not installed` error (planned, named) |
+| 27 | the `pinned/` folder; `tofu state list` addresses; the lock-file diff (named in ep 26) |
 
 ### Lab shortcuts
 

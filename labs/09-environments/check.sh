@@ -11,8 +11,8 @@
 # server. That is the test doing its job: the change is deliberate, so change the test
 # to say two (the run dev_has_one_web_server in envs/dev/tests/dev.tftest.hcl). Run
 # tofu test again (it passes), apply dev, and leave prod alone: prod must not change.
-# Last, add one more run to the dev test that asserts dev's subnet starts with
-# 10.20.9. : a run that can fail.
+# Last, add one more run to the dev test that asserts dev has at most three web
+# servers: a run that can fail.
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, envs/ and store/ live in this folder
 # shellcheck disable=SC1091
@@ -20,11 +20,12 @@ source ./vm.sh              # the vm helper: wait_ssh below calls it
 
 hints=(
   "The check wants dev with two web servers, a dev test that says two, one more test
-run that can fail, and prod untouched."
+run that limits the web servers and can fail, and prod untouched."
   "Settings: envs/dev/dev.auto.tfvars; tests: envs/dev/tests/dev.tftest.hcl; a new run
 copies the shape of the others and asserts on output.settings."
-  "assert { condition = startswith(output.settings.subnet, \"10.20.9.\")
-error_message = \"dev must use 10.20.9.x\" }"
+  "A run has the shape of the others: command = plan and an assert block. The
+condition compares how many web servers output.settings lists with a number, and
+the error_message says what is wrong."
 )
 if [ "${1:-}" = "--hint" ]; then
   n="${2:-}"
@@ -85,12 +86,12 @@ two_keys() {
     store/ls.sh | grep -qE ' unit9/prod/terraform.tfstate$'
 }
 
-# The new run must be able to fail. In a throwaway copy of dev, only the runs that look
-# at the subnet are kept (the old exact-subnet run is dropped) and the subnet is
-# changed.
+# The new run must be able to fail. In a throwaway copy of dev, only the runs that are
+# new (not the four of the lab, not the one you changed) are kept and dev is given four
+# web servers.
 # The test must pass before the change and fail after it: a run whose condition can
 # never be false would not fail, and with no new run nothing is left to fail.
-keep_subnet_runs() { # keep_subnet_runs <test file>
+keep_new_runs() { # keep_subnet_runs <test file>
   python3 -I - "$1" <<'PYEND'
 import re, sys
 
@@ -98,23 +99,24 @@ path = sys.argv[1]
 text = open(path).read()
 pattern = re.compile(r'^run "([^"]+)" \{.*?^\}\n', re.M | re.S)
 head = text[:pattern.search(text).start()]
-keep = [m.group(0) for m in pattern.finditer(text)
-        if "subnet" in m.group(0) and m.group(1) != "dev_has_its_own_subnet"]
+old = {"dev_has_one_web_server", "dev_has_two_web_servers", "dev_is_small",
+       "dev_names_start_with_dev", "dev_has_its_own_subnet"}
+keep = [m.group(0) for m in pattern.finditer(text) if m.group(1) not in old]
 if not keep:
     sys.exit(1)
 open(path, "w").write(head + "\n".join(keep))
 PYEND
 }
-subnet_run_can_fail() {
+new_run_can_fail() {
   local t rc
   t=$(mktemp -d /tmp/check9.XXXXXX)
   mkdir -p "$t/envs"
   cp -r envs/dev "$t/envs/dev"; cp -r modules "$t/modules"
   rm -rf "$t/envs/dev/.terraform" "$t/envs/dev/backend.tf"
-  keep_subnet_runs "$t/envs/dev/tests/dev.tftest.hcl" || { rm -rf "$t"; return 1; }
+  keep_new_runs "$t/envs/dev/tests/dev.tftest.hcl" || { rm -rf "$t"; return 1; }
   (cd "$t/envs/dev" && tofu init -input=false >/dev/null 2>&1 &&
     tofu test >/dev/null 2>&1 &&
-    sed -i 's|^subnet .*|subnet     = "10.20.8.0/24"|' dev.auto.tfvars &&
+    sed -i 's|^web .*|web = ["web-1", "web-2", "web-3", "web-4"]|' dev.auto.tfvars &&
     ! tofu test >/dev/null 2>&1)
   rc=$?
   rm -rf "$t"
@@ -152,8 +154,8 @@ check "tofu plan in envs/prod: No changes" \
 check "the store holds the state of both environments" \
   "tested: store/ls.sh lists unit9/dev/ and unit9/prod/ state objects" \
   two_keys
-check "dev test: a new run on the subnet that can fail" \
-  "tested: dev on another subnet must fail tofu test; read dev.tftest.hcl" \
-  subnet_run_can_fail
+check "dev test: a new run that limits the web servers and can fail" \
+  "tested: dev with four web servers must fail tofu test; read dev.tftest.hcl" \
+  new_run_can_fail
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

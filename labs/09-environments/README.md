@@ -152,8 +152,8 @@ QA needs a second web server in dev. Add `"web-2"` to `web` in `envs/dev/dev.aut
 `tofu -chdir=envs/dev test`: it fails, because the dev test says dev has exactly one web server. That is the test doing its job.
 The change is deliberate, so change the test to say two (`dev_has_one_web_server` in `envs/dev/tests/dev.tftest.hcl`), run
 the test again (it passes), then apply dev (the plan adds one VM and leaves the network alone). Prod must not change. Last, add
-one more `run` to the dev test that asserts that dev's subnet starts with `10.20.9.`: a test that can fail, which `check.sh`
-proves by changing the subnet in a throwaway copy.
+one more `run` to the dev test that asserts that dev has at most three web servers (the other runs ask for exact values and
+would not notice a fourth): a test that can fail, which `check.sh` proves by giving dev four web servers in a throwaway copy.
 A worked solution is in `solutions/09-environments/` at the top of your clone: try the task first. Its files copy over
 yours from `$LAB/../../solutions/09-environments/` (see the README there).
 
@@ -183,6 +183,20 @@ saved plans, and prints the leftover check (no object, no workspace key `env:/..
 
 **Serial console.** Every VM has one: `virsh -c qemu:///system console dev-web-1` shows the boot and the login prompt
 (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not answer.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation: tofu test](https://opentofu.org/docs/cli/commands/test/), [workspaces](https://opentofu.org/docs/language/state/workspaces/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 37 | `.terraform/environment`; `workspace_key_prefix`; the demo's `variables.tf` |
+| 38 | `modules/web_stack` (named); `verify.sh`; the two input rules of the module; `*.plan` in `.gitignore` |
+| 39 | the `variables` block of a test; `fake_key.pub`; `prod.tftest.hcl`; `unit.tftest.hcl` |
+| 40 | `sed` as a way to edit a file |
+| 41 | `integration.tftest.hcl` (read as a whole); `itest-` names |
 
 ### Lab shortcuts
 

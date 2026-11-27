@@ -57,6 +57,7 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+# Episode 22: one block for the whole fleet
 tofu init
 tofu fmt -check                               # layout is right: no file is listed
 tofu test                                     # plan-only checks, nothing is created
@@ -97,7 +98,7 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 ./verify.sh                                   # every VM in web_ips: RESULT: PASS
 ```
 
-## The planned error (episode 23)
+## Episode 23: the planned error
 
 Five names break the validation rule: the plan stops before anything is built. The
 fixture, the real output and the fix are in `episodes/ep23/error/`.
@@ -106,7 +107,7 @@ fixture, the real output and the fix are in `episodes/ep23/error/`.
 tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value ...
 ```
 
-## Practice (episode 24)
+## Episode 24: the practice
 
 Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in
@@ -127,6 +128,17 @@ virsh -c qemu:///system list --all            # no fleet-* VMs
 virsh -c qemu:///system vol-list default      # no fleet-* volumes
 virsh -c qemu:///system net-list --all        # no fleet-net
 ```
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation: for_each, variables](https://opentofu.org/docs/language/meta-arguments/for_each/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 22 | the `for` expression and `locals` of the map output |
+| 23 | `count` and its index shift (one diagram only) |
 
 ## Lab shortcuts
 

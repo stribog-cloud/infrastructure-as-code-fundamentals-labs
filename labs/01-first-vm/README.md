@@ -41,10 +41,15 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+# Episode 05: the pins and the variables, then the first init
 tofu init                                     # downloads the libvirt provider
+# Episode 06: cloud-init.yaml, checked before any VM exists
+cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
+# Episode 07: the plan reads the references
 # Plan: 4 to add, 0 to change, 0 to destroy
 tofu plan
+# Episode 09: apply, wait, check the VM from outside
 tofu apply                                    # type yes
 ./verify.sh "$(tofu output -raw vm_ip)"       # ssh, cloud-init, nginx, the web page
 tofu destroy                                  # type yes
@@ -56,7 +61,7 @@ virsh -c qemu:///system vol-list default
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
 plan has four resources and no helper script.
 
-### The order of work: references, and `depends_on` (episode 07)
+### Episode 08: the order of work, references and `depends_on`
 
 OpenTofu does not build in the order of the file. It reads what each block refers to: the
 domain uses the disk volume and the cloud-init volume, so those are built first, and a
@@ -72,7 +77,7 @@ VM starts, say), a `depends_on = [libvirt_domain.web]` line adds the arrow by ha
 lab needs none: every order here follows from a reference. Use `depends_on` rarely, with a
 comment that says why (the OpenTofu documentation, "depends_on", has the rules).
 
-### A change is shown as `~`: it is not "no restart" (episode 10)
+### Episode 10: a change is shown as `~`, and it is not "no restart"
 
 `~` in a plan means the object stays in the state and its settings change. For a VM here
 it is a stop and a start: the provider stops the domain, changes its definition and
@@ -113,13 +118,28 @@ wait until `list --all` says "shut off", then `virsh -c qemu:///system start
 first-vm-web` and the console command. (`destroy` is the power cord: it can lose
 writes.)
 
-## Practice (episode 11)
+## Episode 11: the practice
 
 Set the VM's memory to 1536 MiB in `variables.tf` (the same kind of change episode 10
 showed: the VM restarts, so `check.sh` waits for it), add the output `vm_memory_mib` (the domain's `memory`) to `outputs.tf`, run
 `tofu apply`, then `./check.sh`. Stuck for 15 minutes: open hint 1 with
 `./check.sh --hint 1` (or read `solutions/01-first-vm/HINTS.md`). A worked solution is
 in `solutions/01-first-vm/`: try the task first.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation](https://opentofu.org/docs/), [cloud-init documentation](https://docs.cloud-init.io/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 05 | `tofu fmt` (one sentence); `required_version` |
+| 06 | the passwordless `sudo` line (the lab shortcut, said once) |
+| 07 | `wait_for_ip`; `memory` and `vcpu` arguments |
+| 08 | `depends_on` (one sentence and a link); `tofu show` |
+| 09 | `verify.sh` as a list of checks; host-key options in `vm.sh` (lab shortcut); `cloud-init status --long`; `/var/log/cloud-init-output.log` |
+| 10 | `uptime` as the proof of a restart |
 
 ## Lab shortcuts
 

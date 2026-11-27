@@ -75,6 +75,7 @@ tofu test                                     # plan-only checks, nothing is cre
 tofu plan
 tofu apply                                    # type yes: two VMs, with no nginx yet
 
+# Episode 18: the inventory and the ad-hoc ping
 # the list of machines, written by OpenTofu (the folder ansible/ is made here; episode
 # 19's start set fills it with the playbook and the role)
 mkdir -p ansible
@@ -83,7 +84,7 @@ cat ansible/inventory.ini
 cd ansible                                    # run Ansible from this folder
 # episode 18 ends here: the ad-hoc command, two times "pong"
 ansible web -i inventory.ini -m ansible.builtin.ping
-# episode 19: copy its start set to get site.yml and the role, type the play
+# Episode 19: copy its start set to get site.yml and the role, type the play
 # (cd .. and back first); the first run shows PLAY RECAP with changed=3 on both VMs
 ansible-playbook -i inventory.ini site.yml
 curl "http://$(tofu -chdir=.. output -raw web_1_ip)"          # Hello from web-1
@@ -91,7 +92,7 @@ curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
-# Change the page template (episode 20), then look before you leap:
+# Episode 20: change the page template, then look before you leap:
 # shows the change, applies nothing
 ansible-playbook -i inventory.ini site.yml --check --diff
 # applies it: changed=2 (the template and the handler)
@@ -104,7 +105,7 @@ cd ..
 A planned error (episode 20): `ansible-playbook site.yml` without `-i inventory.ini`
 finds no machines. Its real output and the fix are in `episodes/ep20/error/`.
 
-## Practice (episode 21)
+## Episode 21: the practice
 
 Write a second role, `ncdu`. It installs the package `ncdu` and puts a config file
 `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the
@@ -150,6 +151,17 @@ for the package manager. Make a new `inventory.ini` after every `tofu apply` tha
 replaces a VM: the address can change. If a VM fails to start, an unfinished copy of
 it can stay defined: `virsh -c qemu:///system undefine config-web-1 --nvram`. When
 a VM does not come up, `virsh -c qemu:///system console config-web-1` shows its boot.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [Ansible documentation](https://docs.ansible.com/ansible/latest/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 18 | `locals` (one sentence); `setup/04-ansible.sh` (the `pipx` install, run and not explained); the changed `cloud-init.yaml` |
+| 19 | `roles/nginx/handlers/main.yml` and `notify` (explained in ep 20); the Jinja page template (one line) |
 
 ## Lab shortcuts
 

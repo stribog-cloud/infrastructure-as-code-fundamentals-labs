@@ -1,1 +1,1 @@
-dev test: a new run on the subnet that can fail
+dev test: a new run that limits the web servers and can fail

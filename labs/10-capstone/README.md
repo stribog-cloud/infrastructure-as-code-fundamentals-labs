@@ -125,7 +125,9 @@ the file together with the stack).
 
 This shows the pattern, not a production database: backups, TLS and monitoring are out of scope.
 
-**The worked change (episode 46).** Add a third web server through the variable only: `$LAB/episodes/ep46` has
+### Episode 46: the worked change
+
+**The worked change.** Add a third web server through the variable only: `$LAB/episodes/ep46` has
 the one line (`"web-3"` in the default of `web` in `variables.tf`). `tofu apply` (`Plan: 5 to add`). Forget the
 inventory and the playbook, and web-3 is refused by the database: `vm web-3 psql -h db -U app -d app -c 'select 1'`
 prints `FATAL:  no pg_hba.conf entry for host ...`. Write the inventory again and run the playbook again: the same
@@ -135,6 +137,8 @@ command prints `(1 row)`. The load balancer and `pg_hba.conf` are written from t
 **The practice task: the report machine.** Add a fifth machine, `report`, on the back network only, from the VM
 module, with its own Ansible role (it reads from the database and prints a number with `db-report`), its own
 inventory group (`reporting`) and a `pg_hba.conf` line for it, while the load balancer is still refused.
+### Episode 47: the practice
+
 The start set of episode 47 is a half-written solution (see `practice/README.md`):
 `cp -r $LAB/episodes/ep47/start/. .` and fill its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for
 the report machine. A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
@@ -179,6 +183,19 @@ QEMU or libvirt: it prints how to do those yourself.
 | Ansible and the `ansible-core` package | `pipx` | `pipx uninstall ansible-core` |
 | the state store: service, package, data, keys | `versitygw`, `/srv/s3`, `store/.env` | always (`store/remove.sh`) |
 | the lab's ssh keys | `lab_key`, `packer/build_key` | always |
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [PostgreSQL pg_hba.conf](https://www.postgresql.org/docs/current/auth-pg-hba-conf.html), [Ansible documentation](https://docs.ansible.com/ansible/latest/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 43 | the nginx upstream file (ready-made); the module change (allowed in the lab build only) |
+| 44 | the `packages` variable; the image build of version 3; services switched off |
+| 45 | the roles (126 lines, not read); `ansible/db_password`; `scram-sha-256` |
+| 46 | `integration.sh` (read as a list of steps) |
 
 ### Lab shortcuts
 

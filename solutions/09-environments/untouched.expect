@@ -1,4 +1,4 @@
 envs/dev/dev.auto.tfvars: web is web-1 and web-2
 dev test: says dev has web-1 and web-2
 virsh: dev-web-1 and dev-web-2 are running
-dev test: a new run on the subnet that can fail
+dev test: a new run that limits the web servers and can fail

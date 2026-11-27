@@ -38,4 +38,14 @@ while IFS= read -r line; do
   esac
 done < <(git grep -n -E '^(LAB|S)=~/|`LAB=~/|patch -p1 < ~/' -- 'labs/*.md' 'solutions/*.md')
 [ "$n" -gt 0 ] && ok "$n LAB= or S= paths checked" || bad "no LAB= path found (pattern broken?)"
+
+# every code episode has a marker line "# Episode NN" or "## Episode NN" in its unit README
+# (the plan's budget script counts the commands of an episode between two markers)
+missing=""
+for e in $(seq 5 47); do
+  nn=$(printf '%02d' "$e")
+  grep -qE "^#+ ?([0-9]+\. )?Episode $nn" labs/*/README.md || missing="$missing $nn"
+done
+[ -z "$missing" ] && ok "every episode from 05 to 47 has a marker in a unit README" ||
+  bad "no '# Episode NN' marker for:$missing"
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

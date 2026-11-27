@@ -65,6 +65,13 @@ state_has_fleet() {
   [ "$(tofu state list |
     grep -c '^module\.web\["web-[12]"\]\.libvirt_domain\.this$')" -eq 2 ]
 }
+# encryption is on in this folder (encryption.tf): the object at the new key must hold
+# ciphertext (encrypted_data), and none of the plain values (demo_token)
+state_is_encrypted() {
+  local o
+  o=$(store/cat.sh "$new_key") || return 1
+  grep -q encrypted_data <<< "$o" && ! grep -q demo_token <<< "$o"
+}
 no_local_state() { [ ! -s terraform.tfstate ]; }
 web2_running() { [ "$(virsh -c qemu:///system domstate "$web2")" = running ]; }
 web2_answers() {
@@ -98,6 +105,9 @@ check "the old key ($old_key) is not the one in use" \
 check "the store lists $new_key" \
   "tested: store/ls.sh lists $new_key; source store/.env first" \
   store_has_new_key
+check "the state object at $new_key is encrypted (encrypted_data, no demo_token)" \
+  "tested: store/cat.sh $new_key holds encrypted_data; is encryption.tf here?" \
+  state_is_encrypted
 check "the state at the new key holds web-1 and web-2" \
   "tested: tofu state list shows both module.web copies; source store/.env first" \
   state_has_fleet

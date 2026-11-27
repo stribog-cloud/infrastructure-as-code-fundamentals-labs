@@ -47,6 +47,7 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+# Episode 15: the data disk, in a pool of its own
 tofu init
 tofu test                                     # plan-only checks, nothing is created
 # Plan: 11 to add, 0 to change, 0 to destroy (unit 2: 9; the pool and the volume)
@@ -77,7 +78,7 @@ vm df -h /data                                # about 3.9G
 tofu plan -var data_disk_gib=4                # No changes
 ```
 
-## Planned error (episode 16): prevent_destroy
+## Episode 16: the planned error, prevent_destroy
 
 Add `prevent_destroy = true` to the `lifecycle` block of the data volume and run
 `tofu destroy`: it stops at the plan with `Error: Instance cannot be destroyed` and
@@ -85,28 +86,38 @@ nothing is deleted. The fixture is `episodes/ep16/error/` (the broken `storage.t
 the real output in `expected.txt`, the fix in `fix.txt`). A real data volume keeps
 this line; the lab does not, so that `tofu destroy` and `./cleanup.sh` work.
 
-## Practice (episode 17)
+## Episode 17: the practice
 
 Give `web-2` its own data disk, rebuild it, and grow the disk:
 
 1. In `storage.tf` add the volume `libvirt_volume.data_2` (1 GiB, the same pool, name
    `storage-web-2-data.qcow2`). In `main.tf` give `web-2` a second disk entry for it
    and set `data_disk = true` for `web-2`.
-2. Build `web-2` anew with its disk, with the `-replace` flags of episode 16 (for
-   `libvirt_volume.web_2_disk` and `libvirt_domain.web_2`): a plain `tofu apply` would
-   attach the disk to the running VM, and cloud-init formats a disk only on a new OS
-   disk. Read the plan first and predict its summary line.
+2. Build `web-2` anew with its disk, with `-replace` as in episode 16 (the VM and its
+   OS disk, not the data volumes): a plain `tofu apply` would attach the disk to the
+   running VM, and cloud-init formats a disk only on a new OS disk. Read the plan first
+   and predict its summary line.
 3. On `web-2`: write `/data/proof.txt` and run `sync`. In `before.txt` (lab folder) save
    three lines: the output of `virsh -c qemu:///system domuuid storage-web-2`, the proof
    text, and web-1's data filesystem UUID (`sudo blkid -s UUID -o value /dev/vdb` on
    web-1).
-4. Rebuild `web-2` and its OS disk only, with the same `-replace` flags. Grow its data
+4. Rebuild `web-2` and its OS disk only, the same way. Grow its data
    disk to 2 GiB (`blockresize`, then `resize2fs`).
 5. `./check.sh`. It fails on an untouched lab, with a hint under every FAIL.
 
 Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 `solutions/03-storage/HINTS.md`). A worked solution is in `solutions/03-storage/`: try
 the task first.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation](https://opentofu.org/docs/), [libvirt storage pools](https://libvirt.org/storage.html).
+
+| Episode | Seen, not taught |
+|---|---|
+| 15 | the template `if` that gives only `web-1` the data disk; `partition: auto` |
 
 ## Lab shortcuts
 

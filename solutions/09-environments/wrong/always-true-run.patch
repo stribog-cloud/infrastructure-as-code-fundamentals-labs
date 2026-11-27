@@ -35,12 +35,12 @@ diff -ruN a/envs/dev/tests/dev.tftest.hcl b/envs/dev/tests/dev.tftest.hcl
 +  }
 +}
 +
-+# The subnet is part of dev's identity: this run fails if anyone moves dev to another one.
-+run "dev_subnet_starts_with_10_20_9" {
++# A guard on cost: dev is a small environment.
++run "dev_has_at_most_three_web_servers" {
 +  command = plan
 +
 +  assert {
-+    condition     = output.settings.subnet == output.settings.subnet
-+    error_message = "dev must use 10.20.9.x"
++    condition     = length(output.settings.web) == length(output.settings.web)
++    error_message = "dev must not have more than three web servers"
    }
  }

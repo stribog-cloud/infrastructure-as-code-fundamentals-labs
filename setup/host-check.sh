@@ -31,6 +31,9 @@ DISK_PATH=${HOSTCHECK_DISK_PATH:-/var/lib}
 # home folder, not under /var/lib: check it too.
 MIN_HOME_GIB=${HOSTCHECK_MIN_HOME_GIB:-8}
 HOME_PATH=${HOSTCHECK_HOME_PATH:-$HOME}
+# The state store (unit 7 on) keeps its data under /srv.
+MIN_SRV_GIB=${HOSTCHECK_MIN_SRV_GIB:-2}
+SRV_PATH=${HOSTCHECK_SRV_PATH:-/srv}
 # Four VMs run at once in the capstone, each with 2 vCPUs: fewer than 4 cores is slow.
 MIN_CPUS=${HOSTCHECK_MIN_CPUS:-4}
 CPUS=${HOSTCHECK_CPUS:-$(nproc 2>/dev/null || echo 0)}
@@ -107,17 +110,21 @@ mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)
 mem_gib=$(( ${mem_kb:-0} / 1048576 ))
 disk_gib=$(df -P -BG "$DISK_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
 home_gib=$(df -P -BG "$HOME_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
+srv_gib=$(df -P -BG "$SRV_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}')
 msg="$mem_gib GiB memory free (need $MIN_MEM_GIB), $CPUS cores (need $MIN_CPUS)"
 dmsg="disk: ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB),"
 dmsg+=" ${home_gib:-0} GiB in your home folder (need $MIN_HOME_GIB)"
+dmsg2="disk: ${srv_gib:-0} GiB free in $SRV_PATH, the state store (need $MIN_SRV_GIB)"
 if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${CPUS:-0}" -ge "$MIN_CPUS" ] &&
   [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ] &&
-  [ "${home_gib:-0}" -ge "$MIN_HOME_GIB" ]; then
+  [ "${home_gib:-0}" -ge "$MIN_HOME_GIB" ] &&
+  [ "${srv_gib:-0}" -ge "$MIN_SRV_GIB" ]; then
   row PASS "5 memory, cpus, disk" "$msg"
 else
   row FAIL "5 memory, cpus, disk" "$msg"
 fi
 fix "$dmsg"
+fix "$dmsg2"
 
 # Which firewall rules does libvirt use? Checks 6 and 7 both depend on it (see below).
 # "nftables" if libvirt's config says so or its nftables table exists, else "iptables"

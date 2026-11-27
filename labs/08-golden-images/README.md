@@ -80,7 +80,7 @@ qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
 cd ..
 
-# 2. The store and the backend: the store from unit 7, this unit's key. Episode 35: its start
+# 2. Episode 35: the store and the backend, the store from unit 7, this unit's key. Its start
 #    set brings the OpenTofu code, ansible/, store/ and the scripts (it keeps your build_key and image).
 cp -r $LAB/episodes/ep35/start/. .
 store/start.sh
@@ -111,6 +111,8 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 Do each timing path a few times, and say the numbers you got. The gain depends on your internet connection (the cloud
 image path downloads nginx on every boot). The golden image's other gains do not depend on it: no download at boot,
 and every VM starts from the same tested bits.
+
+## Episode 36: the practice
 
 The practice task: build version 2 of the image with one extra package, `tree`, next to nginx, and a file in the image
 that says which version it is. Add `tree` to the `apt-get install` line in `packer/ubuntu.pkr.hcl`, and add a line to the
@@ -158,6 +160,18 @@ prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not
 **When the build waits for ssh.** If `packer build` stops at `Waiting for SSH to become available...` and then times
 out, the build machine never created its `packer` user: the seed disk (`cd_label` and `cd_content`) is missing or wrong.
 `-var ssh_timeout=60s` makes the wait short while you test.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [Packer documentation](https://developer.hashicorp.com/packer/docs).
+
+| Episode | Seen, not taught |
+|---|---|
+| 33 | the pinned plugin block; the Packer licence (one sentence); `packer validate`; `/dev/kvm` |
+| 34 | the second provisioner (ready-made); `qemu-img info`; the `output-N` folder |
+| 35 | `timing/` files; `time-to-page.sh`; `jq` |
 
 ### Lab shortcuts
 

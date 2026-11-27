@@ -70,7 +70,7 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
-# 3. Move the state into the store. Episode 29: copy its start set (backend.tf with the block
+# 3. Episode 29: move the state into the store. Copy its start set (backend.tf with the block
 #    left for you, and the store's scripts), type the block into the gap, delete the marker.
 cp -r $LAB/episodes/ep29/start/. .
 # compare: only what you typed differently shows
@@ -80,11 +80,9 @@ source store/.env
 # "Do you want to copy existing state to the new backend?" type yes
 tofu init -migrate-state
 store/ls.sh                                   # lab/terraform.tfstate is in the bucket
-# terraform.tfstate is now empty (0 bytes); the old state is in terraform.tfstate.backup
+# terraform.tfstate is now empty (0 bytes); the old state is in terraform.tfstate.backup:
+# a copy of the state, with its secrets, stays in this folder (the .gitignore covers it)
 ls -l terraform.tfstate*
-rm terraform.tfstate                          # the empty file: nothing in it
-# the old local copy, out of the way (kept, not deleted)
-mv terraform.tfstate.backup terraform.tfstate.before-store
 # No changes: the state in the store is the one in use
 tofu plan
 ./verify.sh                                   # RESULT: PASS
@@ -152,6 +150,8 @@ lab/terraform.tfstate.tflock` prints it (its ID, the operation, who, when). `tof
 by hand: only after a run crashed and left its lock behind, and only when you are sure nobody else is running.
 Never on a lock that a running apply holds.
 
+## Episode 32: the practice
+
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
 and repair it with OpenTofu, with the lock in the picture: in terminal 1 `tofu apply` waits at its prompt (it holds the
@@ -205,6 +205,18 @@ OpenTofu's own encryption (`encryption.tf`): the store only ever holds ciphertex
 decrypts it for you. The passphrase is `TF_VAR_state_passphrase` in `store/.env`, with a backup in `store/passphrase.backup` (both git-ignored,
 readable by you only): lose it and the state cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,
 `store/.env` and the other generated files, and `tests/gitignore.sh` asks git about each one.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation: state](https://opentofu.org/docs/language/state/), [state encryption](https://opentofu.org/docs/language/state/encryption/).
+
+| Episode | Seen, not taught |
+|---|---|
+| 29 | `store/*.sh`; the four `skip_*` lines (one idea); `jq` |
+| 30 | `virsh shutdown` against `virsh destroy`; `store/ls.sh` and `store/cat.sh`; the changed `outputs.tf` |
+| 31 | `pbkdf2` and `aes_gcm` (names inside the block); `tofu state pull`; encrypting plan files (one sentence) |
 
 ### Lab shortcuts
 

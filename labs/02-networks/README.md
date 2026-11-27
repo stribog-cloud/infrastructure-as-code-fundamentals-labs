@@ -44,6 +44,7 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ## Commands
 
 ```sh
+# Episode 12: the network, web-1 and web-2
 tofu init
 tofu fmt -check                               # layout is right: no file is listed
 tofu test                                     # plan-only checks, nothing is created
@@ -52,6 +53,7 @@ tofu plan
 tofu apply                                    # type yes
 tofu output                                   # web_1_ip, web_2_ip = "10.20.2.10"
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
+# Episode 13: the reservation, and the names
 virsh -c qemu:///system net-dhcp-leases networks-net
 tofu destroy                                  # type yes
 virsh -c qemu:///system net-list --all        # no networks-net
@@ -77,7 +79,7 @@ reservations to a network that has VMs on it.
 The domains have a serial console: `virsh -c qemu:///system console networks-web-1`
 (leave with `Ctrl` and `]`; restart the VM first to see the boot). More in unit 1.
 
-## Practice (episode 14)
+## Episode 14: the practice
 
 Add a third VM, `web-3`, on the same network: copy the `web_2` block (volume,
 cloud-init disk, init volume, domain, address data source) in `main.tf`, rename it to
@@ -87,6 +89,17 @@ the running VMs. Predict the plan (`Plan: 4 to add`), `tofu apply`, then `./chec
 Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 `solutions/02-networks/HINTS.md`). A worked solution is in `solutions/02-networks/`:
 try the task first.
+
+## Seen, not taught
+
+Each episode shows some lines and files without teaching them: they are ready-made, the
+episode names what they are for, and you copy them with the episode's single `cp`. Nothing
+below is asked in a quiz. Where to read more: [OpenTofu documentation](https://opentofu.org/docs/), [libvirt network XML](https://libvirt.org/formatnetwork.html).
+
+| Episode | Seen, not taught |
+|---|---|
+| 12 | the NAT line (`forward`); `autostart`; `local_only`; `variables.tf`; `tests/vm.tftest.hcl`; `verify.sh`; `check.sh`; `vm.sh` |
+| 13 | `getent hosts`; `ping`; `net-dhcp-leases` |
 
 ## Lab shortcuts
 

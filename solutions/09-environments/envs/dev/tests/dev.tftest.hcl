@@ -53,12 +53,13 @@ run "dev_has_its_own_subnet" {
   }
 }
 
-# The subnet is part of dev's identity: this run fails if anyone moves dev to another one.
-run "dev_subnet_starts_with_10_20_9" {
+# A guard on cost: dev is a small environment. This run fails if anyone gives dev more
+# than three web servers (the other runs ask for exact values and would not notice).
+run "dev_has_at_most_three_web_servers" {
   command = plan
 
   assert {
-    condition     = startswith(output.settings.subnet, "10.20.9.")
-    error_message = "dev must use 10.20.9.x"
+    condition     = length(output.settings.web) <= 3
+    error_message = "dev must not have more than three web servers"
   }
 }

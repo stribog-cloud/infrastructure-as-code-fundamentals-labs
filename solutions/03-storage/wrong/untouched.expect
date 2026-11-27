@@ -1,0 +1,8 @@
+both data volumes are in the pool
+before.txt holds the three saved lines
+web-2: the data disk is mounted at /data
+web-2: the proof text survived the rebuild
+web-2: the proof file is older than the VM's boot
+web-2 was rebuilt: its domain UUID changed
+web-2: /data is 2 GiB
+web-1: the data disk is untouched

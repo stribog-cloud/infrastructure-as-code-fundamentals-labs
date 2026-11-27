@@ -16,11 +16,11 @@ resource "libvirt_volume" "data" {
   capacity = var.data_disk_gib * 1024 * 1024 * 1024
   target   = { format = { type = "qcow2" } }
 
+  # The provider cannot change the size of a volume (apply fails with "Update Not
+  # Supported") and never reads the real size back. So we grow the disk with virsh
+  # blockresize and tell OpenTofu to leave the size alone. The variable data_disk_gib
+  # only sets the size at creation.
   lifecycle {
-    # The provider cannot change the size of a volume (apply fails with "Update Not
-    # Supported") and never reads the real size back. So we grow the disk with virsh
-    # blockresize and tell OpenTofu to leave the size alone. The variable data_disk_gib
-    # only sets the size at creation.
     ignore_changes = [capacity]
   }
 }

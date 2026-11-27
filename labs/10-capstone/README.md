@@ -18,14 +18,33 @@ you (the host) --> lb 10.20.10.10 (front, NAT)
 Everything this lab creates is named `cap-*`. The state is in the store from unit 7, under the key
 `unit10/terraform.tfstate`.
 
-**Episodes, skeletons and restart points.** `episodes/ep39/`, `ep40/`, `ep41/` and `ep41b/` each hold the
-episode's `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type` that you replace
-by your own lines; the ready-made files the episode needs), `answers/` (the typed lines for every gap, in order) and
-`done/` (the finished files). Start an episode with `cp -r episodes/ep39/start/. .`, type into the gaps, delete each
-marker line, and compare with `diff -r episodes/ep39/done/network.tf network.tf` (only what you typed wrong shows).
-Stuck at episode 39, 40, 41: copy its `start/` set again. The folder you cloned is the finished state, equal to
-`episodes/ep41/done/` (episode 41b is the worked change that is undone again). `tests/skeleton.sh` proves that every
-skeleton plus its answers equals `done`, and that every set passes `tofu validate` and `tofu fmt -check`.
+## Follow the episodes in your own folder
+
+Work in an empty folder, not in this one (the finished files are here). Each code episode has a start set: a complete
+working folder with the files with gaps (`# TYPE HERE (n): what to type` lines) that you fill, and every ready-made
+file that episode needs (code, modules, roles, scripts, packer and store files). The finished files are in
+`episodes/epNN/done` and the typed lines in `episodes/epNN/answers`; the practice's are in `solutions/10-capstone/`.
+
+```sh
+LAB=~/iac-labs/labs/10-capstone               # the lab in your clone of this repo
+mkdir -p ~/capstone && cd ~/capstone
+cp -r $LAB/episodes/ep39/start/. .            # episode 39: network.tf, main.tf
+```
+
+Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
+episodes built, so you continue from a known state. Your `lab_key` and your state are not in a start set: they stay.
+
+| Episode | Start set | You type |
+|---|---|---|
+| 39 | `ep39` | the back network in `network.tf`, the two networks in `locals` of `main.tf` |
+| 40 | `ep40` | the load balancer and the changed lines of the database in `main.tf` |
+| 41 | `ep41` | nothing: the roles, `verify.sh`, `check.sh` and `integration.sh` come ready-made |
+| 41 (worked change) | `ep41b` | the default of `web` in `variables.tf` |
+| 42 | `ep42` | the practice task; `check.sh` and `undo-course-setup.sh` come ready-made |
+
+`tests/skeleton.sh` (in this folder) proves that every skeleton plus its answers equals `done`, and that every set
+passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep41/done`;
+`ep41b` is the worked change that is undone again).
 
 Starts from unit 8's folder. What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
 load balancer and the database; `modules/vm` takes a list of networks (`networks`, one card each, instead of one
@@ -43,8 +62,21 @@ output), and `10.20.10.0/24` and `10.20.110.0/24` free: `ip -4 route` must show 
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. The golden image, version 3: nginx and PostgreSQL (packer/variables.pkr.hcl),
-#    switched off.
+# 1. Episode 39: the networks. Type into the gaps of network.tf and main.tf, delete the markers.
+store/start.sh                                # the state store (unit 7's)
+# the keys, for this terminal: nothing is printed
+source store/.env
+tofu init                                     # Successfully configured the backend "s3"
+# Plan: 12 to add (2 networks, 2 web servers x 5 objects)
+tofu plan
+
+# 2. Episode 40: the machines, and the golden image, version 3 (nginx and PostgreSQL,
+#    switched off).
+cp -r $LAB/episodes/ep40/start/. .            # type into the gaps, delete the marker lines
+tofu validate                                 # Error: Module not installed: two new module calls
+tofu init
+# 5 passed: tiers, networks, who is where, reservations
+tofu test
 cd packer
 # LAB SHORTCUT: no passphrase on the build key either; a real key has one.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
@@ -53,22 +85,11 @@ packer validate .
 packer build .                                # a few minutes
 sudo install -m 0644 output-3/golden-ubuntu-26.04-v3.qcow2 /var/lib/libvirt/images/
 cd ..
-
-# 2. The store and the backend. Episode 39: the networks, from its start set.
-cp -r episodes/ep39/start/. .                  # type into the gaps, delete the marker lines
-# Episode 40: the load balancer and the database.
-cp -r episodes/ep40/start/. .                  # type into the gaps, delete the marker lines
-store/start.sh
-# the keys, for this terminal: nothing is printed
-source store/.env
-tofu init                                     # Successfully configured the backend "s3"
-# 5 passed: tiers, networks, who is where, reservations
-tofu test
 # Plan: 22 to add (2 networks, 4 machines x 5 objects)
 tofu plan
 
-# 3. Build it, configure it. Episode 41: the roles and the integration test (ready-made).
-cp -r episodes/ep41/start/. .
+# 3. Episode 41: build it, configure it (the roles and the integration test are ready-made).
+cp -r $LAB/episodes/ep41/start/. .
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
 # db, then the web servers, then lb
@@ -97,7 +118,7 @@ web servers get it in `~/.pgpass`, so `psql` asks for nothing. Never commit it, 
 
 This shows the pattern, not a production database: backups, TLS and monitoring are out of scope.
 
-**The worked change (episode 41).** Add a third web server through the variable only: `episodes/ep41b/` has
+**The worked change (episode 41).** Add a third web server through the variable only: `$LAB/episodes/ep41b` has
 the one line (`"web-3"` in the default of `web` in `variables.tf`). `tofu apply` (`Plan: 5 to add`). Forget the
 inventory and the playbook, and web-3 is refused by the database: `vm web-3 psql -h db -U app -d app -c 'select 1'`
 prints `FATAL:  no pg_hba.conf entry for host ...`. Write the inventory again and run the playbook again: the same
@@ -107,9 +128,9 @@ command prints `(1 row)`. The load balancer and `pg_hba.conf` are written from t
 **The practice task: the report machine.** Add a fifth machine, `report`, on the back network only, from the VM
 module, with its own Ansible role (it reads from the database and prints a number with `db-report`), its own
 inventory group (`reporting`) and a `pg_hba.conf` line for it, while the load balancer is still refused.
-`practice/report-skeleton/` is a half-written solution (see `practice/README.md`): copy it over the lab folder and fill
-its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for the report machine. A worked solution is in
-`solutions/10-capstone/` at the top of this repo: try the task first.
+The start set of episode 42 is a half-written solution (see `practice/README.md`):
+`cp -r $LAB/episodes/ep42/start/. .` and fill its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for
+the report machine. A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
 Stuck for 15 minutes? Open hint 1 (`./check.sh --hint 1`, or `solutions/10-capstone/HINTS.md`), and hint 2 and then
 hint 3 only if you are still stuck.
 

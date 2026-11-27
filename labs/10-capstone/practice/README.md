@@ -1,10 +1,12 @@
 # The practice task: the report machine
 
-`report-skeleton/` is a half-written solution: copy it over the lab folder and fill the
-gaps.
+The start set of episode 42 is a half-written solution: copy it into your own folder
+and fill the gaps.
 
 ```sh
-cp -r practice/report-skeleton/. .
+LAB=~/iac-labs/labs/10-capstone
+cd ~/capstone                                 # your own folder, with the stack applied
+cp -r $LAB/episodes/ep42/start/. .
 ```
 
 Six files change. Each gap is a line `# TYPE HERE (n): what to type`: type the lines in

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: ./check.sh           The capstone's final assessment, and the practice check.
-#        ./check.sh --hint N  --hint 1, 2 or 3 prints that hint of the practice from
-#                             solutions/10-capstone/HINTS.md (one at a time).
+#        ./check.sh --hint N  prints hint N (1, 2 or 3) of the practice, one at a time;
+#                             the text is also in solutions/10-capstone/HINTS.md.
 # Run it in this folder after tofu apply and the playbook. Read-only: it creates and
 # changes nothing (it reads the state, libvirt and a plan, and asks the machines; the
 # playbook runs with --check, which only looks). Prints PASS or FAIL for each check, a
@@ -15,11 +15,22 @@
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, store/ and .terraform live in this folder
 
+hints=(
+  "The check wants a fifth machine on the back network that can read the database
+while the load balancer is still refused."
+  "A module call like db's, an inventory group of its own, a role that writes
+.pgpass, and the database allowing the new group in pg_hba.conf."
+  "pg_hba.conf.j2 loops over the web servers; make the loop cover groups['web'] +
+groups['reporting']; run the playbook after writing the inventory again."
+)
 if [ "${1:-}" = "--hint" ]; then
-  f=../../solutions/10-capstone/HINTS.md
-  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
-  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
-  exit 0
+  n="${2:-}"
+  case "$n" in
+    1 | 2 | 3)
+      h=${hints[$((n - 1))]}
+      echo "hint $n: ${h//$'\n'/ }" | fold -s -w 80 | sed 's/ *$//'; exit 0 ;;
+  esac
+  echo "usage: ./check.sh --hint 1|2|3" >&2; exit 2
 fi
 source ./vm.sh              # defines vm(): ssh to a machine, by name (vm db <command>)
 [ -f store/.env ] && source store/.env    # the store's keys, for tofu (never printed)

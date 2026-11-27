@@ -2,8 +2,9 @@
 # root module gives each one a value in its module block. A variable with a default is
 # optional; one without a default must be given.
 variable "name" {
-  description = "Name of the VM in libvirt; the names of its disks start with it too"
-  type        = string
+  # TYPE HERE (1): the input name: description and type, no default
+  # names: description (your own words), type = string
+  # hint: no default: the root module must give every VM its name
 }
 
 variable "hostname" {

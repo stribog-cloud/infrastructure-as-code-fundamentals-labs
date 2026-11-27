@@ -16,13 +16,9 @@ locals {
 # their defaults. The copy for "web-2" is called module.web["web-2"]; its domain is
 # module.web["web-2"].libvirt_domain.this
 module "web" {
-  source   = "./modules/vm"
-  for_each = var.web
-
-  name       = "${var.name}-${each.key}"
-  hostname   = each.key
-  network    = libvirt_network.lab.name
-  user_data  = local.user_data
-  base_image = var.base_image
-  memory_mib = var.memory_mib
+  # TYPE HERE (1): the module's source, for_each over the names, and the six inputs
+  # shape: source = "./modules/vm", for_each = var.web, a blank line, then
+  # shape: name = "${var.name}-${each.key}", hostname = each.key
+  # names: network = libvirt_network.lab.name, user_data = local.user_data
+  # names: base_image = var.base_image, memory_mib = var.memory_mib
 }

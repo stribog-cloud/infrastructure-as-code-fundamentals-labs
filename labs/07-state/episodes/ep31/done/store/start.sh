@@ -50,7 +50,7 @@ else
   echo "keys: already in store/.env (not shown)"
 fi
 source "$STORE_ENV"
-# The passphrase that encrypts the state (episode 31; OpenTofu needs 16 characters or
+# The passphrase that encrypts the state (episode 33; OpenTofu needs 16 characters or
 # more), added if it is not in store/.env yet (a new file, or an older one).
 # LAB SHORTCUT: the passphrase lives in store/.env, next to the store's keys
 # (git-ignored, readable by you only, never shown). A real team keeps it in a

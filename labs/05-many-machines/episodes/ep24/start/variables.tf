@@ -15,8 +15,9 @@ variable "web" {
   default     = ["web-1", "web-2"]
 
   validation {
-    condition     = length(var.web) >= 1 && length(var.web) <= 4
-    error_message = "The fleet must have 1 to 4 web servers: this host fits at most 4."
+    # TYPE HERE (2): the rule and its message
+    # shape: condition = length(var.web) >= 1 && length(var.web) <= 4
+    # shape: error_message = "<a sentence that says 1 to 4 web servers>"
   }
 }
 

@@ -172,17 +172,17 @@ if [ $# -eq 0 ]; then
   say $ok "the done files equal the lab folder's files"
 fi
 
-# before/ is unit 5's code, applied first in the learner's folder; episode 25's start set
+# before/ is unit 5's code, applied first in the learner's folder; episode 27's start set
 # is then copied over it. Its root .tf files are the same flat code (so the copy changes
-# nothing there), and before/ holds no module block (the module call comes in episode 26).
+# nothing there), and before/ holds no module block (the module call comes in episode 28).
 if [ -d "$unit/before" ]; then
   ok=0
   for f in "$unit"/before/*.tf; do
-    cmp -s "$f" "$unit/episodes/ep25/start/$(basename "$f")" ||
-      { echo "      before/$(basename "$f") differs from episode 25's start set"; ok=1; }
+    cmp -s "$f" "$unit/episodes/ep27/start/$(basename "$f")" ||
+      { echo "      before/$(basename "$f") differs from episode 27's start set"; ok=1; }
   done
   ! grep -q '^module ' "$unit"/before/*.tf || { echo "      before/ has a module block"; ok=1; }
-  say $ok "before/ (unit 5's code) equals the flat root files of episode 25's start set"
+  say $ok "before/ (unit 5's code) equals the flat root files of episode 27's start set"
   if [ "$static" = 0 ]; then
     b="$tmp/before"; work "$b" "$unit/before"
     (cd "$b" && tofu fmt -check -recursive > /dev/null && tofu init -backend=false -input=false \

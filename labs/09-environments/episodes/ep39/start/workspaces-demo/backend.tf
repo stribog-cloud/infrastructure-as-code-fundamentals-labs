@@ -5,7 +5,8 @@
 terraform {
   backend "s3" {
     bucket = "tfstate"
-    key    = "unit9/workspaces-demo/terraform.tfstate"
+    # TYPE HERE (1): the key: this demo's own state object
+    # values: key = "unit9/workspaces-demo/terraform.tfstate"
 
     # LAB SHORTCUT: the store listens on plain http, on this computer only. A real state
     # store is an encrypted, versioned bucket reached over https.

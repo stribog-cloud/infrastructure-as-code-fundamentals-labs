@@ -21,8 +21,8 @@ images=/var/lib/libvirt/images
 # builds. Nothing else is touched, not even a VM or disk that merely starts the same
 # way. (If you changed var.name or a machine name, tofu destroy still removes those;
 # only the sweep below goes by this list.)
-# dev and prod: the two environments; itest: the apply test of episode 37; ws-default
-# and ws-test: the networks of the workspaces demo (episode 34).
+# dev and prod: the two environments; itest: the apply test of episode 39; ws-default
+# and ws-test: the networks of the workspaces demo (episode 36).
 domains=()
 volumes=()
 networks=(ws-default ws-test)

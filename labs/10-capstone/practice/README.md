@@ -1,12 +1,12 @@
 # The practice task: the report machine
 
-The start set of episode 47 is a half-written solution: copy it into your own folder
+The start set of episode 49 is a half-written solution: copy it into your own folder
 and fill the gaps.
 
 ```sh
 LAB=~/iac-labs/labs/10-capstone
 cd ~/capstone                                 # your own folder, with the stack applied
-cp -r $LAB/episodes/ep47/start/. .
+cp -r $LAB/episodes/ep49/start/. .
 ```
 
 The goal: a fifth machine, `report`, on the back network only (1024 MiB), that can read

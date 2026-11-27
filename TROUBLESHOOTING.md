@@ -236,7 +236,7 @@ episode's finished one: `diff $LAB/episodes/epNN/done/main.tf main.tf` (any file
 | `--yes deletes only what this lab's state knows, so it stops here` | `./cleanup.sh --yes`, after a stopped apply or a deleted state file | an object in the list is not in OpenTofu's state, so the script cannot tell it is the lab's | read the list; if every object is the lab's, run `./cleanup.sh` and type `yes` |
 | `/srv/s3 is there with files in it, and this store did not make it` (or the same for `lab.conf`) | `store/start.sh`, unit 7 and later | a folder or settings file of someone else's is where the store keeps its data; nothing was changed | move it away (`sudo mv /srv/s3 /srv/s3.mine`), then `store/start.sh` again |
 | `No value for required variable` | `tofu plan`, units 7 to 10, in a new terminal | this terminal has not loaded the store's settings (the passphrase is one) | `source store/.env`, then plan again |
-| `An argument named "enforced" is not expected here` | `tofu plan`, unit 7 | `enforced = true` is outside the `state { }` block | move it inside `state { }` (compare with `episodes/ep31/after/encryption.tf`) |
+| `An argument named "enforced" is not expected here` | `tofu plan`, unit 7 | `enforced = true` is outside the `state { }` block | move it inside `state { }` (compare with `episodes/ep33/after/encryption.tf`) |
 | a message about an unencrypted state, with `enforced` or no `unencrypted` method | `tofu plan` or `apply`, unit 7 | the edit came before the state was written encrypted: the plain state cannot be read without the fallback | put the `fallback` block and `method "unencrypted"` line back (copy `encryption.tf.migrating`), run `tofu apply -refresh-only`, then make the edit |
 
 ## 10. Where to ask

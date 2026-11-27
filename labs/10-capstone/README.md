@@ -37,7 +37,7 @@ file that episode needs (code, modules, roles, scripts, packer and store files).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/10-capstone
 mkdir -p ~/capstone && cd ~/capstone
-cp -r $LAB/episodes/ep43/start/. .            # episode 43: network.tf, main.tf
+cp -r $LAB/episodes/ep45/start/. .            # episode 45: network.tf, main.tf
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
@@ -45,15 +45,15 @@ episodes built, so you continue from a known state. Your `lab_key` and your stat
 
 | Episode | Start set | You type |
 |---|---|---|
-| 43 | `ep43` | the back network in `network.tf`, the two networks in `locals` of `main.tf` |
-| 44 | `ep44` | the load balancer and the changed lines of the database in `main.tf` |
-| 45 | `ep45` | nothing: the roles, `verify.sh`, `check.sh` and `integration.sh` come ready-made |
-| 46 | `ep46` | the default of `web` in `variables.tf` |
-| 47 | `ep47` | the practice task; `check.sh` comes ready-made |
+| 45 | `ep45` | the back network in `network.tf`, the two networks in `locals` of `main.tf` |
+| 46 | `ep46` | the load balancer and the changed lines of the database in `main.tf` |
+| 47 | `ep47` | nothing: the roles, `verify.sh`, `check.sh` and `integration.sh` come ready-made |
+| 48 | `ep48` | the default of `web` in `variables.tf` |
+| 49 | `ep49` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` (in this folder) proves that every skeleton plus its answers equals `done`, and that every set
-passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep45/done`;
-`ep46` is the worked change that is undone again).
+passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep47/done`;
+`ep48` is the worked change that is undone again).
 
 Starts from unit 8's folder. What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
 load balancer and the database; `modules/vm` takes a list of networks (`networks`, one card each, instead of one
@@ -71,7 +71,7 @@ output), and `10.20.10.0/24` and `10.20.110.0/24` free: `ip -4 route` must show 
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. Episode 43: the networks. Type into the gaps of network.tf and main.tf, delete the markers.
+# 1. Episode 45: the networks. Type into the gaps of network.tf and main.tf, delete the markers.
 store/start.sh                                # the state store (unit 7's)
 # the keys, for this terminal: nothing is printed
 source store/.env
@@ -79,9 +79,9 @@ tofu init                                     # Successfully configured the back
 # Plan: 12 to add (2 networks, 2 web servers x 5 objects)
 tofu plan
 
-# 2. Episode 44: the machines, and the golden image, version 3 (nginx and PostgreSQL,
+# 2. Episode 46: the machines, and the golden image, version 3 (nginx and PostgreSQL,
 #    switched off).
-cp -r $LAB/episodes/ep44/start/. .            # type into the gaps, delete the marker lines
+cp -r $LAB/episodes/ep46/start/. .            # type into the gaps, delete the marker lines
 tofu validate                                 # Error: Module not installed: two new module calls
 tofu init
 # 5 passed: tiers, networks, who is where, reservations
@@ -97,8 +97,8 @@ cd ..
 # Plan: 22 to add (2 networks, 4 machines x 5 objects)
 tofu plan
 
-# 3. Episode 45: build it, configure it (the roles and the integration test are ready-made).
-cp -r $LAB/episodes/ep45/start/. .
+# 3. Episode 47: build it, configure it (the roles and the integration test are ready-made).
+cp -r $LAB/episodes/ep47/start/. .
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
 # db, then the web servers, then lb
@@ -130,9 +130,9 @@ the file together with the stack).
 
 This shows the pattern, not a production database: backups, TLS and monitoring are out of scope.
 
-### Episode 46: the worked change
+### Episode 48: the worked change
 
-**The worked change.** Add a third web server through the variable only: `$LAB/episodes/ep46` has
+**The worked change.** Add a third web server through the variable only: `$LAB/episodes/ep48` has
 the one line (`"web-3"` in the default of `web` in `variables.tf`). `tofu apply` (`Plan: 5 to add`). Forget the
 inventory and the playbook, and web-3 is refused by the database: `vm web-3 psql -h db -U app -d app -c 'select 1'`
 prints `FATAL:  no pg_hba.conf entry for host ...`. Write the inventory again and run the playbook again: the same
@@ -142,10 +142,10 @@ command prints `(1 row)`. The load balancer and `pg_hba.conf` are written from t
 **The practice task: the report machine.** Add a fifth machine, `report`, on the back network only, from the VM
 module, with its own Ansible role (it reads from the database and prints a number with `db-report`), its own
 inventory group (`reporting`) and a `pg_hba.conf` line for it, while the load balancer is still refused.
-### Episode 47: the practice
+### Episode 49: the practice
 
-The start set of episode 47 is a half-written solution (see `practice/README.md`):
-`cp -r $LAB/episodes/ep47/start/. .` and fill its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for
+The start set of episode 49 is a half-written solution (see `practice/README.md`):
+`cp -r $LAB/episodes/ep49/start/. .` and fill its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for
 the report machine. A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
 Stuck for 15 minutes? Open hint 1 (`./check.sh --hint 1`, or `solutions/10-capstone/HINTS.md`), and hint 2 and then
 hint 3 only if you are still stuck.
@@ -201,10 +201,10 @@ below is asked in a quiz. Where to read more: [PostgreSQL pg_hba.conf](https://w
 
 | Episode | Seen, not taught |
 |---|---|
-| 43 | the nginx upstream file (ready-made); the module change (allowed in the lab build only) |
-| 44 | the `packages` variable; the image build of version 3; services switched off |
-| 45 | the roles (126 lines, not read); `ansible/db_password`; `scram-sha-256` |
-| 46 | `integration.sh` (read as a list of steps) |
+| 45 | the nginx upstream file (ready-made); the module change (allowed in the lab build only) |
+| 46 | the `packages` variable; the image build of version 3; services switched off |
+| 47 | the roles (126 lines, not read); `ansible/db_password`; `scram-sha-256` |
+| 48 | `integration.sh` (read as a list of steps) |
 
 ### Lab shortcuts
 

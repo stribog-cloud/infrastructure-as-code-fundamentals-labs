@@ -6,7 +6,7 @@ The task: add a `report` machine on the back network from the VM module, with it
 role and a `pg_hba.conf` line, and get `./check.sh` to print `RESULT: PASS` while the load
 balancer is still refused by the database.
 
-The start set of episode 47 (`$LAB/episodes/ep47/start`) is the half-written version you
+The start set of episode 49 (`$LAB/episodes/ep49/start`) is the half-written version you
 complete. This folder holds the lines for each gap in `answers/` and the finished folder
 in `done/` (the same files as the start set, with the gaps filled). Copy the finished
 files over yours, from your own folder (`LAB=~/iac-labs/labs/10-capstone`):

@@ -9,8 +9,7 @@ variable "name" {
 variable "web" {
   description = "Names of the web servers: one VM for each name"
   type        = set(string)
-  # TYPE HERE (1): the web servers: add the third web server to the default
-  # shape: default = ["web-1", "web-2", "web-3"]
+  default     = ["web-1", "web-2"]
 
   validation {
     condition     = length(var.web) >= 1 && length(var.web) <= 3

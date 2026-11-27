@@ -4,9 +4,9 @@ variable "name" {
   default     = "mod"
 }
 
-# The web servers: one module copy, so one VM, for every name in this set (as in unit
-# 5). set(string): a collection of names, each at most once, in no order. for_each needs
-# a set (or a map), not a list.
+# The fleet: one VM for every name in this set. Change the set to grow or shrink the
+# fleet. set(string): a collection of names, each at most once, in no order. for_each
+# needs a set (or a map), not a list.
 variable "web" {
   description = "Names of the web servers: one VM for each name"
   type        = set(string)
@@ -21,7 +21,7 @@ variable "web" {
 }
 
 variable "memory_mib" {
-  description = "Memory of each web server, in MiB"
+  description = "Memory of each VM, in MiB"
   type        = number
   default     = 1024
 }

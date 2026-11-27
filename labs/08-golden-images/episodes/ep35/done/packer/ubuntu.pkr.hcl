@@ -67,23 +67,4 @@ source "qemu" "ubuntu" {
 # The build: what happens inside the machine, step by step.
 build {
   sources = ["source.qemu.ubuntu"]
-
-  # Step 1: wait for the first boot to finish, then bake in nginx.
-  provisioner "shell" {
-    inline = [
-      "cloud-init status --wait",
-      "sudo apt-get update",
-      "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nginx",
-    ]
-  }
-
-  # Step 2: make the image safe to clone. Without this, every VM started from it would
-  # share one machine ID (and skip first-boot setup). "clean" resets what cloud-init
-  # remembers.
-  provisioner "shell" {
-    inline = [
-      "sudo apt-get clean",
-      "sudo cloud-init clean --logs --machine-id --seed",
-    ]
-  }
 }

@@ -45,7 +45,7 @@ ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/05-many-machines
 mkdir -p ~/fleet && cd ~/fleet
-cp -r $LAB/episodes/ep22/start/. .            # episode 22: variables.tf, main.tf
+cp -r $LAB/episodes/ep23/start/. .            # episode 23: variables.tf, main.tf
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
@@ -53,27 +53,32 @@ it holds every file the earlier episodes built, so you continue from a known sta
 
 | Episode | Start set | You type |
 |---|---|---|
-| 22 | `ep22` | the variable `web` and the first `for_each` lines in `main.tf` |
-| 23 | `ep23` | `fleet.auto.tfvars` |
-| 24 | `ep24` | the practice task; `check.sh` comes ready-made |
+| 23 | `ep23` | the variable `web` and the first `for_each` lines in `main.tf` |
+| 24 | `ep24` | the `validation` block of the variable `web` (1 to 4 names) |
+| 25 | `ep25` | `fleet.auto.tfvars` |
+| 26 | `ep26` | the practice task; `check.sh` comes ready-made |
 
 ## Commands
 
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
-# Episode 22: one block for the whole fleet
+# Episode 23: one block for the whole fleet
 tofu init
 tofu fmt -check                               # on your own: layout is right: no file is listed
 tofu test                                     # on your own: plan-only checks, nothing is created
 # Plan: 9 to add: the network, and 4 objects for each of web-1 and web-2
 tofu plan
 tofu apply                                    # type yes
-# a map: { "web-1" = "10.20.5.1xx", "web-2" = ... }
-tofu output web_ips
 tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
+./verify.sh                                   # on your own: every VM in web_ips: RESULT: PASS
 
+# Episode 24: change the set. The start set adds the validation block of web with one
+# gap, the rule: 1 to 4 names, as many as this host fits. Type it first.
+cp -r $LAB/episodes/ep24/start/. .
+# a map: { "web-1" = "10.20.5.1xx", "web-2" = ... }
+tofu output web_ips
 # Grow: four names. -var sets a variable for this one command only; it is not
 # remembered.
 # Plan: 8 to add, 0 to change, 0 to destroy
@@ -93,7 +98,7 @@ vm web-3 hostname                             # the name form of the helper: web
 # Plan: 0 to add, 0 to change, 4 to destroy
 tofu plan -var 'web=["web-1","web-3","web-4"]'
 
-# Episode 23: shrink back to two, with a .tfvars file. A file named
+# Episode 25: shrink back to two, with a .tfvars file. A file named
 # *.auto.tfvars is read by every plan and apply, without a flag.
 echo 'web = ["web-1", "web-2"]' > fleet.auto.tfvars
 # Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
@@ -103,16 +108,16 @@ tofu output -raw ansible_inventory > ansible/inventory.ini   # on your own
 ./verify.sh                                   # on your own: every VM in web_ips: RESULT: PASS
 ```
 
-## Episode 23: the planned error
+## Episode 25: the planned error
 
 Five names break the validation rule: the plan stops before anything is built. The
-fixture, the real output and the fix are in `episodes/ep23/error/`.
+fixture, the real output and the fix are in `episodes/ep25/error/`.
 
 ```sh
 tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value ...
 ```
 
-## Episode 24: the practice
+## Episode 26: the practice
 
 Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in
@@ -142,8 +147,8 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation: for_each,
 
 | Episode | Seen, not taught |
 |---|---|
-| 22 | the `for` expression and `locals` of the map output |
-| 23 | `count` and its index shift (one diagram only) |
+| 23 | the `for` expression and `locals` of the map output; the `validation` block (typed in episode 24) |
+| 24 | `count` and its index shift (one diagram only) |
 
 ## Lab shortcuts
 

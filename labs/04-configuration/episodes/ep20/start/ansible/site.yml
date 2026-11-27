@@ -1,6 +1,4 @@
 # The playbook: which roles run on which machines.
 - name: Web servers
-  hosts: web      # the group in inventory.ini
-  become: true    # run as root (sudo)
-  roles:
-    - nginx       # the folder roles/nginx
+  # TYPE HERE (4): where the play runs, as root, and its one role
+  # names: hosts: web (the group), become: true, roles: with one list item, nginx

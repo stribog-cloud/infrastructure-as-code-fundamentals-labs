@@ -28,7 +28,7 @@ compare with `diff` against the finished file.
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/07-state
 mkdir -p ~/state && cd ~/state
-cp -r $LAB/episodes/ep29/start/. .            # episode 29: the backend block
+cp -r $LAB/episodes/ep31/start/. .            # episode 31: the backend block
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
@@ -36,12 +36,12 @@ every file the earlier episodes built. The commands below run in your own folder
 
 | Episode | Start set | You type |
 |---|---|---|
-| 29 | `ep29` | the backend block in `backend.tf` |
-| 30 | `ep30` | nothing: lock and drift on the backend of episode 29 |
-| 31 | `ep31` | one edit: finish `encryption.tf` (delete the `fallback` block and the `method "unencrypted"` line, add `enforced = true` in `state`; compare with `episodes/ep31/after/encryption.tf`); `demo_token`, `.gitignore`, `tests/gitignore.sh` and `encryption.tf.migrating` come ready-made |
-| 32 | `ep32` | the practice task; `check.sh` comes ready-made |
+| 31 | `ep31` | the backend block in `backend.tf` |
+| 32 | `ep32` | nothing: lock and drift on the backend of episode 31 |
+| 33 | `ep33` | one edit: finish `encryption.tf` (delete the `fallback` block and the `method "unencrypted"` line, add `enforced = true` in `state`; compare with `episodes/ep33/after/encryption.tf`); `demo_token`, `.gitignore`, `tests/gitignore.sh` and `encryption.tf.migrating` come ready-made |
+| 34 | `ep34` | the practice task; `check.sh` comes ready-made |
 
-The finished state is the same as `episodes/ep32/done/`, except that the two settings files are
+The finished state is the same as `episodes/ep34/done/`, except that the two settings files are
 called `backend.tf.example` and `encryption.tf.example` in this folder: the lab starts with the
 state in a local file. `tests/skeleton.sh` proves that every start set plus its answers equals
 `done`.
@@ -75,11 +75,11 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
-# 3. Episode 29: move the state into the store. Copy its start set (backend.tf with the block
+# 3. Episode 31: move the state into the store. Copy its start set (backend.tf with the block
 #    left for you, and the store's scripts), type the block into the gap, delete the marker.
-cp -r $LAB/episodes/ep29/start/. .
+cp -r $LAB/episodes/ep31/start/. .
 # compare: only what you typed differently shows
-diff $LAB/episodes/ep29/done/backend.tf backend.tf
+diff $LAB/episodes/ep31/done/backend.tf backend.tf
 # the keys, for this terminal: nothing is printed
 source store/.env
 # "Do you want to copy existing state to the new backend?" type yes
@@ -92,7 +92,7 @@ ls -l terraform.tfstate*
 tofu plan
 ./verify.sh                                   # RESULT: PASS
 
-# 4. Episode 30: the planned error, then drift. The credentials first: in a second terminal
+# 4. Episode 32: the planned error, then drift. The credentials first: in a second terminal
 #    where store/.env was NOT sourced:
 # Error: No valid credential sources found. The fix: source store/.env
 tofu plan
@@ -106,7 +106,7 @@ tofu plan -refresh-only
 # ~ running = false -> true: Plan: 0 to add, 1 to change, 0 to destroy
 tofu plan
 
-# 5. Episode 30: the lock: two terminals in this folder, both after source store/.env.
+# 5. Episode 32: the lock: two terminals in this folder, both after source store/.env.
 #    Terminal 1:
 # stops at "Enter a value:" and holds the lock: do not answer yet
 tofu apply
@@ -119,9 +119,9 @@ tofu plan -lock-timeout=3m                    # waits for the lock instead
 virsh -c qemu:///system list --all            # both VMs running
 ./verify.sh                                   # RESULT: PASS
 
-# 6. Episode 31: a secret in the state, then encryption. Copy the start set (variables,
+# 6. Episode 33: a secret in the state, then encryption. Copy the start set (variables,
 #    outputs, .gitignore, tests/gitignore.sh and encryption.tf.migrating, ready-made).
-cp -r $LAB/episodes/ep31/start/. .
+cp -r $LAB/episodes/ep33/start/. .
 tofu apply                                    # type yes: the output demo_token is new
 tofu output                                   # demo_token = <sensitive>
 tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
@@ -143,7 +143,7 @@ store/cat.sh lab/terraform.tfstate            # ciphertext: encrypted_data, no d
 # Now the fallback has done its job. Your one edit: in encryption.tf delete the fallback
 # block and the method "unencrypted" line, add enforced = true inside state { }. Only
 # after the -refresh-only apply above, never before: the plain state must be read once.
-diff $LAB/episodes/ep31/after/encryption.tf encryption.tf   # on your own: no output: the edit is right
+diff $LAB/episodes/ep33/after/encryption.tf encryption.tf   # on your own: no output: the edit is right
 tofu plan                                     # No changes: tofu decrypts for you
 # Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
 TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
@@ -157,7 +157,7 @@ lab/terraform.tfstate.tflock` prints it (its ID, the operation, who, when). `tof
 by hand: only after a run crashed and left its lock behind, and only when you are sure nobody else is running.
 Never on a lock that a running apply holds.
 
-## Episode 32: the practice
+## Episode 34: the practice
 
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
@@ -211,7 +211,7 @@ does not answer.
 | `demo_token` is a made-up value with a default | a real secret never has a default and never goes into git |
 
 The state holds every value of every resource, secrets included, in plain text: `sensitive = true`
-only hides a value in plans and in `tofu output`. Episode 31 then encrypts the state at rest with
+only hides a value in plans and in `tofu output`. Episode 33 then encrypts the state at rest with
 OpenTofu's own encryption (`encryption.tf`): the store only ever holds ciphertext, while `tofu`
 decrypts it for you. The passphrase is `TF_VAR_state_passphrase` in `store/.env`, with a backup in `store/passphrase.backup` (both git-ignored,
 readable by you only): lose it and the state cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,
@@ -225,9 +225,9 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation: state](ht
 
 | Episode | Seen, not taught |
 |---|---|
-| 29 | `store/*.sh`; the four `skip_*` lines (one idea); `jq` |
-| 30 | `virsh shutdown` against `virsh destroy`; `store/ls.sh` and `store/cat.sh`; the changed `outputs.tf` |
-| 31 | `pbkdf2` and `aes_gcm` (names inside the block); `tofu state pull`; encrypting plan files (one sentence) |
+| 31 | `store/*.sh`; the four `skip_*` lines (one idea); `jq` |
+| 32 | `virsh shutdown` against `virsh destroy`; `store/ls.sh` and `store/cat.sh`; the changed `outputs.tf` |
+| 33 | `pbkdf2` and `aes_gcm` (names inside the block); `tofu state pull`; encrypting plan files (one sentence) |
 
 ### Lab shortcuts
 

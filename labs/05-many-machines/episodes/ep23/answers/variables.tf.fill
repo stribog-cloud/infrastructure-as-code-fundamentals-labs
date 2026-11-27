@@ -1,0 +1,4 @@
+#-- gap 1
+  description = "Names of the web servers: one VM for each name"
+  type        = set(string)
+  default     = ["web-1", "web-2"]

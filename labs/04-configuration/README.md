@@ -35,21 +35,21 @@ the ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/04-configuration
 mkdir -p ~/config-lab && cd ~/config-lab
-cp -r $LAB/episodes/ep18/start/. .            # episode 18
+cp -r $LAB/episodes/ep19/start/. .            # episode 19
 ```
 
-The episode 18 start set holds everything that came before, ready-made: the files of
+The episode 19 start set holds everything that came before, ready-made: the files of
 units 2 and 3 (network, storage, VMs), `cloud-init.yaml` without nginx, `vm.sh`,
-`verify.sh` and `cleanup.sh`. The playbook and the nginx role come with episode 19's
+`verify.sh` and `cleanup.sh`. The playbook and the nginx role come with episode 20's
 start set. Stuck at episode NN? Copy its start set again
 (`cp -r $LAB/episodes/epNN/start/. .`).
 
 | Episode | Start set | You type |
 |---|---|---|
-| 18 | `ep18` | `inventory.tftpl` (the machines OpenTofu hands to Ansible) |
-| 19 | `ep19` | `ansible/site.yml` (the play) and the page template; the role's tasks and handler are ready-made |
-| 20 | `ep20` | one line: a second line in the page template |
-| 21 | `ep21` | the practice task; `check.sh` and `practice/` come ready-made |
+| 19 | `ep19` | `inventory.tftpl` (the machines OpenTofu hands to Ansible) |
+| 20 | `ep20` | `ansible/site.yml` (the play) and the page template; the role's tasks and handler are ready-made |
+| 21 | `ep21` | one line: a second line in the page template |
+| 22 | `ep22` | the practice task; `check.sh` and `practice/` come ready-made |
 
 ## Install Ansible
 
@@ -74,24 +74,24 @@ ansible --version                       # core 2.22.0
 ```sh
 # LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
-# Episode 18: first type the three gaps in inventory.tftpl, then build
+# Episode 19: first type the three gaps in inventory.tftpl, then build
 tofu init
 tofu validate
 # Plan: 11 to add, 0 to change, 0 to destroy
 tofu plan
 tofu apply                                    # type yes: two VMs, with no nginx yet
 # the list of machines, written by OpenTofu from your template (the folder ansible/ is
-# made here; episode 19's start set fills it with the playbook and the role)
+# made here; episode 20's start set fills it with the playbook and the role)
 mkdir -p ansible
 tofu output -raw ansible_inventory > ansible/inventory.ini
 cat ansible/inventory.ini                     # [web] with two lines, then [web:vars]
 # changed inventory.tftpl after the apply? The output still holds the old text:
 # run tofu apply again (it changes no VM), then save inventory.ini again
 cd ansible                                    # run Ansible from this folder
-# episode 18 ends here: the ad-hoc command, two times "pong" (UNREACHABLE in the first
+# episode 19 ends here: the ad-hoc command, two times "pong" (UNREACHABLE in the first
 # minute after the apply: the VMs are still booting; wait and run it again)
 ansible web -i inventory.ini -m ansible.builtin.ping
-# Episode 19: copy its start set to get site.yml and the role, type the play
+# Episode 20: copy its start set to get site.yml and the role, type the play
 # (cd .. and back first); the first run shows PLAY RECAP with changed=3 on both VMs
 ansible-playbook -i inventory.ini site.yml
 curl "http://$(tofu -chdir=.. output -raw web_1_ip)"          # Hello from web-1
@@ -99,7 +99,7 @@ curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
-# Episode 20: change the page template, then look before you leap:
+# Episode 21: change the page template, then look before you leap:
 # shows the change, applies nothing
 ansible-playbook -i inventory.ini site.yml --check --diff
 # applies it: changed=2 (the template and the handler)
@@ -109,10 +109,10 @@ cd ..
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
 ```
 
-A planned error (episode 20): `ansible-playbook site.yml` without `-i inventory.ini`
-finds no machines. Its real output and the fix are in `episodes/ep20/error/`.
+A planned error (episode 21): `ansible-playbook site.yml` without `-i inventory.ini`
+finds no machines. Its real output and the fix are in `episodes/ep21/error/`.
 
-## Episode 21: the practice
+## Episode 22: the practice
 
 Write a second role, `ncdu`. It installs the package `ncdu` and puts a config file
 `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the
@@ -179,8 +179,8 @@ below is asked in a quiz. Where to read more: [Ansible documentation](https://do
 
 | Episode | Seen, not taught |
 |---|---|
-| 18 | `locals` (one sentence); `setup/04-ansible.sh` (the `pipx` install, run and not explained); the changed `cloud-init.yaml` |
-| 19 | `roles/nginx/handlers/main.yml` and `notify` (explained in ep 20); the Jinja page template (one line) |
+| 19 | `locals` (one sentence); `setup/04-ansible.sh` (the `pipx` install, run and not explained); the changed `cloud-init.yaml` |
+| 20 | `roles/nginx/handlers/main.yml` and `notify` (explained in ep 21); the Jinja page template (one line) |
 
 ## Lab shortcuts
 

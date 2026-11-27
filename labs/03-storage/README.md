@@ -44,8 +44,9 @@ it holds every file the earlier episodes built, so you continue from a known sta
 | Episode | Start set | You type |
 |---|---|---|
 | 15 | `ep15` | the pool and the volume, web-1's second disk, `fs_setup` |
-| 16 | `ep16` | the `lifecycle` block of the data volume |
-| 17 | `ep17` | the practice task (below); `check.sh` comes ready-made |
+| 16 | `ep16` | one line in the data volume's `lifecycle` block: `ignore_changes` |
+| 17 | `ep17` | the `prevent_destroy` line of the planned error (then you delete it again) |
+| 18 | `ep18` | the practice task (below); `check.sh` comes ready-made |
 
 ## Commands
 
@@ -64,6 +65,10 @@ virsh -c qemu:///system vol-list storage-data
 
 ip=$(tofu output -raw web_1_ip); source vm.sh
 vm lsblk                                      # vdb is mounted at /data
+
+# Episode 16: the data outlives the VM, and grows. Copy the start set and type its one
+# gap (the lifecycle line in storage.tf) first.
+cp -r $LAB/episodes/ep16/start/. .
 # sync: write it to the disk now
 vm "echo 'written before the rebuild' | sudo tee /data/proof.txt; sync"
 
@@ -83,15 +88,15 @@ vm df -h /data                                # about 3.9G
 tofu plan -var data_disk_gib=4                # No changes
 ```
 
-## Episode 16: the planned error, prevent_destroy
+## Episode 17: the planned error, prevent_destroy
 
 Add `prevent_destroy = true` to the `lifecycle` block of the data volume and run
 `tofu destroy`: it stops at the plan with `Error: Instance cannot be destroyed` and
-nothing is deleted. The fixture is `episodes/ep16/error/` (the broken `storage.tf`,
+nothing is deleted. The fixture is `episodes/ep17/error/` (the broken `storage.tf`,
 the real output in `expected.txt`, the fix in `fix.txt`). A real data volume keeps
 this line; the lab does not, so that `tofu destroy` and `./cleanup.sh` work.
 
-## Episode 17: the practice
+## Episode 18: the practice
 
 Give `web-2` its own data disk, rebuild it, and grow the disk:
 
@@ -121,6 +126,7 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation](https://o
 | Episode | Seen, not taught |
 |---|---|
 | 15 | the template `if` that gives only `web-1` the data disk; `partition: auto` |
+| 16 | the `-var` flag on one plan (one sentence; taught in episode 24); the cloud-init log line `Found filesystem match` |
 
 ## Lab shortcuts
 

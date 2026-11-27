@@ -166,7 +166,7 @@ echo "  and: tofu destroy for the state in this folder, if there is one"
 confirm
 
 tf_destroy() {   # best effort: a half-built lab may not destroy cleanly
-  # A leftover prevent_destroy (the episode 16 error beat) stops every destroy: remove
+  # A leftover prevent_destroy (the episode 17 error beat) stops every destroy: remove
   # that line first, and say so.
   if grep -q '^ *prevent_destroy' storage.tf 2> /dev/null; then
     sed -i '/^ *prevent_destroy/d' storage.tf

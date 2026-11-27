@@ -1,12 +1,10 @@
-# The capstone: five machines from one module (modules/vm, unit 6), on two networks
+# The capstone: four machines from one module (modules/vm, unit 6), on two networks
 # (network.tf).
 #   lb      the load balancer: nginx, on both networks. The only machine you reach from
 #           outside.
 #   web-1   the web servers: nginx with a page, on the back network only.
 #   web-2
 #   db      the database: PostgreSQL, on the back network only.
-#   report  the report machine (the practice task): reads from the database, back
-#           network only.
 # Every machine starts from the same golden image (unit 8); the Ansible roles in
 # ansible/ decide what each one runs.
 
@@ -62,9 +60,3 @@ module "db" {
 
   memory_mib = var.db_memory_mib
 }
-
-# The report machine: on the back network only, like a web server, but with its own
-# role (ansible/roles/report) and its own inventory group, reporting. It is not a web
-# server, so it is not in the web group: the load balancer does not send requests to it.
-# TYPE HERE (1): the report machine: a module call
-# hint: the module "db" block above has the shape; the report has no reservation

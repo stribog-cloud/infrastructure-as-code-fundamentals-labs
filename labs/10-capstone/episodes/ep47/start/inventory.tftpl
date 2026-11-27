@@ -2,8 +2,8 @@
 #   tofu output -raw ansible_inventory > ansible/inventory.ini
 # Three groups: the playbook (ansible/site.yml) gives each group
 # its role. A group cannot have the name of a host in it
-# (Ansible warns), so the groups are load_balancer, web, database and
-# reporting, and the hosts are lb, web-1, web-2, db and report.
+# (Ansible warns), so the groups are load_balancer, web and
+# database, and the hosts are lb, web-1, web-2 and db.
 [load_balancer]
 %{ for name, ip in lb ~}
 ${name} ansible_host=${ip}
@@ -18,9 +18,6 @@ ${name} ansible_host=${ip}
 %{ for name, ip in db ~}
 ${name} ansible_host=${ip}
 %{ endfor ~}
-
-# TYPE HERE (1): the reporting group, like the others
-# hint: copy the shape of the [db] group above, with the reporting map
 
 # How Ansible logs in, on every machine (all: every group).
 # Run Ansible from the ansible folder: the key path is relative

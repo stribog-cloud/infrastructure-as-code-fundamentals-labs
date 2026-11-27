@@ -25,20 +25,20 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/08-golden-images
 mkdir -p ~/golden && cd ~/golden
-cp -r $LAB/episodes/ep33/start/. .            # episode 33: the template, with its source to type
+cp -r $LAB/episodes/ep35/start/. .            # episode 35: the template, with its source to type
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
 episodes built, so you continue from a known state. A gap is a line `# TYPE HERE (n): what to type` that you replace by
-your own lines (delete the marker); compare with `diff $LAB/episodes/ep33/done/packer/ubuntu.pkr.hcl
+your own lines (delete the marker); compare with `diff $LAB/episodes/ep35/done/packer/ubuntu.pkr.hcl
 packer/ubuntu.pkr.hcl` (only what you typed wrong shows).
 
 | Episode | Start set | You type |
 |---|---|---|
-| 33 | `ep33` | the QEMU source of `packer/ubuntu.pkr.hcl` (15 lines) |
-| 34 | `ep34` | the first provisioner of the build block (7 lines) |
-| 35 | `ep35` | nothing: the OpenTofu code, `ansible/`, `store/`, `verify.sh` come ready-made |
-| 36 | `ep36` | the practice task; `check.sh` comes ready-made |
+| 35 | `ep35` | the QEMU source of `packer/ubuntu.pkr.hcl` (15 lines) |
+| 36 | `ep36` | the first provisioner of the build block (7 lines) |
+| 37 | `ep37` | nothing: the OpenTofu code, `ansible/`, `store/`, `verify.sh` come ready-made |
+| 38 | `ep38` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` proves that every start set plus its answers equals its finished set.
 
@@ -69,14 +69,14 @@ ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 packer version                                # Packer v1.16.3
 test -r /dev/kvm && test -w /dev/kvm && echo "OK: you can use /dev/kvm"
 # both checks in one script: bash packer/check-packer.sh
-# Episode 33: its start set is already in this folder (the template with the source to type).
+# Episode 35: its start set is already in this folder (the template with the source to type).
 cd packer
 # LAB SHORTCUT: no passphrase on the build key, so the build never stops to ask.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .                                 # the QEMU plugin, version 1.1.8
 packer validate -var version=1 .              # The configuration is valid.
-# Episode 34: the start set (the build block with its first provisioner left for you).
-cd .. && cp -r $LAB/episodes/ep34/start/. . && cd packer
+# Episode 36: the start set (the build block with its first provisioner left for you).
+cd .. && cp -r $LAB/episodes/ep36/start/. . && cd packer
 # about a minute: boot, Waiting for SSH, nginx, clean, shut down
 packer build -var version=1 .
 # planned error: a version is never overwritten; output-1 exists, so Packer refuses
@@ -85,9 +85,9 @@ qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
 cd ..
 
-# 2. Episode 35: the store and the backend, the store from unit 7, this unit's key. Its start
+# 2. Episode 37: the store and the backend, the store from unit 7, this unit's key. Its start
 #    set brings the OpenTofu code, ansible/, store/ and the scripts (it keeps your build_key and image).
-cp -r $LAB/episodes/ep35/start/. .
+cp -r $LAB/episodes/ep37/start/. .
 store/start.sh
 # the keys, for this terminal: nothing is printed
 source store/.env
@@ -104,7 +104,7 @@ tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yam
 ./time-to-page.sh $(tofu output -json web_ips | jq -r '.["web-1"]')
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
 
-# 4. The fleet from the golden image. Episode 35 types nothing: its code came ready-made.
+# 4. The fleet from the golden image. Episode 37 types nothing: its code came ready-made.
 # type yes: Plan: 11 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
 tofu apply
 tofu output -raw ansible_inventory > ansible/inventory.ini
@@ -117,7 +117,7 @@ Do each timing path a few times, and say the numbers you got. The gain depends o
 image path downloads nginx on every boot). The golden image's other gains do not depend on it: no download at boot,
 and every VM starts from the same tested bits.
 
-## Episode 36: the practice
+## Episode 38: the practice
 
 The practice task: build version 2 of the image with one extra package, `tree`, next to nginx, and a file in the image
 that says which version it is. Add `tree` to the `apt-get install` line in `packer/ubuntu.pkr.hcl`, and add a line to the
@@ -125,7 +125,7 @@ provisioner's `inline` list that writes `golden-` and the version into `/etc/gol
 `var.version`), build with `-var version=2`, copy it as for v1, change the default of
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
-Episode 36's start set brings `check.sh` (`cp -r $LAB/episodes/ep36/start/. .`). A worked solution is in
+Episode 38's start set brings `check.sh` (`cp -r $LAB/episodes/ep38/start/. .`). A worked solution is in
 `solutions/08-golden-images/` at the top of your clone (`~/iac-labs`): try the task first.
 
 ```sh
@@ -178,9 +178,9 @@ below is asked in a quiz. Where to read more: [Packer documentation](https://dev
 
 | Episode | Seen, not taught |
 |---|---|
-| 33 | the pinned plugin block; the Packer licence (one sentence); `packer validate`; `/dev/kvm` |
-| 34 | the second provisioner (ready-made); `qemu-img info`; the `output-N` folder |
-| 35 | `timing/` files; `time-to-page.sh`; `jq` |
+| 35 | the pinned plugin block; the Packer licence (one sentence); `packer validate`; `/dev/kvm` |
+| 36 | the second provisioner (ready-made); `qemu-img info`; the `output-N` folder |
+| 37 | `timing/` files; `time-to-page.sh`; `jq` |
 
 ### Lab shortcuts
 

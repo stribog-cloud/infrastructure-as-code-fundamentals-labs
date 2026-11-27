@@ -2,7 +2,10 @@
 #   tofu output -raw ansible_inventory > ansible/inventory.ini
 [web]
 %{ for name, ip in hosts ~}
-${name} ansible_host=${ip}
+# TYPE HERE (1): one line for each VM: its name and its address
+# shape: ${name} ansible_host=${ip}
+# hint: the for line above repeats this line once for each VM in the hosts map;
+# hint: ~ removes the line break after it, so no blank lines appear
 %{ endfor ~}
 
 # How Ansible logs in. Run Ansible from the ansible folder: the key path
@@ -11,11 +14,13 @@ ${name} ansible_host=${ip}
 # below also cover scp and sftp; ConnectionAttempts makes ssh try again
 # while the VM boots.
 [web:vars]
-ansible_user=learner
-ansible_ssh_private_key_file=../lab_key
-ansible_python_interpreter=/usr/bin/python3
+# TYPE HERE (3): the user, the key path, the python path
+# names: ansible_user=learner, ansible_ssh_private_key_file=../lab_key
+# names: ansible_python_interpreter=/usr/bin/python3
+# hint: one setting a line, name=value, no spaces around the =
 
-# LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh).
-ansible_host_key_checking=false
-ansible_ssh_common_args=-o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes
-ansible_ssh_extra_args=-o ConnectionAttempts=30
+# TYPE HERE (4): the shortcut comment, the host-key line, the two ssh-argument lines
+# hint: LAB SHORTCUT: no host-key check, no known_hosts file (as in vm.sh)
+# names: ansible_host_key_checking=false
+# names: ansible_ssh_common_args=-o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes
+# names: ansible_ssh_extra_args=-o ConnectionAttempts=30

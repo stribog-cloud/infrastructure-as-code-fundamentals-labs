@@ -4,7 +4,7 @@ Starts from unit 8's folder. Until now the lab had one folder, one state and one
 two **environments**: `dev` (one small web server) and `prod` (two bigger ones). Each has its own folder (`envs/dev`,
 `envs/prod`), its own state object in the store, its own network and its own sizes. And the code is **tested**: `tofu test`
 checks the settings of both environments in seconds, with nothing built, and one more test really builds a VM and cleans
-up after itself. Before that, episode 37 shows the other way to keep environments apart, **CLI workspaces**, with a small throwaway demo
+up after itself. Before that, episode 39 shows the other way to keep environments apart, **CLI workspaces**, with a small throwaway demo
 in `workspaces-demo/` (one empty network named `ws-<workspace>`, its own state key in the store); the course then uses a
 folder per environment, for the reasons that episode gives. Every dev object is named `dev-*` and every prod object
 `prod-*`. Dev's network is `10.20.9.0/24` and
@@ -40,7 +40,7 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/09-environments
 mkdir -p ~/environments && cd ~/environments
-cp -r $LAB/episodes/ep37/start/. .            # episode 37: the workspaces demo
+cp -r $LAB/episodes/ep39/start/. .            # episode 39: the workspaces demo
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
@@ -48,12 +48,12 @@ episodes built, so you continue from a known state. Your `lab_key` and the state
 
 | Episode | Start set | You type |
 |---|---|---|
-| 37 | `ep37` | `workspaces-demo/`: the state key, a network named with `terraform.workspace`, an output |
-| 38 | `ep38` | dev's five values in `envs/dev/dev.auto.tfvars` and its state key in `envs/dev/backend.tf` |
-| 39 | `ep39` | `envs/dev/tests/dev.tftest.hcl`: the mock provider, the variables block, the first run |
-| 40 | `ep40` | the run `too_many_servers` (unit tests of the module, a failing assertion) |
-| 41 | `ep41` | the apply test: the `provider` block, `command = apply` and the first assertion |
-| 42 | `ep42` | the practice task; `check.sh` comes ready-made |
+| 39 | `ep39` | `workspaces-demo/`: the state key, a network named with `terraform.workspace`, an output |
+| 40 | `ep40` | dev's five values in `envs/dev/dev.auto.tfvars` and its state key in `envs/dev/backend.tf` |
+| 41 | `ep41` | `envs/dev/tests/dev.tftest.hcl`: the mock provider, the variables block, the first run |
+| 42 | `ep42` | the run `too_many_servers` (unit tests of the module, a failing assertion) |
+| 43 | `ep43` | the apply test: the `provider` block, `command = apply` and the first assertion |
+| 44 | `ep44` | the practice task; `check.sh` comes ready-made |
 
 `tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.
 
@@ -67,7 +67,7 @@ usable by you, the Ubuntu cloud image from episode 3, and `10.20.9.0/24`, `10.20
 # LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key        # a throwaway key for this lab only
 
-# Episode 37: the store from units 7 and 8, then workspaces on a throwaway demo. The start set holds
+# Episode 39: the store from units 7 and 8, then workspaces on a throwaway demo. The start set holds
 # workspaces-demo/ with its key, a network and an output left to type: type, delete the marker lines.
 store/start.sh
 source store/.env                             # the keys, for this terminal: nothing is printed
@@ -87,10 +87,10 @@ tofu -chdir=workspaces-demo workspace delete test   # refused: the workspace sti
 workspaces-demo/cleanup.sh
 virsh -c qemu:///system net-list --all        # on your own: no ws-* network
 
-# Episode 38: both environments. Copy the next start set (it holds episode 37's files too); it has dev's
+# Episode 40: both environments. Copy the next start set (it holds episode 39's files too); it has dev's
 # values and state key left to type. Prod is applied from a saved plan: the plan is written to a file,
 # then exactly that plan is applied.
-cp -r $LAB/episodes/ep38/start/. .
+cp -r $LAB/episodes/ep40/start/. .
 # Successfully configured the backend "s3"; key unit9/dev/terraform.tfstate
 tofu -chdir=envs/dev init
 tofu -chdir=envs/prod init                    # key unit9/prod/terraform.tfstate
@@ -103,13 +103,13 @@ store/ls.sh
 # RESULT: PASS (the VMs need about two minutes to install nginx: it waits)
 ./verify.sh
 
-# Episode 39: the settings tests of the environments (mock provider, nothing is built).
-cp -r $LAB/episodes/ep39/start/. .
+# Episode 41: the settings tests of the environments (mock provider, nothing is built).
+cp -r $LAB/episodes/ep41/start/. .
 tofu -chdir=envs/dev test                     # Success! 4 passed, 0 failed.
 tofu -chdir=envs/prod test                    # Success! 5 passed, 0 failed.
 
-# Episode 40: the unit tests of the module and a test that fails on purpose.
-cp -r $LAB/episodes/ep40/start/. .
+# Episode 42: the unit tests of the module and a test that fails on purpose.
+cp -r $LAB/episodes/ep42/start/. .
 cd modules/web_stack
 tofu init
 tofu test -filter=tests/unit.tftest.hcl       # Success! 6 passed, 0 failed.
@@ -119,10 +119,10 @@ sed -i 's|name     = "${var.name}-${each.key}"|name     = each.key|' main.tf
 tofu test -filter=tests/unit.tftest.hcl
 sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' main.tf
 tofu test -filter=tests/unit.tftest.hcl       # Success! 6 passed, 0 failed.
-# Episode 41: the apply test. Copy its start set (the unit tests are finished in it; the
+# Episode 43: the apply test. Copy its start set (the unit tests are finished in it; the
 # integration test has its provider block, command and first assertion left for you).
 cd ../..
-cp -r $LAB/episodes/ep41/start/. .
+cp -r $LAB/episodes/ep43/start/. .
 cd modules/web_stack
 # The apply test builds a network and a VM, checks the VM's address, and destroys
 # both. About a minute, with dev and prod running. If an assertion fails, it still
@@ -133,7 +133,7 @@ virsh -c qemu:///system list --all            # no itest-* VM
 virsh -c qemu:///system net-list --all        # no itest-net
 ```
 
-## Checks that need no libvirt (episode 42's recap)
+## Checks that need no libvirt (episode 44's recap)
 
 `tofu validate` and `tofu test` with a mock provider build nothing, so they can run where there is no
 libvirt and no store, for example in a CI job. `tofu init` would ask for the store (the backend), so the job
@@ -151,7 +151,7 @@ cd - && rm -rf /tmp/ci
 The apply test (`modules/web_stack/tests/integration.tftest.hcl`) builds real VMs, so it needs libvirt: a CI job
 that has none leaves it out with `-filter=tests/unit.tftest.hcl`.
 
-## Episode 42: the practice
+## Episode 44: the practice
 
 QA needs a second web server in dev. Add `"web-2"` to `web` in `envs/dev/dev.auto.tfvars`. Run
 `tofu -chdir=envs/dev test`: it fails, because the dev test says dev has exactly one web server. That is the test doing its job.
@@ -163,7 +163,7 @@ A worked solution is in `solutions/09-environments/` at the top of your clone: t
 yours from `$LAB/../../solutions/09-environments/` (see the README there).
 
 ```sh
-cp -r $LAB/episodes/ep42/start/. .            # the practice start set: check.sh comes ready-made
+cp -r $LAB/episodes/ep44/start/. .            # the practice start set: check.sh comes ready-made
 ./check.sh                                    # the practice check: RESULT: PASS
 ./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
 tofu -chdir=envs/prod destroy                 # type yes: prod's network and two VMs
@@ -201,11 +201,11 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation: tofu test
 
 | Episode | Seen, not taught |
 |---|---|
-| 37 | `.terraform/environment`; `workspace_key_prefix`; the demo's `variables.tf` |
-| 38 | `modules/web_stack` (named); `verify.sh`; the two input rules of the module; `*.plan` in `.gitignore` |
-| 39 | the `variables` block of a test; `fake_key.pub`; `prod.tftest.hcl`; `unit.tftest.hcl` |
-| 40 | `sed` as a way to edit a file |
-| 41 | `integration.tftest.hcl` (read as a whole); `itest-` names |
+| 39 | `.terraform/environment`; `workspace_key_prefix`; the demo's `variables.tf` |
+| 40 | `modules/web_stack` (named); `verify.sh`; the two input rules of the module; `*.plan` in `.gitignore` |
+| 41 | the `variables` block of a test; `fake_key.pub`; `prod.tftest.hcl`; `unit.tftest.hcl` |
+| 42 | `sed` as a way to edit a file |
+| 43 | `integration.tftest.hcl` (read as a whole); `itest-` names |
 
 ### Lab shortcuts
 

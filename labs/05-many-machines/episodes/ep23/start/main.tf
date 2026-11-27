@@ -8,9 +8,9 @@
 # The VM disks: a thin 10 GiB layer on top of the read-only Ubuntu image, one for each
 # name.
 resource "libvirt_volume" "disk" {
-  for_each = var.web
-
-  name     = "${var.name}-${each.key}-disk.qcow2"
+  # TYPE HERE (2): for_each over the names, then the name with each.key
+  # shape: for_each = var.web, a blank line, then
+  # shape: name = "${var.name}-${each.key}-disk.qcow2"
   pool     = "default"
   capacity = 10 * 1024 * 1024 * 1024
   target   = { format = { type = "qcow2" } }
@@ -50,9 +50,9 @@ resource "libvirt_volume" "init" {
 
 # The virtual machines: 2 vCPU each, memory from the variable, all on our own network.
 resource "libvirt_domain" "web" {
-  for_each = var.web
-
-  name        = "${var.name}-${each.key}"
+  # TYPE HERE (2): for_each over the names, then the name with each.key
+  # shape: as in the volume above: for_each = var.web, then
+  # shape: name = "${var.name}-${each.key}" (the VM itself: no file ending)
   type        = "kvm"
   vcpu        = 2
   memory      = var.memory_mib
@@ -75,7 +75,8 @@ resource "libvirt_domain" "web" {
       {
         # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
         # libvirt only lets QEMU open disks it can see as files.
-        source = { file = { file = libvirt_volume.disk[each.key].path } }
+        # TYPE HERE (1): the file path of this VM's disk: the volume with the same key
+        # shape: source = { file = { file = libvirt_volume.disk[each.key].path } }
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
@@ -108,8 +109,8 @@ resource "libvirt_domain" "web" {
 # them. each.value is the whole VM, so each.value.name is its libvirt name (fleet-web-1,
 # ...).
 data "libvirt_domain_interface_addresses" "web" {
-  for_each = libvirt_domain.web
-
-  domain = each.value.name
+  # TYPE HERE (2): for_each over the VMs, then the VM's name
+  # shape: for_each = libvirt_domain.web (the VMs, not the names), then
+  # shape: domain = each.value.name
   source = "lease"
 }

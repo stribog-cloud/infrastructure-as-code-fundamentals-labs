@@ -8,21 +8,25 @@
 # A mock provider replaces libvirt for the whole file: nothing is sent to libvirt, every
 # attribute it would have filled in gets a made-up value. It checks the shape of what
 # the code asks for, not whether libvirt accepts it.
-mock_provider "libvirt" {}
+# TYPE HERE (1): the mock provider
+# shape: mock_provider "libvirt" {} (one line: the block is empty)
 
 # The lab's real public key is not needed (and may not exist, for example on a build
 # server): a fake one.
 variables {
-  ssh_public_key_file = "tests/fake_key.pub"
+  # TYPE HERE (2): the fake key
+  # values: ssh_public_key_file = "tests/fake_key.pub"
 }
 
 # command = plan works out what would be built and builds nothing.
 run "dev_has_one_web_server" {
-  command = plan
+  # TYPE HERE (3): a plan, not an apply
+  # values: command = plan
 
   assert {
-    condition     = keys(output.web_ips) == ["web-1"]
-    error_message = "dev must have exactly one web server, web-1"
+    # TYPE HERE (4): the check: exactly one web server, web-1
+    # shape: condition = keys(output.web_ips) == ["web-1"]
+    # shape: error_message = "<a sentence: dev must have exactly one web server>"
   }
 }
 

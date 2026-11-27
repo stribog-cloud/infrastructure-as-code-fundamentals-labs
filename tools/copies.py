@@ -8,7 +8,7 @@ Maintainer tool: a learner never runs it. Edit the source, then run this, never 
   tools/store/*.sh           -> every store/ folder (units 7 to 10, their episode sets,
                                 solutions). Lines between "# @if passphrase" and
                                 "# @else" or "# @end" are kept only in unit 7 (the
-                                encrypted state, episode 31); lines between "# @else"
+                                encrypted state, episode 33); lines between "# @else"
                                 and "# @end" only in the other units.
   tools/cleanup-shared.sh    -> the part of every labs/NN/cleanup.sh from "present() {"
                                 to its end line: the same in every unit.

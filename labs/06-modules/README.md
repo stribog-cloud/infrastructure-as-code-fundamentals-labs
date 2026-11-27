@@ -38,12 +38,12 @@ you start there.) The commands below run in your own folder.
 
 | Episode | Start set | You type |
 |---|---|---|
-| 25 | `ep25` | the module's input `name` and output `ip` (`modules/vm/`) |
-| 26 | `ep26` | the `module "web"` block in `main.tf` |
-| 27 | `ep27` | the first `moved` block |
-| 28 | `ep28` | the practice task; `check.sh` comes ready-made |
+| 27 | `ep27` | the module's input `name` and output `ip` (`modules/vm/`) |
+| 28 | `ep28` | the `module "web"` block in `main.tf` |
+| 29 | `ep29` | the first `moved` block |
+| 30 | `ep30` | the practice task; `check.sh` comes ready-made |
 
-The finished state is the same as `episodes/ep27/done/`, except that `moved.tf` is called
+The finished state is the same as `episodes/ep29/done/`, except that `moved.tf` is called
 `moved.tf.example` in this folder, so that you can read the plan without it first.
 `tests/skeleton.sh` proves that every start set plus its answers equals `done`.
 
@@ -70,19 +70,19 @@ source vm.sh
 ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. Episode 25: the module itself, in the same folder. Copy its start set
+# 2. Episode 27: the module itself, in the same folder. Copy its start set
 #    over the files (the root .tf files are the same flat code, the state stays), type
 #    into its two gaps (the input name, the output ip), delete the marker lines. Type
 #    them before the init below: with the output ip still empty, init stops at
 #    "Error: Missing required argument ... The argument "value" is required".
-cp -r $LAB/episodes/ep25/start/. .
+cp -r $LAB/episodes/ep27/start/. .
 tofu -chdir=modules/vm init -backend=false    # a module can be checked on its own
 tofu -chdir=modules/vm validate               # Success! The configuration is valid.
 
-# Episode 26: the call. Copy its start set (the module is finished in it), type the
+# Episode 28: the call. Copy its start set (the module is finished in it), type the
 # module "web" block into main.tf, delete the marker line. Type it first: with the block
 # still empty, validate says "The argument "source" is required" instead of the planned error.
-cp -r $LAB/episodes/ep26/start/. .
+cp -r $LAB/episodes/ep28/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
@@ -91,10 +91,10 @@ tofu test                                     # on your own: plan-only checks, n
 # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
 tofu plan
 
-# 3. Episode 27: tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
+# 3. Episode 29: tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
 #    left for you), type the first moved block, delete the marker line.
-cp -r $LAB/episodes/ep27/start/. .
-diff $LAB/episodes/ep27/done/moved.tf moved.tf   # no output: yours is the finished file
+cp -r $LAB/episodes/ep29/start/. .
+diff $LAB/episodes/ep29/done/moved.tf moved.tf   # no output: yours is the finished file
 # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
 tofu plan
 # type yes: the state is updated, no VM is touched
@@ -119,7 +119,7 @@ cd ..
 ```
 
 ```sh
-# 6. Episode 26 (the version range and the root pin): moving a pin on purpose. bump/ is a tiny folder that holds only a provider pin
+# 6. Episode 28 (the version range and the root pin): moving a pin on purpose. bump/ is a tiny folder that holds only a provider pin
 #    (0.9.8, one release behind the labs): nothing is built, only tofu init runs.
 cp -r $LAB/bump .
 cd bump
@@ -150,7 +150,7 @@ and names a tag in `?ref=`: the code then gets the module as it was at that tag,
 cannot reach it until the ref is changed on purpose. `pinned/main.tf` is such a source (`git::` says it is a git
 repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.0` is the tag).
 
-### Episode 28: the practice
+### Episode 30: the practice
 
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
@@ -197,9 +197,9 @@ below is asked in a quiz. Where to read more: [OpenTofu documentation: modules](
 
 | Episode | Seen, not taught |
 |---|---|
-| 25 | the module's `main.tf` (read as a `diff`); its `cloud-init.yaml` |
-| 26 | the `Module not installed` error (planned, named) |
-| 27 | the `pinned/` folder; `tofu state list` addresses; the lock-file diff (named in ep 26) |
+| 27 | the module's `main.tf` (read as a `diff`); its `cloud-init.yaml` |
+| 28 | the `Module not installed` error (planned, named) |
+| 29 | the `pinned/` folder; `tofu state list` addresses; the lock-file diff (named in ep 28) |
 
 ### Lab shortcuts
 

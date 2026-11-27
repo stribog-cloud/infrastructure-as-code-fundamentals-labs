@@ -2,7 +2,7 @@
 # the values in dev.auto.tfvars; everything the environments share is in
 # modules/web_stack (and modules/vm under it). Compare with envs/prod/main.tf.
 terraform {
-  required_version = ">= 1.13"
+  required_version = "1.13.10"
 
   required_providers {
     libvirt = {

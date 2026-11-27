@@ -3,7 +3,9 @@
 # default storage pool, and start its default network. Safe to run again.
 # After it finishes, log out and back in so the new groups apply.
 set -euo pipefail
-OPENTOFU_VERSION=${OPENTOFU_VERSION:-1.13.10}   # locked 2026-11-26; empty = latest
+# Locked 2026-11-26. The labs require exactly this version (required_version in
+# versions.tf), so change it here and in every versions.tf together.
+OPENTOFU_VERSION=${OPENTOFU_VERSION:-1.13.10}
 
 # OpenTofu: the project's own installer script, deb method.
 curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o /tmp/install-opentofu.sh

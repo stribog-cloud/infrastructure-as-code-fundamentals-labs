@@ -87,7 +87,8 @@ resource "terraform_data" "wait_for_ip" {
   triggers_replace = [libvirt_domain.web.id, libvirt_domain.web.memory, libvirt_domain.web.vcpu]
 
   provisioner "local-exec" {
-    command = "timeout 120 sh -c 'until virsh -c qemu:///system domifaddr ${libvirt_domain.web.name} --source lease | grep -q ipv4; do sleep 2; done'"
+    # wait-for-ip.sh (in this folder) polls libvirt until the VM has an address.
+    command = "./wait-for-ip.sh ${libvirt_domain.web.name}"
   }
 }
 

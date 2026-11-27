@@ -5,6 +5,14 @@ it after it booted. Here **Packer** builds a **golden image** once: the cloud im
 starts from that image: the VM module's input `base_image` points at it. Ansible still puts the page in place, and finds
 nginx already installed. Everything this lab creates is named `golden-*`; the network is `10.20.8.0/24`.
 
+**Episodes, skeletons and restart points.** `episodes/ep30/`, `ep31/` and `ep32/` each hold the episode's
+`start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type` that you replace by your own
+lines; ready-made files next to them), `answers/` (the typed lines for every gap, in order) and `done/` (the finished
+files). Start an episode with `cp -r episodes/ep30/start/. .`, type into the gaps, delete each marker line, and compare
+with `diff episodes/ep30/done/packer/ubuntu.pkr.hcl packer/ubuntu.pkr.hcl` (only what you typed wrong shows). Stuck at
+episode 30, 31 or 32: copy its `start/` set again. The folder you cloned is the finished state, equal to the last
+`done/` sets. `tests/skeleton.sh` proves that every skeleton plus its answers equals `done`.
+
 What changed from unit 7: `packer/` (the Packer template, see `packer/README.md`), `timing/` and `time-to-page.sh` (the
 timed comparison) are new; `base_image` now defaults to the golden image `golden-ubuntu-26.04-v1.qcow2`; a new
 variable `cloud_init_file` (used only by the timing); `backend.tf` is in place from the start, with this unit's own key
@@ -24,17 +32,27 @@ the store), 15 GiB free under `/var/lib/libvirt` and in this folder (two images 
 seed disk), and `10.20.8.0/24` free: `ip -4 route` must not show `10.20.8.0`.
 
 ```sh
+# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
-# 1. Packer and the image (see packer/README.md for every line).
-# Packer v1.16.3, and OK: you can use /dev/kvm
-(cd packer && bash install-packer.sh)
+# 1. Packer and the image (see packer/README.md for every line). setup/02-install.sh
+#    installed Packer 1.16.3 and held it: check it, and check that you may use /dev/kvm.
+packer version                                # Packer v1.16.3
+test -r /dev/kvm && test -w /dev/kvm && echo "OK: you can use /dev/kvm"
+# only if one of those fails: bash packer/install-packer.sh installs Packer and checks /dev/kvm
+# Episode 30: the start set (the template with the source left for you to type).
+cp -r episodes/ep30/start/. .
 cd packer
+# LAB SHORTCUT: no passphrase on the build key, so the build never stops to ask.
 ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .                                 # the QEMU plugin, version 1.1.8
 packer validate -var version=1 .              # The configuration is valid.
+# Episode 31: the start set (the build block with its first provisioner left for you).
+cd .. && cp -r episodes/ep31/start/. . && cd packer
 # about a minute: boot, Waiting for SSH, nginx, clean, shut down
 packer build -var version=1 .
+# planned error: a version is never overwritten; output-1 exists, so Packer refuses
+packer build -var version=1 .                 # fix: a new version, -var version=2
 qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
 cd ..
@@ -56,7 +74,8 @@ tofu apply -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yam
 ./time-to-page.sh $(tofu output -json web_ips | jq -r '.["web-1"]')
 tofu destroy -var 'web=["web-1"]' -var cloud_init_file=timing/cloud-init-baked.yaml
 
-# 4. The fleet from the golden image.
+# 4. The fleet from the golden image. Episode 32 types nothing; its start set is the
+#    OpenTofu code of this folder, ready-made, for a restart: cp -r episodes/ep32/start/. .
 # type yes: Plan: 11 to add; the disks start from golden-ubuntu-26.04-v1.qcow2
 tofu apply
 tofu output -raw ansible_inventory > ansible/inventory.ini
@@ -69,14 +88,17 @@ Do each timing path a few times, and say the numbers you got. The gain depends o
 image path downloads nginx on every boot). The golden image's other gains do not depend on it: no download at boot,
 and every VM starts from the same tested bits.
 
-The practice task: build version 2 of the image with one extra package, `tree`, next to nginx. Add it to the
-`apt-get install` line in `packer/ubuntu.pkr.hcl`, build with `-var version=2`, copy it as for v1, change the default of
+The practice task: build version 2 of the image with one extra package, `tree`, next to nginx, and a file in the image
+that says which version it is. Add `tree` to the `apt-get install` line in `packer/ubuntu.pkr.hcl`, and add a line to the
+provisioner's `inline` list that writes `golden-` and the version into `/etc/golden-release` (Packer's own variable is
+`var.version`), build with `-var version=2`, copy it as for v1, change the default of
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
 A worked solution is in `solutions/08-golden-images/` at the top of this repo: try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
+./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2 \
@@ -89,6 +111,40 @@ virsh -c qemu:///system list --all            # no golden-* VMs
 virsh -c qemu:///system vol-list default
 virsh -c qemu:///system net-list --all        # no golden-net
 ```
+
+Images age (packages get updates, the base image gets a new release), so a real team rebuilds its image on a schedule
+and gives every build a new version.
+
+**Stuck for 15 minutes on the practice?** Open hint 1 (`./check.sh --hint 1`, or `solutions/08-golden-images/HINTS.md`);
+open hint 2 and then hint 3 only if you are still stuck. `check.sh` prints one `hint:` line under every check that fails,
+saying what it tested.
+
+**Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or `./cleanup.sh --yes`):
+destroys what OpenTofu knows (after loading `store/.env`), removes every `golden-*` object that is still left in libvirt,
+the image files `/var/lib/libvirt/images/golden-ubuntu-26.04-v*.qcow2`, `packer/output-*` and `ansible/inventory.ini`,
+refreshes the default pool, and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
+store and its data.
+
+**Serial console.** Every VM has one: `virsh -c qemu:///system console golden-web-1` shows the boot and the login
+prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh does not answer.
+
+**When the build waits for ssh.** If `packer build` stops at `Waiting for SSH to become available...` and then times
+out, the build machine never created its `packer` user: the seed disk (`cd_label` and `cd_content`) is missing or wrong.
+`-var ssh_timeout=60s` makes the wait short while you test.
+
+### Lab shortcuts
+
+Things this lab does to stay short and repeatable, which you should not copy to real servers:
+
+| Shortcut | Where | The real way |
+|---|---|---|
+| passwordless `sudo` for the `learner` user | `cloud-init.yaml`, `timing/` | a password, or `sudo` limited to named commands |
+| passwordless `sudo` for the `packer` build user, until the build ends | `packer/seed-user-data.pkrtpl`, the shutdown command | the same removal at the end, and a key that is not reused |
+| host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
+| keys without a passphrase | `ssh-keygen -N ''` above | a passphrase and an agent |
+| the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf` | an encrypted, versioned bucket over `https` |
+
+`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Every terminal that runs `tofu` needs `source store/.env` first. `store/start.sh` in this folder makes this folder's own
 `store/.env`: unit 7's folder keeps its own copy, and only the keys in the newest one work after a restart.

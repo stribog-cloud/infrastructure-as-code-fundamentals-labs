@@ -13,6 +13,8 @@ terraform {
 
     # How to reach the store: the address of the lab's store, not Amazon's. S3 always
     # names a region; this store accepts any.
+    # LAB SHORTCUT: plain http on this computer only, throwaway keys, no encryption or
+    # versioning. A real store is encrypted, versioned and reached over https.
     endpoints = { s3 = "http://127.0.0.1:7070" }
     region    = "us-east-1"
 

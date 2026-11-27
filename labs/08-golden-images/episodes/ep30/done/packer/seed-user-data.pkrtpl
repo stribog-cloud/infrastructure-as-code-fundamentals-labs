@@ -1,0 +1,13 @@
+#cloud-config
+# The first-boot settings of the build machine: one user for Packer, with the throwaway
+# key.
+users:
+  - name: packer
+    shell: /bin/bash
+    # LAB SHORTCUT: passwordless sudo for the build user, until the build ends: the
+    # shutdown command in ubuntu.pkr.hcl removes the user and this rule. A real build
+    # user is removed the same way, and its key is not reused.
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${pubkey}

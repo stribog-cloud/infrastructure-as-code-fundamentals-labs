@@ -1,0 +1,4 @@
+# v2 built with the release line and copied into the images folder, but base_image
+# still names v1: the fleet is not moved.
+(cd packer && packer build -var version=2 . >/dev/null)
+sudo install -m 0644 packer/output-2/golden-ubuntu-26.04-v2.qcow2 /var/lib/libvirt/images/

@@ -7,9 +7,7 @@
 # -filter=tests/integration.tftest.hcl
 
 # The real provider, not a mock: the same address the environments use.
-provider "libvirt" {
-  uri = "qemu:///system"
-}
+# TYPE HERE (1): the real provider block
 
 # Names that cannot clash with an environment: itest-... and its own subnet,
 # 10.20.99.0/24.
@@ -25,12 +23,9 @@ variables {
 
 # command = apply really builds it (it is the default; written out so you can see it).
 run "the_vm_gets_an_address_in_its_subnet" {
-  command = apply
+  # TYPE HERE (2): command = apply
 
-  assert {
-    condition     = startswith(output.web_ips["web-1"], "10.20.99.")
-    error_message = "web-1 must be in 10.20.99.0/24; it got ${output.web_ips["web-1"]}"
-  }
+  # TYPE HERE (3): the first assertion: the address starts with 10.20.99.
 
   assert {
     condition     = output.network_name == "itest-net"

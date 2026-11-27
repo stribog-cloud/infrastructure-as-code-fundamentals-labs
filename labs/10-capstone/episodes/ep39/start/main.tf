@@ -1,5 +1,6 @@
-# The capstone: four machines from one module (modules/vm, unit 6), on two networks
-# (network.tf).
+# The capstone: machines from one module (modules/vm, unit 6), on two networks
+# (network.tf). This is the first state: the web servers only; episode 39 adds the
+# load balancer and the database.
 #   lb      the load balancer: nginx, on both networks. The only machine you reach from
 #           outside.
 #   web-1   the web servers: nginx with a page, on the back network only.
@@ -16,14 +17,8 @@ locals {
 
   # The two networks, as the module wants them: a name and an address range (and, where
   # needed, a fixed MAC).
-  front = { name = libvirt_network.front.name, cidr = local.front_cidr }
-  back  = { name = libvirt_network.back.name, cidr = local.back_cidr }
+  # TYPE HERE (1): the two networks for the module
 }
-
-# The load balancer: two network cards. The first is on the front network, with the MAC
-# of the reservation; the second on the back network, where the web servers are. merge()
-# adds the mac to the front network's entry.
-# TYPE HERE (1): the load balancer: two network cards, front first
 
 # The web servers: one module copy for each name in var.web (as in unit 5), on the back
 # network only.
@@ -36,17 +31,4 @@ module "web" {
   user_data  = local.user_data
   base_image = var.base_image
   memory_mib = var.memory_mib
-}
-
-# The database: on the back network only, with the MAC of its reservation, and more
-# memory.
-module "db" {
-  source = "./modules/vm"
-
-  # TYPE HERE (2): the database: name, host name, network
-
-  user_data  = local.user_data
-  base_image = var.base_image
-
-  # TYPE HERE (3): the database memory
 }

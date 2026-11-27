@@ -1,15 +1,2 @@
-module "lb" {
-  source     = "./modules/vm"
-  name       = "${var.name}-lb"
-  hostname   = "lb"
-  networks   = [merge(local.front, { mac = var.lb_mac }), local.back]
-  user_data  = local.user_data
-  base_image = var.base_image
-  memory_mib = var.memory_mib
-}
-@@
-  name     = "${var.name}-db"
-  hostname = "db"
-  networks = [merge(local.back, { mac = var.db_mac })]
-@@
-  memory_mib = var.db_memory_mib
+  front = { name = libvirt_network.front.name, cidr = local.front_cidr }
+  back  = { name = libvirt_network.back.name, cidr = local.back_cidr }

@@ -26,7 +26,8 @@ Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top 
 section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
 or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
 (`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
-and delete the marker and the hints. To find a slip,
+and delete the marker and the hints. Fill every gap of a file before you run `tofu init`,
+`validate` or `plan`: a block left empty is refused (TROUBLESHOOTING section 9). To find a slip,
 compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder

@@ -12,7 +12,8 @@ Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top 
 section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
 or a slow start causes. A gap holds a `TYPE HERE` line and, under it, hint lines
 (`names:`, `values:`, `shape:`, `text:`, `hint:`) with the exact names and values you cannot work out alone: type the lines in their place
-and delete the marker and the hints. To find a slip,
+and delete the marker and the hints. Fill every gap of a file before you run `tofu init`,
+`validate` or `plan`: a block left empty is refused (TROUBLESHOOTING section 9). To find a slip,
 compare with the finished file: `diff $LAB/episodes/epNN/done/FILE FILE`.
 
 ## Follow the episodes in your own folder
@@ -71,13 +72,16 @@ vm uptime -s                                  # when web-1 booted: remember this
 
 # 2. Episode 25: the module itself, in the same folder. Copy its start set
 #    over the files (the root .tf files are the same flat code, the state stays), type
-#    into its two gaps (the input name, the output ip), delete the marker lines.
+#    into its two gaps (the input name, the output ip), delete the marker lines. Type
+#    them before the init below: with the output ip still empty, init stops at
+#    "Error: Missing required argument ... The argument "value" is required".
 cp -r $LAB/episodes/ep25/start/. .
 tofu -chdir=modules/vm init -backend=false    # a module can be checked on its own
 tofu -chdir=modules/vm validate               # Success! The configuration is valid.
 
 # Episode 26: the call. Copy its start set (the module is finished in it), type the
-# module "web" block into main.tf, delete the marker line.
+# module "web" block into main.tf, delete the marker line. Type it first: with the block
+# still empty, validate says "The argument "source" is required" instead of the planned error.
 cp -r $LAB/episodes/ep26/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too

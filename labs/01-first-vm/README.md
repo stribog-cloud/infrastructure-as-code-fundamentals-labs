@@ -69,7 +69,10 @@ destroy runs backwards. These references are the arrows of the dependency graph:
 
 ```sh
 # after tofu init: one line for every arrow; "A -> B" means B is built before A
-tofu graph | grep -- '->'
+# (the sed only makes the lines shorter: it takes out the [root] and (expand) noise)
+tofu graph | grep -- '->' |
+  sed -E 's/\[root\] //g; s/ \((expand|close)[^)]*\)//g; s/"//g; s/^[[:space:]]+//' |
+  sort
 ```
 
 When one resource needs another but never mentions it (a rule that must exist before a

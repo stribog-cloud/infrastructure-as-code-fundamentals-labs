@@ -74,7 +74,8 @@ echo "     store folders you named"
 # the exact places remove.sh deletes, read from the store's own settings file
 store_data=$(sed -n 's/^STORE_DATA=//p' "$here/labs/10-capstone/store/lib.sh")
 store_conf=$(sed -n 's/^STORE_CONF=//p' "$here/labs/10-capstone/store/lib.sh")
-store_conf=${store_conf//\$\{STORE_NAME\}/$(sed -n 's/^STORE_NAME=//p' "$here/labs/10-capstone/store/lib.sh")}
+store_name=$(sed -n 's/^STORE_NAME=//p' "$here/labs/10-capstone/store/lib.sh")
+store_conf=${store_conf//\$\{STORE_NAME\}/$store_name}
 echo "       the data folder $store_data (every object in the store, with rm -rf),"
 echo "       the settings file $store_conf and the package versitygw"
 if [ "${#store_dirs[@]}" -gt 0 ]; then

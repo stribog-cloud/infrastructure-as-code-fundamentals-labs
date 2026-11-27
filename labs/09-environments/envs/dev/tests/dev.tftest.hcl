@@ -16,8 +16,9 @@ variables {
   ssh_public_key_file = "tests/fake_key.pub"
 }
 
+# command = plan works out what would be built and builds nothing.
 run "dev_has_one_web_server" {
-  command = plan # work out what would be built; build nothing
+  command = plan
 
   assert {
     condition     = keys(output.web_ips) == ["web-1"]

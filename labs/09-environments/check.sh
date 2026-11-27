@@ -1,24 +1,36 @@
 #!/usr/bin/env bash
-# Usage: ./check.sh   The unit 9 practice check. Run it in this folder after the
-# practice task is done. Read-only: it creates and changes nothing (it reads the files,
-# runs the mocked tests, asks libvirt, the store and the VMs, and makes plans). Prints
-# PASS or FAIL for each check, then RESULT. The practice task: QA needs a second web
-# server in dev. In envs/dev/dev.auto.tfvars add "web-2" to web. Run tofu test in
-# envs/dev: the dev test fails, because it says dev has exactly one web server. That is
-# the test doing its job: the change is deliberate, so change the test to say two (the
-# run dev_has_one_web_server in envs/dev/tests/dev.tftest.hcl). Run tofu test again (it
-# passes), apply dev, and leave prod alone: prod must not change.
+# Usage: ./check.sh           The unit 9 practice check. Run it in this folder after the
+#        ./check.sh --hint N  practice task is done. --hint 1, 2 or 3 prints that hint
+#                             from solutions/09-environments/HINTS.md (one at a time).
+# Read-only on your folder: it creates and changes nothing here (it reads the files,
+# runs the mocked tests, asks libvirt, the store and the VMs, and makes plans; one check
+# works on a throwaway copy under /tmp, removed at the end). Prints PASS or FAIL for
+# each check, a "hint:" line under each FAIL, then RESULT. The practice task: QA needs a
+# second web server in dev. In envs/dev/dev.auto.tfvars add "web-2" to web. Run tofu
+# test in envs/dev: the dev test fails, because it says dev has exactly one web
+# server. That is the test doing its job: the change is deliberate, so change the test
+# to say two (the run dev_has_one_web_server in envs/dev/tests/dev.tftest.hcl). Run
+# tofu test again (it passes), apply dev, and leave prod alone: prod must not change.
+# Last, add one more run to the dev test that asserts dev's subnet starts with
+# 10.20.9. : a run that can fail.
 set -uo pipefail
 cd "$(dirname "$0")"        # vm.sh, lab_key, envs/ and store/ live in this folder
+
+if [ "${1:-}" = "--hint" ]; then
+  f=../../solutions/09-environments/HINTS.md
+  [ -f "$f" ] || { echo "HINTS.md is not at $f"; exit 2; }
+  awk -v n="${2:-1}" '$0 == "## Hint " n {p=1; next} /^## /{p=0} p && NF' "$f"
+  exit 0
+fi
 source ./vm.sh              # defines vm(): ssh to a VM, by environment and name
 [ -f store/.env ] && source store/.env    # the store's keys, for tofu (never printed)
 fail=0
 virsh() { command virsh -c qemu:///system "$@"; }
 
-check() { # check <label> <command...>
-  local label=$1; shift
-  if out=$("$@" 2>&1); then echo "PASS  $label"
-  else echo "FAIL  $label"; echo "$out" | head -n 3 | sed 's/^/      /'; fail=1; fi
+check() { # check <label> <hint> <command...>
+  local label=$1 hint=$2; shift 2
+  if "$@" >/dev/null 2>&1; then echo "PASS  $label"
+  else echo "FAIL  $label"; echo "hint: $hint"; fail=1; fi
 }
 
 tfvars_has_two() {
@@ -62,16 +74,75 @@ two_keys() {
     store/ls.sh | grep -qE ' unit9/prod/terraform.tfstate$'
 }
 
-check "envs/dev/dev.auto.tfvars: web is web-1 and web-2"       tfvars_has_two
-check "dev test: says dev has web-1 and web-2"                  dev_test_says_two
-check "tofu test passes in envs/dev"                            tests_pass dev
-check "tofu test passes in envs/prod"                           tests_pass prod
-check "virsh: dev-web-1 and dev-web-2 are running"              dev_vms
+# The new run must be able to fail. In a throwaway copy of dev, only the runs that look
+# at the subnet are kept (the old exact-subnet run is dropped) and the subnet is
+# changed.
+# The test must pass before the change and fail after it: a run with
+# "condition = true" would not fail, and with no new run nothing is left to fail.
+keep_subnet_runs() { # keep_subnet_runs <test file>
+  python3 -I - "$1" <<'PYEND'
+import re, sys
+
+path = sys.argv[1]
+text = open(path).read()
+pattern = re.compile(r'^run "([^"]+)" \{.*?^\}\n', re.M | re.S)
+head = text[:pattern.search(text).start()]
+keep = [m.group(0) for m in pattern.finditer(text)
+        if "subnet" in m.group(0) and m.group(1) != "dev_has_its_own_subnet"]
+if not keep:
+    sys.exit(1)
+open(path, "w").write(head + "\n".join(keep))
+PYEND
+}
+subnet_run_can_fail() {
+  local t rc
+  t=$(mktemp -d /tmp/check9.XXXXXX)
+  mkdir -p "$t/envs"
+  cp -r envs/dev "$t/envs/dev"; cp -r modules "$t/modules"
+  rm -rf "$t/envs/dev/.terraform" "$t/envs/dev/backend.tf"
+  keep_subnet_runs "$t/envs/dev/tests/dev.tftest.hcl" || { rm -rf "$t"; return 1; }
+  (cd "$t/envs/dev" && tofu init -input=false >/dev/null 2>&1 &&
+    tofu test >/dev/null 2>&1 &&
+    sed -i 's|^subnet .*|subnet     = "10.20.8.0/24"|' dev.auto.tfvars &&
+    ! tofu test >/dev/null 2>&1)
+  rc=$?
+  rm -rf "$t"
+  return $rc
+}
+
+check "envs/dev/dev.auto.tfvars: web is web-1 and web-2" \
+  "tested: web in dev.auto.tfvars holds web-1 and web-2; read that file" \
+  tfvars_has_two
+check "dev test: says dev has web-1 and web-2" \
+  "tested: dev.tftest.hcl says web-2 or == 2; read the run dev_has_one_web_server" \
+  dev_test_says_two
+check "tofu test passes in envs/dev" \
+  "tested: tofu test passes in envs/dev; run it and read the message" \
+  tests_pass dev
+check "tofu test passes in envs/prod" \
+  "tested: tofu test passes in envs/prod; run it and read the message" \
+  tests_pass prod
+check "virsh: dev-web-1 and dev-web-2 are running" \
+  "tested: dev-web-1 and dev-web-2 are running; apply dev after the test passes" \
+  dev_vms
 wait_ssh
-check "both dev pages say hello (from outside)"                 pages
-check "tofu plan in envs/dev: No changes"                       no_changes dev
-check "prod is untouched: web-1 and web-2, plan: No changes"    prod_untouched
-check "tofu plan in envs/prod: No changes"                      no_changes prod
-check "the store holds the state of both environments"          two_keys
+check "both dev pages say hello (from outside)" \
+  "tested: both dev pages say hello; cloud-init needs a minute, ask with curl" \
+  pages
+check "tofu plan in envs/dev: No changes" \
+  "tested: tofu -chdir=envs/dev plan exits 0; run it and read what is left" \
+  no_changes dev
+check "prod is untouched: web-1 and web-2, plan: No changes" \
+  "tested: prod still has web-1 and web-2 and its prod.auto.tfvars is unchanged" \
+  prod_untouched
+check "tofu plan in envs/prod: No changes" \
+  "tested: tofu -chdir=envs/prod plan exits 0; prod must not change" \
+  no_changes prod
+check "the store holds the state of both environments" \
+  "tested: store/ls.sh lists unit9/dev/ and unit9/prod/ state objects" \
+  two_keys
+check "dev test: a new run on the subnet that can fail" \
+  "tested: dev on another subnet must fail tofu test; read dev.tftest.hcl" \
+  subnet_run_can_fail
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

@@ -23,8 +23,9 @@ variables {
   ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForTestsOnly tests-only"
 }
 
+# command = apply really builds it (it is the default; written out so you can see it).
 run "the_vm_gets_an_address_in_its_subnet" {
-  command = apply # really build it (the default; written out so you can see it)
+  command = apply
 
   assert {
     condition     = startswith(output.web_ips["web-1"], "10.20.99.")

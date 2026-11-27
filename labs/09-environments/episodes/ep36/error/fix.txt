@@ -1,0 +1,1 @@
+sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' modules/web_stack/main.tf

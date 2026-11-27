@@ -48,12 +48,12 @@ resource "libvirt_network" "back" {
   # TYPE HERE (2): the DNS domain of the back network
 
   ips = [{
-    # TYPE HERE (3): the address of the host on the back network and its prefix
+    # TYPE HERE (3): the host address and prefix
 
     dhcp = {
       # TYPE HERE (4): the DHCP range: start and end
 
-      # TYPE HERE (5): the reservation for the database (no forward line anywhere)
+      # TYPE HERE (5): the reservation for the database
     }
   }]
 }

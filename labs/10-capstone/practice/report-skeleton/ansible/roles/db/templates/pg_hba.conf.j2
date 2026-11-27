@@ -5,6 +5,6 @@
 local   all       postgres                   peer
 local   all       all                        peer
 host    all       all       127.0.0.1/32     scram-sha-256
-# TYPE HERE (1): the loop: the web servers and the reporting group
+# TYPE HERE (1): the loop over the hosts
 host    app       app       {{ hostvars[host].ansible_host }}/32   scram-sha-256
 {% endfor %}

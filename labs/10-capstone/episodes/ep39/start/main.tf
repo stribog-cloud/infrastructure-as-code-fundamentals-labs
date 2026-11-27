@@ -43,7 +43,7 @@ module "web" {
 module "db" {
   source = "./modules/vm"
 
-  # TYPE HERE (2): the database: name, host name, and its one network with its reservation
+  # TYPE HERE (2): the database: name, host name, network
 
   user_data  = local.user_data
   base_image = var.base_image

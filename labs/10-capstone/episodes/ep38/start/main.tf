@@ -17,7 +17,7 @@ locals {
 
   # The two networks, as the module wants them: a name and an address range (and, where
   # needed, a fixed MAC).
-  # TYPE HERE (1): the two networks as the module wants them: front and back
+  # TYPE HERE (1): the two networks for the module
 }
 
 # The web servers: one module copy for each name in var.web (as in unit 5), on the back

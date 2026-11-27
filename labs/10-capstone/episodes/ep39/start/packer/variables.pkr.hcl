@@ -32,5 +32,11 @@ variable "cloud_image" {
 variable "cloud_image_checksum" {
   description = "Ubuntu's checksum list; Packer finds the line for the image file"
   type        = string
-  default     = "file:https://cloud-images.ubuntu.com/releases/26.04/release-20261108/SHA256SUMS"
+
+  # a dated release folder, not the moving "release/" folder (setup/03-ubuntu-image.sh)
+  default = join("/", [
+    "file:https://cloud-images.ubuntu.com/releases/26.04",
+    "release-20261108",
+    "SHA256SUMS",
+  ])
 }

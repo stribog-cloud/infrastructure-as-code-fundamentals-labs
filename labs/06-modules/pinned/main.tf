@@ -6,7 +6,7 @@
 # repository". This folder only downloads and checks the module: tofu init, then tofu
 # validate. Nothing is planned or built.
 module "web" {
-  source = "git::https://github.com/OWNER-TBD/infrastructure-as-code-fundamentals-labs.git//labs/06-modules/modules/vm?ref=vm-v1.0.0"
+  source = "git::https://github.com/stribog-cloud/infrastructure-as-code-fundamentals-labs.git//labs/06-modules/modules/vm?ref=vm-v1.0.0"
 
   name       = "pinned-web"
   hostname   = "web"

@@ -20,9 +20,11 @@ tf_destroy() {   # best effort: a half-built lab may not destroy cleanly
   [ -f terraform.tfstate ] || return 0
   tofu init -input=false -no-color > /dev/null 2>&1 || true
   # a rule of the variable web may refuse the file's names: destroy needs the state
-  tofu destroy -auto-approve -input=false -no-color 2>&1 | tail -n 3 ||
-    tofu destroy -auto-approve -input=false -no-color -var 'web=["web-1"]' 2>&1 |
-      tail -n 3 || true
+  local n
+  for n in '' '-var web=["web-1"]' '-var web=["app-1"]'; do
+    # shellcheck disable=SC2086
+    tofu destroy -auto-approve -input=false -no-color $n 2>&1 | tail -n 3 && return 0
+  done
 }
 vols_of() { # the volumes of pool $1 whose names start with the prefix
   $v vol-list "$1" 2> /dev/null | awk 'NR>2 {print $1}' | grep "^$prefix" || true

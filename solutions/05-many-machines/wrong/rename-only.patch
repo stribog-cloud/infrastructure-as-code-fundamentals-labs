@@ -1,7 +1,6 @@
 --- a/fleet.auto.tfvars
 +++ b/fleet.auto.tfvars
-@@ -1,2 +1 @@
--# Read by every plan and apply, without a flag. -var on the command line wins.
+@@ -1 +1 @@
 -web = ["web-1", "web-2"]
 +web = ["app-1", "app-2", "app-3"]
 --- a/variables.tf

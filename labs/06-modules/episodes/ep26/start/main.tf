@@ -15,14 +15,4 @@ locals {
 # the variables of modules/vm/variables.tf; memory_mib is given, vcpu and disk_gib keep
 # their defaults. The copy for "web-2" is called module.web["web-2"]; its domain is
 # module.web["web-2"].libvirt_domain.this
-module "web" {
-  source   = "./modules/vm"
-  for_each = var.web
-
-  name       = "${var.name}-${each.key}"
-  hostname   = each.key
-  network    = libvirt_network.lab.name
-  user_data  = local.user_data
-  base_image = var.base_image
-  memory_mib = var.memory_mib
-}
+# TYPE HERE (1): the module block, 10 lines

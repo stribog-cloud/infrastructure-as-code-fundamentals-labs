@@ -1,2 +1,2 @@
 #-- gap 1
-<p>Configured by Ansible</p>
+<h1>Hello from {{ inventory_hostname }}</h1>

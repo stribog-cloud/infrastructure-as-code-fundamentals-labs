@@ -59,16 +59,16 @@ build (`release-20261108`) and checks its SHA256, not whatever Ubuntu publishes 
 | `labs/06-modules` | 6, Modules | The VM blocks packaged once as a module, used for every machine: unit 5's running VMs moved into it with `moved` blocks (the plan changes nothing), the module taken from git at a tag, one more machine added from it, then destroyed |
 | `labs/07-state` | 7, State | The state moved from a local file to a bucket in an S3-compatible store on your machine (the store is set up by `store/start.sh`), the state encrypted by OpenTofu itself with a passphrase, a VM shut down behind OpenTofu's back found by a plan and repaired, a second run refused while the first holds the lock, then destroyed |
 | `labs/08-golden-images` | 8, Golden images | A golden image built with Packer (nginx baked in), the fleet started from it with the state in the store, timed against the plain cloud image, then version 2 of the image built and the fleet moved to it, then destroyed |
-| `labs/09-environments` | 9, Environments and testing | A workspaces demo (episode 34: one empty network per workspace, its own state key), then the same code builds two environments, dev (one small web server) and prod (two bigger ones), each with its own state key in the store, its own network and its own sizes; `tofu test` checks both environments' settings with a mock provider, a deliberate failure is read and fixed, one apply test builds a VM for real and destroys it again, a second dev server is added after its test is changed on purpose, then both environments are destroyed |
+| `labs/09-environments` | 9, Environments and testing | A workspaces demo (episode 37: one empty network per workspace, its own state key), then the same code builds two environments, dev (one small web server) and prod (two bigger ones), each with its own state key in the store, its own network and its own sizes; `tofu test` checks both environments' settings with a mock provider, a deliberate failure is read and fixed, one apply test builds a VM for real and destroys it again, a second dev server is added after its test is changed on purpose, then both environments are destroyed |
 | `labs/10-capstone` | 10, Capstone | A load balancer, two web servers and a database (PostgreSQL) on a front NAT network and an isolated back network, built from the course's VM module and a golden image, configured by three Ansible roles; `check.sh` (the final assessment) proves the load balancer alternates between the web servers, the web servers reach the database by name and the load balancer is refused; then destroyed |
 
 Every object a lab creates carries the lab's name as a prefix, and `tofu destroy` removes all of it.
 
 ## Episodes and units
 
-The episodes are numbered 00 to 42. Unit 1 is episodes 00 to 11 (setup and the first VM), unit 2 is 12 to 14, unit 3 is
-15 to 17, unit 4 is 18 to 20, unit 5 is 21 to 23, unit 6 is 24 to 26, unit 7 is 27 to 29, unit 8 is 30 to 33,
-unit 9 is 34 to 38 and unit 10 is 39 to 42. In each lab folder `episodes/epNN/` holds the start set for an episode
+The episodes are numbered 00 to 47. Unit 1 is episodes 00 to 11 (setup and the first VM), unit 2 is 12 to 14, unit 3 is
+15 to 17, unit 4 is 18 to 21, unit 5 is 22 to 24, unit 6 is 25 to 28, unit 7 is 29 to 32, unit 8 is 33 to 36,
+unit 9 is 37 to 42 and unit 10 is 43 to 47. In each lab folder `episodes/epNN/` holds the start set for an episode
 (what the episode starts from), and `README.md` says what you type.
 
 ## Worked solutions

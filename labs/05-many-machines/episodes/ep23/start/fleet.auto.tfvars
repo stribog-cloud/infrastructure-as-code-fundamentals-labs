@@ -1,1 +1,1 @@
-web = ["web-1", "web-2"]
+# TYPE HERE (1): the set of names

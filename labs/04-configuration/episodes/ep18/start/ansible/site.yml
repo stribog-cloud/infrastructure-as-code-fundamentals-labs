@@ -1,2 +1,0 @@
-# The playbook: which roles run on which machines.
-# TYPE HERE (5): the play: name, hosts, become, roles, the nginx role

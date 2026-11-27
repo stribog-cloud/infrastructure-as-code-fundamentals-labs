@@ -137,7 +137,7 @@ for ep in $eps; do
     fi
   fi
 done
-# the practice skeleton (episode 20): its gaps plus the shipped answers equal the
+# the practice skeleton (episode 21): its gaps plus the shipped answers equal the
 # shipped worked solution, and the answers are a short job
 sol=$unit/../../solutions/04-configuration
 rm -rf "$work/prac"

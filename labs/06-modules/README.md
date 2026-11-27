@@ -33,11 +33,12 @@ you start there.) The commands below run in your own folder.
 
 | Episode | Start set | You type |
 |---|---|---|
-| 24 | `ep24` | the input `name`, the output `ip`, the `module "web"` block |
-| 25 | `ep25` | the first `moved` block |
-| 26 | `ep26` | the practice task; `check.sh` comes ready-made |
+| 25 | `ep25` | the module's input `name` and output `ip` (`modules/vm/`) |
+| 26 | `ep26` | the `module "web"` block in `main.tf` |
+| 27 | `ep27` | the first `moved` block |
+| 28 | `ep28` | the practice task; `check.sh` comes ready-made |
 
-The finished state is the same as `episodes/ep25/done/`, except that `moved.tf` is called
+The finished state is the same as `episodes/ep27/done/`, except that `moved.tf` is called
 `moved.tf.example` in this folder, so that you can read the plan without it first.
 `tests/skeleton.sh` proves that every start set plus its answers equals `done`.
 
@@ -64,10 +65,16 @@ source vm.sh
 ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. The refactor, in the same folder. Episode 24: the module. Copy its start set over
-#    the files (the .tf files are replaced, the state stays), type into its three gaps
-#    (the input name, the output ip, the module "web" block), delete the marker lines.
-cp -r $LAB/episodes/ep24/start/. .
+# 2. The refactor, in the same folder. Episode 25: the module itself. Copy its start set
+#    over the files (the root .tf files are the same flat code, the state stays), type
+#    into its two gaps (the input name, the output ip), delete the marker lines.
+cp -r $LAB/episodes/ep25/start/. .
+tofu -chdir=modules/vm init -backend=false    # a module can be checked on its own
+tofu -chdir=modules/vm validate               # Success! The configuration is valid.
+
+# Episode 26: the call. Copy its start set (the module is finished in it), type the
+# module "web" block into main.tf, delete the marker line.
+cp -r $LAB/episodes/ep26/start/. .
 tofu validate                                 # Error: Module not installed (planned)
 # "Initializing modules... - web in modules/vm": a module needs init too
 tofu init
@@ -76,10 +83,10 @@ tofu test                                     # plan-only checks, nothing is cre
 # Plan: 8 to add, 0 to change, 8 to destroy: the VMs look new. Do not apply!
 tofu plan
 
-# 3. Tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
+# 3. Episode 27: tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
 #    left for you), type the first moved block, delete the marker line.
-cp -r $LAB/episodes/ep25/start/. .
-diff $LAB/episodes/ep25/done/moved.tf moved.tf   # no output: yours is the finished file
+cp -r $LAB/episodes/ep27/start/. .
+diff $LAB/episodes/ep27/done/moved.tf moved.tf   # no output: yours is the finished file
 # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
 tofu plan
 # type yes: the state is updated, no VM is touched
@@ -104,7 +111,7 @@ cd ..
 ```
 
 ```sh
-# 6. Moving a pin on purpose. bump/ is a tiny folder that holds only a provider pin
+# 6. Episode 26 (the version range and the root pin): moving a pin on purpose. bump/ is a tiny folder that holds only a provider pin
 #    (0.9.8, one release behind the labs): nothing is built, only tofu init runs.
 cp -r $LAB/bump .
 cd bump

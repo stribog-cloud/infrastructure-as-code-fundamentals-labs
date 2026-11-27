@@ -40,7 +40,7 @@ ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/infrastructure-as-code-fundamentals-labs/labs/05-many-machines
 mkdir -p ~/fleet && cd ~/fleet
-cp -r $LAB/episodes/ep21/start/. .            # episode 21: variables.tf, main.tf
+cp -r $LAB/episodes/ep22/start/. .            # episode 22: variables.tf, main.tf
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
@@ -48,9 +48,9 @@ it holds every file the earlier episodes built, so you continue from a known sta
 
 | Episode | Start set | You type |
 |---|---|---|
-| 21 | `ep21` | the variable `web` and the first `for_each` lines in `main.tf` |
-| 22 | `ep22` | `fleet.auto.tfvars` |
-| 23 | `ep23` | the practice task; `check.sh` comes ready-made |
+| 22 | `ep22` | the variable `web` and the first `for_each` lines in `main.tf` |
+| 23 | `ep23` | `fleet.auto.tfvars` |
+| 24 | `ep24` | the practice task; `check.sh` comes ready-made |
 
 ## Commands
 
@@ -87,7 +87,7 @@ vm web-3 hostname                             # the name form of the helper: web
 # Plan: 0 to add, 0 to change, 4 to destroy
 tofu plan -var 'web=["web-1","web-3","web-4"]'
 
-# Shrink back to two, with a .tfvars file (episode 22 types it). A file named
+# Shrink back to two, with a .tfvars file (episode 23 types it). A file named
 # *.auto.tfvars is read by every plan and apply, without a flag.
 echo 'web = ["web-1", "web-2"]' > fleet.auto.tfvars
 # Plan: 0 to add, 0 to change, 8 to destroy (web-3 and web-4)
@@ -97,16 +97,16 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 ./verify.sh                                   # every VM in web_ips: RESULT: PASS
 ```
 
-## The planned error (episode 22)
+## The planned error (episode 23)
 
 Five names break the validation rule: the plan stops before anything is built. The
-fixture, the real output and the fix are in `episodes/ep22/error/`.
+fixture, the real output and the fix are in `episodes/ep23/error/`.
 
 ```sh
 tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value ...
 ```
 
-## Practice (episode 23)
+## Practice (episode 24)
 
 Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in

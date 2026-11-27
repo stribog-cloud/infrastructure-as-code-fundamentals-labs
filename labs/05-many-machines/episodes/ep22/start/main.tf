@@ -7,10 +7,7 @@
 
 # The VM disks: a thin 10 GiB layer on top of the read-only Ubuntu image, one for each
 # name.
-resource "libvirt_volume" "disk" {
-  for_each = var.web
-
-  name     = "${var.name}-${each.key}-disk.qcow2"
+# TYPE HERE (3): the volume: header, for_each over the names, name with each.key
   pool     = "default"
   capacity = 10 * 1024 * 1024 * 1024
   target   = { format = { type = "qcow2" } }
@@ -50,9 +47,7 @@ resource "libvirt_volume" "init" {
 
 # The virtual machines: 2 vCPU each, memory from the variable, all on our own network.
 resource "libvirt_domain" "web" {
-  for_each = var.web
-
-  name        = "${var.name}-${each.key}"
+  # TYPE HERE (2): the VM: for_each over the names, name with each.key
   type        = "kvm"
   vcpu        = 2
   memory      = var.memory_mib
@@ -75,7 +70,7 @@ resource "libvirt_domain" "web" {
       {
         # By file path, not by pool and volume name: Ubuntu's AppArmor helper for
         # libvirt only lets QEMU open disks it can see as files.
-        source = { file = { file = libvirt_volume.disk[each.key].path } }
+        # TYPE HERE (1): the file path of this VM's disk: the volume with the same key
         target = { dev = "vda", bus = "virtio" }
         driver = { type = "qcow2" }
       },
@@ -107,9 +102,6 @@ resource "libvirt_domain" "web" {
 # Ask libvirt which address each VM got. for_each over the VMs: one lookup for each of
 # them. each.value is the whole VM, so each.value.name is its libvirt name (fleet-web-1,
 # ...).
-data "libvirt_domain_interface_addresses" "web" {
-  for_each = libvirt_domain.web
-
-  domain = each.value.name
+# TYPE HERE (3): the lookup: header, for_each over the VMs, the VM's name
   source = "lease"
 }

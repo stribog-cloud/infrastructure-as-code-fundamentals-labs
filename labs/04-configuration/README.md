@@ -34,15 +34,17 @@ cp -r $LAB/episodes/ep18/start/. .            # episode 18
 ```
 
 The episode 18 start set holds everything that came before, ready-made: the files of
-units 2 and 3 (network, storage, VMs), `cloud-init.yaml` without nginx, the nginx
-role's tasks and handler, `vm.sh`, `verify.sh` and `cleanup.sh`. Stuck at episode NN?
-Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`).
+units 2 and 3 (network, storage, VMs), `cloud-init.yaml` without nginx, `vm.sh`,
+`verify.sh` and `cleanup.sh`. The playbook and the nginx role come with episode 19's
+start set. Stuck at episode NN? Copy its start set again
+(`cp -r $LAB/episodes/epNN/start/. .`).
 
 | Episode | Start set | You type |
 |---|---|---|
-| 18 | `ep18` | `inventory.tftpl`, `ansible/site.yml`, the page template |
-| 19 | `ep19` | one line: a second line in the page template |
-| 20 | `ep20` | the practice task; `check.sh` and `practice/` come ready-made |
+| 18 | `ep18` | `inventory.tftpl` (the machines OpenTofu hands to Ansible) |
+| 19 | `ep19` | `ansible/site.yml` (the play) and the page template; the role's tasks and handler are ready-made |
+| 20 | `ep20` | one line: a second line in the page template |
+| 21 | `ep21` | the practice task; `check.sh` and `practice/` come ready-made |
 
 ## Install Ansible
 
@@ -73,19 +75,23 @@ tofu test                                     # plan-only checks, nothing is cre
 tofu plan
 tofu apply                                    # type yes: two VMs, with no nginx yet
 
-# the list of machines, written by OpenTofu
+# the list of machines, written by OpenTofu (the folder ansible/ is made here; episode
+# 19's start set fills it with the playbook and the role)
+mkdir -p ansible
 tofu output -raw ansible_inventory > ansible/inventory.ini
 cat ansible/inventory.ini
 cd ansible                                    # run Ansible from this folder
-ansible web -i inventory.ini -m ansible.builtin.ping          # two times "pong"
-# first run: PLAY RECAP shows changed=3 on both VMs
+# episode 18 ends here: the ad-hoc command, two times "pong"
+ansible web -i inventory.ini -m ansible.builtin.ping
+# episode 19: copy its start set to get site.yml and the role, type the play
+# (cd .. and back first); the first run shows PLAY RECAP with changed=3 on both VMs
 ansible-playbook -i inventory.ini site.yml
 curl "http://$(tofu -chdir=.. output -raw web_1_ip)"          # Hello from web-1
 curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
-# Change the page template (episode 19), then look before you leap:
+# Change the page template (episode 20), then look before you leap:
 # shows the change, applies nothing
 ansible-playbook -i inventory.ini site.yml --check --diff
 # applies it: changed=2 (the template and the handler)
@@ -95,10 +101,10 @@ cd ..
 ./verify.sh "$(tofu output -raw web_1_ip)" "$(tofu output -raw web_2_ip)"
 ```
 
-A planned error (episode 19): `ansible-playbook site.yml` without `-i inventory.ini`
-finds no machines. Its real output and the fix are in `episodes/ep19/error/`.
+A planned error (episode 20): `ansible-playbook site.yml` without `-i inventory.ini`
+finds no machines. Its real output and the fix are in `episodes/ep20/error/`.
 
-## Practice (episode 20)
+## Practice (episode 21)
 
 Write a second role, `ncdu`. It installs the package `ncdu` and puts a config file
 `/etc/ncdu.conf` on both VMs, with the VM's own name in it (use a template, like the

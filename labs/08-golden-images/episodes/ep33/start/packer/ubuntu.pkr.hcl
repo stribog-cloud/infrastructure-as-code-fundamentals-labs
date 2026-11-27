@@ -21,17 +21,15 @@ packer {
 # labelled "cidata": cloud-init reads it on the first boot and creates the user
 # "packer" with a throwaway key (the same seed idea as the lab VMs). ssh_username and
 # ssh_private_key_file are how Packer gets in.
-source "qemu" "ubuntu" {
-  iso_url          = var.cloud_image
-  iso_checksum     = local.cloud_image_checksum
-  disk_image       = true
+# TYPE HERE (1): the source header
+  # TYPE HERE (2): the cloud image: iso_url, iso_checksum and disk_image
   use_backing_file = false
   format           = "qcow2"
   disk_size        = "10G" # the same size as the disk of the lab VMs
   output_directory = "output-${var.version}"
   vm_name          = "golden-ubuntu-26.04-v${var.version}.qcow2"
 
-  accelerator = "kvm"
+  # TYPE HERE (3): the accelerator
 
   # Hardware of the build machine: your CPU's features, 2 CPUs, 2 GiB, no window.
   cpu_model = "host"
@@ -39,18 +37,11 @@ source "qemu" "ubuntu" {
   memory    = 2048
   headless  = true
 
-  cd_label = "cidata"
-  cd_content = {
-    "meta-data" = "instance-id: packer-build\n"
-    "user-data" = templatefile("${path.root}/seed-user-data.pkrtpl", {
-      pubkey = trimspace(file("${path.root}/build_key.pub"))
-    })
-  }
+  # TYPE HERE (4): the seed disk: cd_label and cd_content
   communicator = "ssh"
   ssh_timeout  = var.ssh_timeout
 
-  ssh_username         = "packer"
-  ssh_private_key_file = "${path.root}/build_key"
+  # TYPE HERE (5): the login: ssh_username and ssh_private_key_file
 
   # The last command of the build, run as the user "packer".
   # LAB SHORTCUT: the build user "packer" has passwordless sudo until the build ends.
@@ -62,28 +53,9 @@ source "qemu" "ubuntu" {
     userdel --force --remove packer
     shutdown -P now'
   EOT
-}
+# TYPE HERE (6): the closing brace of the source
 
 # The build: what happens inside the machine, step by step.
 build {
   sources = ["source.qemu.ubuntu"]
-
-  # Step 1: wait for the first boot to finish, then bake in nginx.
-  provisioner "shell" {
-    inline = [
-      "cloud-init status --wait",
-      "sudo apt-get update",
-      "sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nginx",
-    ]
-  }
-
-  # Step 2: make the image safe to clone. Without this, every VM started from it would
-  # share one machine ID (and skip first-boot setup). "clean" resets what cloud-init
-  # remembers.
-  provisioner "shell" {
-    inline = [
-      "sudo apt-get clean",
-      "sudo cloud-init clean --logs --machine-id --seed",
-    ]
-  }
 }

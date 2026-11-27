@@ -5,7 +5,7 @@
 terraform {
   backend "s3" {
     bucket = "tfstate"
-    key    = "unit9/workspaces-demo/terraform.tfstate"
+    # TYPE HERE (1): the key: this demo's own state object
 
     endpoints = { s3 = "http://127.0.0.1:7070" }
     region    = "us-east-1"

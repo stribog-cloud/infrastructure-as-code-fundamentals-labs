@@ -23,7 +23,7 @@ compare with `diff` against the finished file.
 # the lab in your clone of this repo
 LAB=~/infrastructure-as-code-fundamentals-labs/labs/07-state
 mkdir -p ~/state && cd ~/state
-cp -r $LAB/episodes/ep27/start/. .            # episode 27: the backend block
+cp -r $LAB/episodes/ep29/start/. .            # episode 29: the backend block
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
@@ -31,12 +31,12 @@ every file the earlier episodes built. The commands below run in your own folder
 
 | Episode | Start set | You type |
 |---|---|---|
-| 27 | `ep27` | the backend block in `backend.tf` |
-| 28 | `ep28` | nothing: `demo_token`, `.gitignore` come ready-made |
-| 28, second part | `ep28b` | nothing: `encryption.tf` comes ready-made (read it) |
-| 29 | `ep29` | the practice task; `check.sh` comes ready-made |
+| 29 | `ep29` | the backend block in `backend.tf` |
+| 30 | `ep30` | nothing: lock and drift on the backend of episode 29 |
+| 31 | `ep31` | nothing: `demo_token`, `.gitignore` and `encryption.tf.migrating` come ready-made (read them) |
+| 32 | `ep32` | the practice task; `check.sh` comes ready-made |
 
-The finished state is the same as `episodes/ep29/done/`, except that the two settings files are
+The finished state is the same as `episodes/ep32/done/`, except that the two settings files are
 called `backend.tf.example` and `encryption.tf.example` in this folder: the lab starts with the
 state in a local file. `tests/skeleton.sh` proves that every start set plus its answers equals
 `done`.
@@ -70,11 +70,11 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
-# 3. Move the state into the store. Episode 27: copy its start set (backend.tf with the block
+# 3. Move the state into the store. Episode 29: copy its start set (backend.tf with the block
 #    left for you, and the store's scripts), type the block into the gap, delete the marker.
-cp -r $LAB/episodes/ep27/start/. .
+cp -r $LAB/episodes/ep29/start/. .
 # compare: only what you typed differently shows
-diff $LAB/episodes/ep27/done/backend.tf backend.tf
+diff $LAB/episodes/ep29/done/backend.tf backend.tf
 # the keys, for this terminal: nothing is printed
 source store/.env
 # "Do you want to copy existing state to the new backend?" type yes
@@ -89,36 +89,12 @@ mv terraform.tfstate.backup terraform.tfstate.before-store
 tofu plan
 ./verify.sh                                   # RESULT: PASS
 
-# 3b. Episode 28: a secret in the state. Copy the start set (variables, outputs, .gitignore).
-cp -r $LAB/episodes/ep28/start/. .
-tofu apply                                    # type yes: the output demo_token is new
-tofu output                                   # demo_token = <sensitive>
-tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
-tofu state pull | jq .outputs.demo_token       # the state holds it in plain text
-tests/gitignore.sh                            # the state and the keys are never committed
-# Episode 28, second part: encrypt the state at rest. store/cat.sh shows the state in the
-# store as plain JSON, demo_token included. Copy the start set: encryption.tf, ready-made,
-# in its migration form (a fallback reads the old plain state once). Read it, do not type it.
-store/cat.sh lab/terraform.tfstate
-# First a copy of the plain state: OpenTofu's documentation says to keep one before you
-# turn encryption on. It holds the secrets in plain text: .gitignore covers the name.
-store/cat.sh lab/terraform.tfstate > terraform.tfstate.before-encryption
-cp -r $LAB/episodes/ep28b/start/. .
-tofu apply -refresh-only                      # type yes: the state is written encrypted
-store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
-# Encryption covers the state only. A plan saved with "tofu plan -out" is a separate file
-# and stays plain text unless you add a plan block to the encryption setup (see the
-# OpenTofu documentation); keep saved plans out of git, as .gitignore does (*.plan).
-# Now the fallback has done its job: delete the fallback block and the method "unencrypted"
-# line, add enforced = true (compare: diff $LAB/episodes/ep28b/after/encryption.tf encryption.tf)
-tofu plan                                     # No changes: tofu decrypts for you
-# Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
-TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
-# Planned error, in a second terminal where store/.env was NOT sourced:
+# 4. Episode 30: the planned error, then drift. The credentials first: in a second terminal
+#    where store/.env was NOT sourced:
 # Error: No valid credential sources found. The fix: source store/.env
 tofu plan
 
-# 4. Drift: web-1 is shut down outside OpenTofu.
+# Drift: web-1 is shut down outside OpenTofu.
 virsh -c qemu:///system shutdown state-web-1
 virsh -c qemu:///system list --all            # state-web-1 shut off
 # changed outside OpenTofu: web-1 running true -> false (and each disk's
@@ -127,7 +103,7 @@ tofu plan -refresh-only
 # ~ running = false -> true: Plan: 0 to add, 1 to change, 0 to destroy
 tofu plan
 
-# 5. The lock: two terminals in this folder, both after source store/.env.
+# 5. Episode 30: the lock: two terminals in this folder, both after source store/.env.
 #    Terminal 1:
 # stops at "Enter a value:" and holds the lock: do not answer yet
 tofu apply
@@ -139,6 +115,33 @@ tofu plan -lock-timeout=3m                    # waits for the lock instead
 #    runs: No changes.
 virsh -c qemu:///system list --all            # both VMs running
 ./verify.sh                                   # RESULT: PASS
+
+# 6. Episode 31: a secret in the state, then encryption. Copy the start set (variables,
+#    outputs, .gitignore, and encryption.tf.migrating, ready-made).
+cp -r $LAB/episodes/ep31/start/. .
+tofu apply                                    # type yes: the output demo_token is new
+tofu output                                   # demo_token = <sensitive>
+tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
+tofu state pull | jq .outputs.demo_token       # the state holds it in plain text
+tests/gitignore.sh                            # the state and the keys are never committed
+# Second part: encrypt the state at rest. store/cat.sh shows the state in the store as
+# plain JSON, demo_token included. encryption.tf.migrating, ready-made, is the migration
+# form (a fallback reads the old plain state once): read it, do not type it.
+store/cat.sh lab/terraform.tfstate
+# First a copy of the plain state: OpenTofu's documentation says to keep one before you
+# turn encryption on. It holds the secrets in plain text: .gitignore covers the name.
+store/cat.sh lab/terraform.tfstate > terraform.tfstate.before-encryption
+cp encryption.tf.migrating encryption.tf
+tofu apply -refresh-only                      # type yes: the state is written encrypted
+store/cat.sh lab/terraform.tfstate            # ciphertext: no resources, no demo_token
+# Encryption covers the state only. A plan saved with "tofu plan -out" is a separate file
+# and stays plain text unless you add a plan block to the encryption setup (see the
+# OpenTofu documentation); keep saved plans out of git, as .gitignore does (*.plan).
+# Now the fallback has done its job: delete the fallback block and the method "unencrypted"
+# line, add enforced = true (compare: diff $LAB/episodes/ep31/after/encryption.tf encryption.tf)
+tofu plan                                     # No changes: tofu decrypts for you
+# Planned error: a wrong passphrase cannot decrypt the state. The fix: source store/.env
+TF_VAR_state_passphrase=wrong-passphrase-0123456789 tofu plan
 ```
 
 The `virsh` word `shutdown` asks the guest to power off, as the power button does. `virsh destroy` pulls the plug, and it
@@ -197,7 +200,7 @@ does not answer.
 | `demo_token` is a made-up value with a default | a real secret never has a default and never goes into git |
 
 The state holds every value of every resource, secrets included, in plain text: `sensitive = true`
-only hides a value in plans and in `tofu output`. Episode 28 then encrypts the state at rest with
+only hides a value in plans and in `tofu output`. Episode 31 then encrypts the state at rest with
 OpenTofu's own encryption (`encryption.tf`): the store only ever holds ciphertext, while `tofu`
 decrypts it for you. The passphrase is `TF_VAR_state_passphrase` in `store/.env`, with a backup in `store/passphrase.backup` (both git-ignored,
 readable by you only): lose it and the state cannot be read, so a real team keeps it in a secrets manager. That is why `.gitignore` lists `*.tfstate`,

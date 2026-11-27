@@ -1,5 +1,5 @@
 # Encryption of the state at rest. Without this, the state in the store is plain JSON:
-# anyone who can read the bucket reads every value in it, secrets included (episode 28
+# anyone who can read the bucket reads every value in it, secrets included (episode 31
 # showed demo_token). With it, OpenTofu encrypts the state before it leaves this
 # machine and decrypts it when it reads it: the store only ever holds ciphertext.
 #

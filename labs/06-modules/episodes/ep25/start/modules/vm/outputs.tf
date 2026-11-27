@@ -15,7 +15,4 @@ locals {
   ])
 }
 
-output "ip" {
-  description = "IPv4 address of the VM"
-  value       = local.ip
-}
+# TYPE HERE (1): the output ip, 4 lines

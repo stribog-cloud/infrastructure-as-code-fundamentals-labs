@@ -9,16 +9,7 @@ variable "name" {
 # needs a set (or a map), not a list. The validation rule is a condition the value
 # must meet. If it does not, plan and apply stop with the error message, before
 # anything is built.
-variable "web" {
-  description = "Names of the web servers: one VM for each name"
-  type        = set(string)
-  default     = ["web-1", "web-2"]
-
-  validation {
-    condition     = length(var.web) >= 1 && length(var.web) <= 4
-    error_message = "The fleet must have 1 to 4 web servers: this host fits at most 4."
-  }
-}
+# TYPE HERE (9): the variable web: description, set type, default, validation rule
 
 variable "memory_mib" {
   description = "Memory of each VM, in MiB"

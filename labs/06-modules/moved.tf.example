@@ -4,7 +4,7 @@
 # longer has (to destroy) and objects in the code that the state does not have (to
 # create). One block for each object: 4 for each machine. web-1 and web-2 are the
 # machines of unit 5 at its default. A file must end in .tf to be read: this one ships
-# as moved.tf.example so that you can read the plan without it first; episode 25's
+# as moved.tf.example so that you can read the plan without it first; episode 27's
 # start set has it as moved.tf, with the first block left for you to type.
 
 moved {

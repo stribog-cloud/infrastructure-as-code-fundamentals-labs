@@ -23,20 +23,4 @@
 # LAB SHORTCUT: the store runs on this computer only, on plain http, with throwaway keys
 # and no encryption or versioning. A real store is encrypted, versioned and reached over
 # https; OpenTofu can also encrypt the state itself.
-terraform {
-  backend "s3" {
-    bucket = "tfstate"
-    key    = "lab/terraform.tfstate"
-
-    endpoints = { s3 = "http://127.0.0.1:7070" }
-    region    = "us-east-1"
-
-    use_path_style              = true
-    skip_credentials_validation = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_metadata_api_check     = true
-
-    use_lockfile = true
-  }
-}
+# TYPE HERE (1): the backend block: 14 lines, see the comments above

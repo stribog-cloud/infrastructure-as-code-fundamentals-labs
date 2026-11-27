@@ -1,12 +1,12 @@
 # The practice task: the report machine
 
-The start set of episode 42 is a half-written solution: copy it into your own folder
+The start set of episode 47 is a half-written solution: copy it into your own folder
 and fill the gaps.
 
 ```sh
 LAB=~/infrastructure-as-code-fundamentals-labs/labs/10-capstone
 cd ~/capstone                                 # your own folder, with the stack applied
-cp -r $LAB/episodes/ep42/start/. .
+cp -r $LAB/episodes/ep47/start/. .
 ```
 
 Six files change. Each gap is a line `# TYPE HERE (n): what to type`: type the lines in

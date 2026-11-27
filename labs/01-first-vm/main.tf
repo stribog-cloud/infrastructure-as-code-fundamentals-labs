@@ -92,7 +92,9 @@ resource "terraform_data" "wait_for_ip" {
 
   provisioner "local-exec" {
     # wait-for-ip.sh (in this folder) polls libvirt until the VM has an address.
-    command = "./wait-for-ip.sh ${libvirt_domain.web.name}"
+    # The VM's name goes in as an environment variable: a short command to read.
+    command     = "./wait-for-ip.sh"
+    environment = { VM_NAME = libvirt_domain.web.name }
   }
 }
 

@@ -7,6 +7,17 @@ behind OpenTofu's back (**drift**), a plan finds it, and the apply that repairs 
 a second run, in a second terminal, is refused. The network moves to `10.20.7.0/24` so that it does not clash with
 unit 6's. Everything it creates is named `state-*`.
 
+**Episodes, skeletons and restart points.** `episodes/ep27/` and `episodes/ep28/` each hold the
+episode's `start/` set (skeleton files with gaps: a gap is a line `# TYPE HERE (n): what to type`
+that you replace by your own lines; ready-made files such as `store/*`), `answers/` (the typed lines
+for every gap, in order) and `done/` (the finished files). Start an episode with
+`cp -r episodes/ep27/start/. .`, type into the gaps, delete each marker line, and compare with
+`diff episodes/ep27/done/backend.tf backend.tf` (only what you typed wrong shows). Stuck at
+episode 27 or 28: copy its `start/` set again. The folder you cloned is the finished state, equal
+to the `done/` sets, except that the backend block is `backend.tf.example` here: the lab starts
+with the state in a local file. `tests/skeleton.sh` proves that every skeleton plus its answers
+equals `done`.
+
 What changed from unit 6: `backend.tf.example` (the S3 backend block) and `store/` (the store's scripts) are new;
 `verify.sh` also checks where the state is and that there is no drift; `check.sh` is the new practice check; `start/`,
 `pinned/` and `moved.tf.example` are gone (the refactor is done).
@@ -20,6 +31,7 @@ store), 5 GiB free under `/var/lib/libvirt`, 1 GiB free under `/srv`, and `10.20
 not show `10.20.7.0`. `store/start.sh` uses `sudo`, downloads the store's package from GitHub and checks its sha256.
 
 ```sh
+# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
 ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 
 # 1. The fleet, with the state in a local file, as before.
@@ -35,9 +47,11 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
-# 3. Move the state into the store.
-# read it: where the state goes, and how to reach the store
-cp backend.tf.example backend.tf
+# 3. Move the state into the store. Episode 27: copy its start set (backend.tf with the block
+#    left for you, and the store's scripts), type the block into the gap, delete the marker.
+cp -r episodes/ep27/start/. .
+# compare: only what you typed differently shows
+diff backend.tf.example backend.tf
 # the keys, for this terminal: nothing is printed
 source store/.env
 # "Do you want to copy existing state to the new backend?" type yes
@@ -51,6 +65,17 @@ mv terraform.tfstate.backup terraform.tfstate.before-store
 # No changes: the state in the store is the one in use
 tofu plan
 ./verify.sh                                   # RESULT: PASS
+
+# 3b. Episode 28: a secret in the state. Copy the start set (variables, outputs, .gitignore).
+cp -r episodes/ep28/start/. .
+tofu apply                                    # type yes: the output demo_token is new
+tofu output                                   # demo_token = <sensitive>
+tofu output -raw demo_token                   # prints the value: sensitive hides, it does not encrypt
+tofu state pull | grep demo_token             # the state holds it in plain text
+tests/gitignore.sh                            # the state and the keys are never committed
+# Planned error, in a second terminal where store/.env was NOT sourced:
+# Error: No valid credential sources found. The fix: source store/.env
+tofu plan
 
 # 4. Drift: web-1 is shut down outside OpenTofu.
 virsh -c qemu:///system shutdown state-web-1
@@ -85,12 +110,15 @@ Never on a lock that a running apply holds.
 
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
-and repair it with OpenTofu.
+and repair it with OpenTofu, with the lock in the picture: in terminal 1 `tofu apply` waits at its prompt (it holds the
+lock); in terminal 2 `tofu plan 2>&1 | tee lock.txt` is refused, and `lock.txt` keeps the refusal, which names the lock on
+the new key; then answer `yes` in terminal 1.
 A worked solution is in `solutions/07-state/` at the top of this repo: try the task first.
 
 ```sh
 virsh -c qemu:///system shutdown state-web-2  # after the state has moved to the new key
 ./check.sh                                    # the practice check: RESULT: PASS
+./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
 # the state objects stay: practice/terraform.tfstate is now empty
@@ -101,6 +129,47 @@ virsh -c qemu:///system list --all            # no state-* VMs
 virsh -c qemu:///system vol-list default      # no state-* volumes
 virsh -c qemu:///system net-list --all        # no state-net
 ```
+
+**Stuck for 15 minutes on the practice?** Open hint 1 (`./check.sh --hint 1`, or
+`solutions/07-state/HINTS.md`); open hint 2 and then hint 3 only if you are still stuck.
+`check.sh` prints one `hint:` line under every check that fails, saying what it tested.
+
+**Something went wrong and you want a clean slate?** `./cleanup.sh` (it asks for `yes`; or
+`./cleanup.sh --yes`): destroys what OpenTofu knows (after loading `store/.env`), removes every
+`state-*` object that is still left in libvirt, removes `lock.txt` and `ansible/inventory.ini`,
+and prints the leftover check. It never touches the Ubuntu base image, your `lab_key`, or the
+store and its data (`store/stop.sh` and `store/remove.sh` do that).
+
+**Serial console.** Every VM has one: `virsh -c qemu:///system console state-web-1` shows the
+boot and the login prompt (leave with `Ctrl+]`). Use it when a VM does not come up and ssh
+does not answer.
+
+### What the lab does, and what a real team does
+
+| In this lab | A real team |
+|---|---|
+| the store listens on plain `http` on `127.0.0.1`, with throwaway keys | the bucket is encrypted, reached over `https`, with keys that are rotated |
+| the bucket has no versioning | the bucket keeps old versions of the state, so a bad write can be rolled back |
+| `backend.tf` has no `encrypt` setting | `encrypt = true` on the S3 backend |
+| the state is plain JSON in the store | OpenTofu can also encrypt the state itself (named here, not taught) |
+| `demo_token` is a made-up value with a default | a real secret never has a default and never goes into git |
+
+The state holds every value of every resource, secrets included, in plain text: `sensitive = true`
+only hides a value in plans and in `tofu output`. That is why `.gitignore` lists `*.tfstate`,
+`store/.env` and the other generated files, and `tests/gitignore.sh` asks git about each one.
+
+### Lab shortcuts
+
+Things this lab does to stay short and repeatable, which you should not copy to real servers:
+
+| Shortcut | Where | The real way |
+|---|---|---|
+| passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
+| host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
+| a key without a passphrase | `ssh-keygen -N ''` above | a passphrase and an agent |
+| the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf.example` | an encrypted, versioned bucket over `https` |
+
+`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Every terminal that runs `tofu` needs `source store/.env` first. Without it: `No valid credential sources found`.
 `store/.env` is in `.gitignore`: never commit it, never show it. The keys are throwaway keys for this store only.

@@ -1,0 +1,6 @@
+# The state moves to the new key and web-2 is repaired, but the refusal in lock.txt was
+# captured before the move: it names the old key.
+source store/.env
+tofu init -migrate-state -force-copy -input=false >/dev/null
+shutdown_wait state-web-2
+tofu apply -auto-approve -input=false >/dev/null

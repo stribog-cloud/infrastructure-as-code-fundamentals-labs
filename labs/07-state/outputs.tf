@@ -28,3 +28,13 @@ output "ansible_inventory" {
     hosts = { for name, ip in local.web_ips : name => ip if ip != null }
   })
 }
+
+# sensitive = true hides the value in the plan and in "tofu output". It does not encrypt
+# it: the value is in the state in plain text (tofu state pull shows it), and
+# tofu output -raw demo_token prints it. So the state file needs the same care as a
+# password file.
+output "demo_token" {
+  description = "A made-up token, to see where a sensitive value shows up"
+  value       = var.demo_token
+  sensitive   = true
+}

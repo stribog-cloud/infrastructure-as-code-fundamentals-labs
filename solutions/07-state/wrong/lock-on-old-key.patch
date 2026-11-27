@@ -1,0 +1,31 @@
+diff -ruN a/backend.tf b/backend.tf
+--- a/backend.tf	2026-11-27 09:26:08
++++ b/backend.tf	2026-11-27 09:26:08
+@@ -26,7 +26,7 @@
+ terraform {
+   backend "s3" {
+     bucket = "tfstate"
+-    key    = "lab/terraform.tfstate"
++    key    = "practice/terraform.tfstate"
+ 
+     endpoints = { s3 = "http://127.0.0.1:7070" }
+     region    = "us-east-1"
+diff -ruN a/lock.txt b/lock.txt
+--- a/lock.txt	1970-01-01 05:30:00
++++ b/lock.txt	2026-11-27 09:26:08
+@@ -0,0 +1,15 @@
++Error: Error acquiring the state lock
++
++Error message: operation error S3: PutObject, https response error StatusCode: 412,
++PreconditionFailed
++Lock Info:
++  ID:        6b2f3c1e-4d7a-8e55-9a10-3f5c2b7d9e41
++  Path:      tfstate/lab/terraform.tfstate
++  Operation: OperationTypeApply
++  Who:       learner@lab
++  Version:   1.13.10
++  Created:   2026-11-27 10:00:00.000000000 +0000 UTC
++  Info:
++
++OpenTofu acquires a state lock to protect the state from being written by multiple
++users at the same time. Please resolve the issue above and try again.

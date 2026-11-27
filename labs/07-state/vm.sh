@@ -13,11 +13,12 @@ vm() {
     jq -r --arg n "${1:-}" '.[$n] // empty' 2>/dev/null)
   if [ -n "$found" ]; then to=$found; shift; fi
 
+  # LAB SHORTCUT: host-key checking is off, because every rebuilt lab VM gets new
+  # host keys. For real servers keep it on and keep known_hosts.
   # -i lab_key                   log in with the private key we generated
   # StrictHostKeyChecking=no     do not ask "are you sure?" on first connect
   # UserKnownHostsFile=/dev/null do not save the host key (the VM is throwaway)
   # LogLevel=ERROR               hide the "Permanently added" warning
-  # These host-key options are fine for a throwaway lab, never for real servers.
   ssh -i lab_key \
     -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null \

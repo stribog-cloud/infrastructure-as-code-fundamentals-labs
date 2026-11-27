@@ -7,9 +7,10 @@ ${name} ansible_host=${ip}
 
 # How Ansible logs in. Run Ansible from the ansible folder: the
 # key path is relative to it. python3 is named so that Ansible
-# does not have to guess it (and warn). The last three lines
-# are fine for a throwaway lab (as in vm.sh), never for real
-# servers: host_key_checking: do not ask about new host keys.
+# does not have to guess it (and warn).
+# LAB SHORTCUT: host-key checking is off (as in vm.sh), because a
+# rebuilt lab VM gets new host keys. For real servers keep it on.
+# host_key_checking: do not ask about new host keys.
 # UserKnownHostsFile: do not keep them (a rebuilt VM gets new
 # keys). ConnectionAttempts: ssh tries again while the VM
 # boots (ssh only). The first two also cover scp and sftp.

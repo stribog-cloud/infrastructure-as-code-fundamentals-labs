@@ -13,3 +13,11 @@ cp ../../solutions/07-state/backend.tf backend.tf
 
 Then `source store/.env` and `tofu init -migrate-state` (type yes). The rest of the task
 (shut down web-2, find the drift with a plan, repair it) is commands, not files.
+
+Stuck for 15 minutes? Open `HINTS.md` hint 1 (or run `./check.sh --hint 1`), one hint at a
+time. `wrong/` holds two wrong answers the lab's own tests use to prove that `check.sh`
+can fail: you do not need them.
+
+The lock part of the task is two terminals, both after `source store/.env`. Terminal 1:
+`tofu apply` (stop at the prompt, do not answer). Terminal 2: `tofu plan 2>&1 | tee lock.txt`
+(refused: it names the lock). Then answer `yes` in terminal 1.

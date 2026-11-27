@@ -9,8 +9,9 @@
 #       where episode.env names PLAN_LINE, tofu plan prints exactly that line;
 #   (d) with the gaps left empty, tofu validate fails or the episode's own check
 #       (EMPTY_CHECK in episode.env) fails: the gaps are not decoration.
-# It also checks that the last episode's done files equal the lab folder's files
-# (LAST_EXCEPT in episode.env lists a folder file that has another name there).
+# It also checks that the done files equal the lab folder's files, unless a later
+# episode finishes the same file (FOLDER_AS in episode.env maps a done file to the name it
+# has in the folder, for example moved.tf=moved.tf.example).
 # Works on throwaway copies under /tmp, removed on exit. Prints PASS or FAIL per check.
 set -uo pipefail
 unit=$(cd "$(dirname "$0")/.." && pwd)
@@ -42,7 +43,7 @@ typed_lines() { # typed_lines <episode dir>: non-blank, non-comment lines in the
 for epdir in "$unit"/episodes/ep*/; do
   ep=$(basename "$epdir")
   [ $# -eq 0 ] || [[ " $* " == *" $ep "* ]] || continue
-  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" LAST_EXCEPT=""
+  OUTLINE_TYPED=0 PLAN_LINE="" TOFU_DIR="." PLAN_DROP_BACKEND="" EMPTY_CHECK="" FOLDER_AS=""
   # shellcheck disable=SC1091
   source "$epdir/episode.env"
   echo "== $ep"
@@ -79,6 +80,9 @@ for epdir in "$unit"/episodes/ep*/; do
       say $? "$ep: tofu plan prints exactly: $PLAN_LINE"
     fi
     # (d)
+    if [ ! -d "$epdir/answers" ] || [ -z "$(ls -A "$epdir/answers" 2>/dev/null)" ]; then
+      echo "PASS  $ep: ready-made files only, no gaps"
+    else
     (cd "$e/$TOFU_DIR" && tofu init -backend=false -input=false >/dev/null 2>&1 &&
       tofu validate >/dev/null 2>&1)
     v=$?
@@ -87,6 +91,7 @@ for epdir in "$unit"/episodes/ep*/; do
     if [ -n "$EMPTY_CHECK" ]; then (cd "$d" && bash -c "$EMPTY_CHECK" >/dev/null 2>&1) || c=0; fi
     [ "$v" -ne 0 ] || [ "$c" -ne 0 ]
     say $? "$ep: with the gaps empty, validate or the episode check fails"
+    fi
   else
     # Episodes with no OpenTofu root (a Packer or Ansible set): the episode check decides.
     if [ -n "$EMPTY_CHECK" ]; then
@@ -95,20 +100,30 @@ for epdir in "$unit"/episodes/ep*/; do
       say $? "$ep: with the gaps empty, the episode check fails"
     fi
   fi
-  last=$ep
-  last_dir=$epdir
-  last_except=$LAST_EXCEPT
+  eps="${eps:-} $ep"
+  echo "$ep|$FOLDER_AS" >> "$tmp/folder_as"
 done
 
-# The folder is the proven final state: equal to the last episode's done.
-if [ $# -eq 0 ] && [ -n "${last:-}" ]; then
+# The folder is the proven final state: every done file equals the folder's file, unless a
+# later episode finishes the same file.
+if [ $# -eq 0 ]; then
   ok=0
-  while IFS= read -r f; do
-    rel=${f#"$last_dir/done/"}
-    case " $last_except " in *" $rel="*) mapped=$(sed -E "s/.*(^| )$rel=([^ ]+).*/\2/" <<<" $last_except ");; *) mapped=$rel;; esac
-    cmp -s "$f" "$unit/$mapped" || { echo "      differs from the folder: $rel"; ok=1; }
-  done < <(find "$last_dir/done" -type f)
-  say $ok "the last episode's done files equal the lab folder's files"
+  for ep in $eps; do
+    as=$(sed -n "s/^$ep|//p" "$tmp/folder_as")
+    while IFS= read -r rel; do
+      later=0; seen=0
+      for e2 in $eps; do
+        [ "$e2" = "$ep" ] && { seen=1; continue; }
+        [ "$seen" -eq 1 ] && [ -e "$unit/episodes/$e2/done/$rel" ] && later=1
+      done
+      [ "$later" -eq 0 ] || continue
+      mapped=$rel
+      for pair in $as; do [ "${pair%%=*}" = "$rel" ] && mapped=${pair#*=}; done
+      cmp -s "$unit/episodes/$ep/done/$rel" "$unit/$mapped" ||
+        { echo "      differs from the folder: $ep/$rel"; ok=1; }
+    done < <(cd "$unit/episodes/$ep/done" && find . -type f | sed 's|^\./||')
+  done
+  say $ok "the done files equal the lab folder's files"
 fi
 
 if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; exit 1; fi

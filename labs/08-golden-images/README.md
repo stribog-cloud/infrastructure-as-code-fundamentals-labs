@@ -86,7 +86,7 @@ ssh-keygen -q -t ed25519 -N '' -C packer-build -f build_key
 packer init .                                 # the QEMU plugin, version 1.1.8
 packer validate -var version=1 .              # The configuration is valid.
 # Episode 36: the start set (the build block with its first provisioner left for you).
-cd .. && cp -r $LAB/episodes/ep36/start/. . && cd packer
+cd ~/golden && cp -r $LAB/episodes/ep36/start/. . && cd packer
 # about a minute: boot, Waiting for SSH, nginx, clean, shut down
 packer build -var version=1 .
 # planned error: a version is never overwritten; output-1 exists, so Packer refuses

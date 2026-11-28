@@ -133,7 +133,7 @@ sed -i 's|name     = each.key|name     = "${var.name}-${each.key}"|' main.tf
 tofu test -filter=tests/unit.tftest.hcl       # Success! 6 passed, 0 failed.
 # Episode 43: the apply test. Copy its start set (the unit tests are finished in it; the
 # integration test has its provider block, command and first assertion left for you).
-cd ../..
+cd ~/environments
 cp -r $LAB/episodes/ep43/start/. .
 cd modules/web_stack
 # The apply test builds a network and a VM, checks the VM's address, and destroys

@@ -10,6 +10,6 @@ terraform {
 }
 
 provider "libvirt" {
-  # TYPE HERE (1): where libvirt runs: the system daemon on this computer
+  # TYPE HERE (1): where libvirt runs: the system service on this computer
   # values: uri = "qemu:///system"
 }

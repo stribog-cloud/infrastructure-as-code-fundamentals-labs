@@ -17,7 +17,7 @@ variable "base_image" {
 }
 
 variable "ssh_public_key_file" {
-  description = "Public key installed for the learner user"
+  description = "Public key installed for the VM user"
   type        = string
   default     = "lab_key.pub"
 }

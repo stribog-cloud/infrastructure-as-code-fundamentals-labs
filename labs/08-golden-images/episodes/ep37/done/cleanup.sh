@@ -199,7 +199,9 @@ destroy_here() (
 )
 if [ -f store/.env ]; then
   if ! destroy_here; then
-    id=$(sed -n 's/^ *ID: *\([0-9a-f-]*\).*/\1/p' "$log" | head -n 1)
+    # tofu writes the refusal with colour codes and a "│ " box, also into a pipe
+    id=$(sed -E "s/$(printf '\033')\[[0-9;?]*[A-Za-z]//g" "$log" |
+      sed -nE 's/^(│| )*ID: *([0-9a-f-]+).*/\2/p' | head -n 1)
     if grep -q 'Error acquiring the state lock' "$log" && [ -n "$id" ]; then
       echo "a killed run left the lock $id behind: releasing it"
       ( set -a; source store/.env; set +a

@@ -119,20 +119,16 @@ the same chain and let the lab networks through. It cuts the VMs off when libvir
 nftables (`firewall_backend = "nftables"` in `/etc/libvirt/network.conf`), because then
 libvirt's rules are in a separate table that Docker's DROP overrules. Look:
 `sudo iptables -S FORWARD | head -n 1` prints `-P FORWARD DROP`, and `sudo nft list
-tables` lists `libvirt_network`. Fix, until you reboot:
+tables` lists `libvirt_network`. Fix (these two rules let only the lab bridges through
+Docker's DROP, nothing else; `virbr+` means every libvirt bridge):
 
 ```sh
 sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT
 sudo iptables -I DOCKER-USER -o virbr+ -j ACCEPT
 ```
 
-Fix, for good: add `"ip-forward-no-drop": true` to `/etc/docker/daemon.json` (keep the
-other keys in the file), then run:
-
-```sh
-sudo systemctl restart docker
-sudo iptables -P FORWARD ACCEPT
-```
+They last until you reboot. Run the two lines again after a reboot: `setup/host-check.sh`
+row 6 tells you when that is needed. Keep Docker's other firewall settings as they are.
 
 **ufw** (Ubuntu's firewall) has the same story. With libvirt's default firewall rules
 the lab works with ufw on. When libvirt uses nftables, ufw's rules (deny incoming, deny

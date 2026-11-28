@@ -26,6 +26,27 @@ To                         Action      From
 22/tcp                     ALLOW IN    Anywhere
 TXT
 
+# Fake "iptables -S": Docker's DROP, with and without the fix's two lab-bridge rules.
+cat > "$tmp/ipt-drop.txt" <<'TXT'
+-P INPUT ACCEPT
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-N DOCKER-USER
+-A FORWARD -j DOCKER-USER
+-A DOCKER-USER -j RETURN
+TXT
+cat > "$tmp/ipt-fixed.txt" <<'TXT'
+-P INPUT ACCEPT
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-N DOCKER-USER
+-A FORWARD -j DOCKER-USER
+-A DOCKER-USER -o virbr+ -j ACCEPT
+-A DOCKER-USER -i virbr+ -j ACCEPT
+-A DOCKER-USER -j RETURN
+TXT
+grep -v -e '-o virbr' "$tmp/ipt-fixed.txt" > "$tmp/ipt-half.txt"
+
 # rows <label> <env...>: host-check's output from the row "<label>" to the next row.
 rows() {
   local label=$1; shift
@@ -52,6 +73,18 @@ echo "$d" | grep -q '^FAIL  6 docker' && ok "check 6: FAIL on Docker FORWARD DRO
 d2=$(rows "6 docker" $common HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=unreadable)
 echo "$d2" | grep -q '^FAIL  6 docker' && ok "check 6: FAIL when firewall unreadable" ||
   bad "check 6 unreadable case did not FAIL"
+d4=$(rows "6 docker" $common HOSTCHECK_DOCKER=yes HOSTCHECK_IPTABLES_S="$tmp/ipt-drop.txt")
+echo "$d4" | grep -q '^FAIL  6 docker  Docker set FORWARD to DROP' &&
+  ok "check 6: FAIL on a real-looking DROP with no lab rules" || bad "check 6 iptables-S DROP did not FAIL"
+d5=$(rows "6 docker" $common HOSTCHECK_DOCKER=yes HOSTCHECK_IPTABLES_S="$tmp/ipt-fixed.txt")
+echo "$d5" | grep -q '^PASS  6 docker' && ok "check 6: PASS once both lab-bridge rules are in" ||
+  bad "check 6 does not recognise the fixed state"
+d6=$(rows "6 docker" $common HOSTCHECK_DOCKER=yes HOSTCHECK_IPTABLES_S="$tmp/ipt-half.txt")
+echo "$d6" | grep -q '^FAIL  6 docker' && ok "check 6: FAIL with only the in rule" ||
+  bad "check 6 passes with one rule missing"
+for r in "sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT" "sudo iptables -I DOCKER-USER -o virbr+ -j ACCEPT"; do
+  echo "$d" | grep -qF "$r" && ok "check 6 shows: $r" || bad "check 6 misses: $r"
+done
 d3=$(rows "6 docker" $common HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=DROP \
   HOSTCHECK_LIBVIRT_BACKEND=iptables)
 echo "$d3" | grep -q '^PASS  6 docker' && ok "check 6: PASS with libvirt on iptables" ||
@@ -61,15 +94,17 @@ echo "$d3" | grep -q '^PASS  6 docker' && ok "check 6: PASS with libvirt on ipta
 all="$u
 $u2
 $d
-$d2"
-if echo "$all" | grep -qiE 'ufw disable|ufw off|switch (it|ufw|the firewall) off|systemctl (stop|disable)|stop docker|turn .* off|iptables -F|disable'; then
+$d2
+$d4
+$d6"
+if echo "$all" | grep -qiE 'ufw disable|ufw off|switch (it|ufw|the firewall) off|systemctl (stop|disable)|stop docker|turn .* off|iptables -F|disable|FORWARD ACCEPT|ip-forward-no-drop'; then
   bad "a FAIL line offers to switch something off:"; echo "$all" | grep -iE 'disable|off|stop|iptables -F'
 else
   ok "no FAIL line offers to switch a firewall or Docker off"
 fi
 
 # The learner-facing docs and setup scripts never say it either.
-pat='ufw disable|ufw off|switch (it|ufw|the firewall) off|stop Docker while|systemctl stop docker|iptables -F|setenforce 0'
+pat='ufw disable|ufw off|switch (it|ufw|the firewall) off|stop Docker while|systemctl stop docker|iptables -F|setenforce 0|FORWARD ACCEPT|ip-forward-no-drop'
 if grep -rniE "$pat" README.md TROUBLESHOOTING.md setup labs --include='*.md' --include='*.sh' \
   --include='*.txt' 2> /dev/null; then
   bad "docs or scripts still offer to switch a security control off"

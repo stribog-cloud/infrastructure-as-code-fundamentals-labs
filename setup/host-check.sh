@@ -13,6 +13,8 @@
 #     HOSTCHECK_LIBVIRT_BACKEND=nftables bash setup/host-check.sh
 #   HOSTCHECK_DOCKER=yes HOSTCHECK_FORWARD_POLICY=unreadable \
 #     HOSTCHECK_LIBVIRT_BACKEND=nftables bash setup/host-check.sh
+#   HOSTCHECK_DOCKER=yes HOSTCHECK_LIBVIRT_BACKEND=nftables \
+#     HOSTCHECK_IPTABLES_S=/path/to/iptables-S.txt bash setup/host-check.sh
 #   HOSTCHECK_UFW=on HOSTCHECK_UFW_STATUS=/path/to/ufw-status.txt \
 #     bash setup/host-check.sh
 #   HOSTCHECK_NETS="10.0.0.0/8 192.168.122.0/24" bash setup/host-check.sh
@@ -46,6 +48,7 @@ HOST_NAME=${HOSTCHECK_HOST:-cloud-images.ubuntu.com}
 DOCKER=${HOSTCHECK_DOCKER:-}                  # yes | no (default: look at the machine)
 FORWARD_POLICY=${HOSTCHECK_FORWARD_POLICY:-}  # ACCEPT | DROP | unreadable
 LIBVIRT_BACKEND=${HOSTCHECK_LIBVIRT_BACKEND:-}  # nftables | iptables
+IPTABLES_S=${HOSTCHECK_IPTABLES_S:-}          # a file holding "iptables -S" text
 UFW=${HOSTCHECK_UFW:-}                        # on | off
 UFW_STATUS=${HOSTCHECK_UFW_STATUS:-}          # a file holding "ufw status verbose" text
 NETS=${HOSTCHECK_NETS:-}                      # CIDRs to treat as present on the host
@@ -168,10 +171,13 @@ else
   policy=$FORWARD_POLICY
   accepts=0
   if [ -z "$policy" ]; then
-    rules=$(sudo -n iptables -S 2>/dev/null) || rules=""
+    if [ -n "$IPTABLES_S" ]; then rules=$(cat "$IPTABLES_S" 2>/dev/null) || rules=""
+    else rules=$(sudo -n iptables -S 2>/dev/null) || rules=""; fi
     policy=$(awk '$1 == "-P" && $2 == "FORWARD" {print $3}' <<<"$rules")
-    # A rule that accepts the libvirt bridges (virbr...) in either direction.
-    grep -E -q -- '^-A .*-[io] virbr[^ ]* .*-j ACCEPT' <<<"$rules" && accepts=1
+    # Rules that accept the libvirt bridges (virbr...), one in and one out: the two
+    # lines of the fix below.
+    grep -E -q -- '^-A .*-i virbr[^ ]* .*-j ACCEPT' <<<"$rules" &&
+      grep -E -q -- '^-A .*-o virbr[^ ]* .*-j ACCEPT' <<<"$rules" && accepts=1
   elif [ "$policy" = unreadable ]; then
     policy=""    # stands in for a machine where "sudo -n" is refused
   fi
@@ -190,11 +196,10 @@ else
       row FAIL "6 docker" \
         "Docker set FORWARD to $policy, libvirt uses nftables: VMs get no internet"
     fi
-    fix "Fix, until the next reboot (one line each; they let the lab bridges through):"
+    fix "Fix: let only the lab bridges through Docker's DROP (one line each):"
     fix "  sudo iptables -I DOCKER-USER -i virbr+ -j ACCEPT"
     fix "  sudo iptables -I DOCKER-USER -o virbr+ -j ACCEPT"
-    fix "Fix, for good: put  \"ip-forward-no-drop\": true  in /etc/docker/daemon.json,"
-    fix "  then: sudo systemctl restart docker && sudo iptables -P FORWARD ACCEPT"
+    fix "They last until the next reboot: run the two lines again then."
     fix "See TROUBLESHOOTING.md."
   fi
 fi

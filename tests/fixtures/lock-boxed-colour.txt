@@ -1,0 +1,21 @@
+[31m╷[0m[0m
+[31m│[0m [1m[31mError: [0m[0m[1mError acquiring the state lock[0m[0m
+[31m│[0m [0m
+[31m│[0m Error message: operation error S3: PutObject, https response error[0m
+[31m│[0m StatusCode: 412, RequestID: EAEBU5BIRIB50MTF, HostID:[0m
+[31m│[0m kiBgT7aPU5ScqYY2zi7273Z+2QZkAezqO252EYnf2+a4TXqkZxAofqblKDPS6HrKG7vUohEwPKf1VFSdGwrHMAY=,[0m
+[31m│[0m api error PreconditionFailed: At least one of the pre-conditions you[0m
+[31m│[0m specified did not hold[0m
+[31m│[0m Lock Info:[0m
+[31m│[0m ID:        95ed9c00-bf12-906b-ca8c-ab9b48dd8f73[0m
+[31m│[0m Path:      tfstate/practice/terraform.tfstate[0m
+[31m│[0m Operation: OperationTypeApply[0m
+[31m│[0m Who:       learner@learner-pc[0m
+[31m│[0m Version:   1.13.10[0m
+[31m│[0m Created:   2026-11-28 15:36:40.280849412 +0000 UTC[0m
+[31m│[0m Info:      [0m
+[31m│[0m [0m
+[31m│[0m [0m
+[31m│[0m OpenTofu acquires a state lock to protect the state from being written[0m
+[31m│[0m by multiple users at the same time. Please resolve the issue above and try[0m
+[31m│[0m again. For most commands, you can disable locking with the "-lock=false"[0m

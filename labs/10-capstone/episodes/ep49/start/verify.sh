@@ -135,8 +135,8 @@ for n in $webs; do
     bash -c "source ./vm.sh; vm lb curl -fs http://$n | grep 'Hello from $n'"
 done
 check "lb: reaches the internet (front network, NAT)" \
-  vm lb curl -sI --max-time 15 -o /dev/null -w '%{http_code}\n' \
-  https://cloud-images.ubuntu.com
+  vm lb curl -sI --max-time 15 --retry 2 --retry-all-errors \
+    -o /dev/null -w '%{http_code}\n' https://cloud-images.ubuntu.com
 
 [ "$fail" -eq 0 ] ||
   echo "Something failed? TROUBLESHOOTING.md in the labs repo (section 5: no internet)."

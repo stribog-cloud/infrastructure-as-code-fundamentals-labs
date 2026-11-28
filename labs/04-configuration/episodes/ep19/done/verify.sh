@@ -55,7 +55,8 @@ check "web-1: web-2 resolves to its reserved address" vm getent hosts web-2
 check "web-1: ping web-2 by name"                     vm ping -c 2 -W 2 web-2
 check "web-1: web-2's page, by name"                  vm curl -fs http://web-2
 check "web-1: reaches the internet (NAT)" \
-  vm curl -sI --max-time 15 https://cloud-images.ubuntu.com
+  vm curl -sI --max-time 15 --retry 2 --retry-all-errors \
+    https://cloud-images.ubuntu.com
 ip=$ip2
 check "web-2: web-1 resolves to its address"          vm getent hosts web-1
 check "web-2: ping web-1 by name"                     vm ping -c 2 -W 2 web-1

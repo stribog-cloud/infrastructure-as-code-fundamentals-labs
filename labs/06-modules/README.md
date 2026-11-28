@@ -39,6 +39,8 @@ every file the earlier episodes built, so you continue from a known state. (The 
 below must exist for the `moved` episode to have anything to move: apply `before/` first if
 you start there.) The commands below run in your own folder.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 27 | `ep27` | the module's input `name` and output `ip` (`modules/vm/`) |

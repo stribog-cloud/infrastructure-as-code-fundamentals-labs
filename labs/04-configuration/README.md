@@ -56,6 +56,8 @@ units 2 and 3 (network, storage, VMs), `cloud-init.yaml` without nginx, `vm.sh`,
 start set. Stuck at episode NN? Copy its start set again
 (`cp -r $LAB/episodes/epNN/start/. .`).
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 19 | `ep19` | `inventory.tftpl` (the machines OpenTofu hands to Ansible) |

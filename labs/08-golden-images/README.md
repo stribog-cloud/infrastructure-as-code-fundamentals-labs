@@ -35,6 +35,8 @@ episodes built, so you continue from a known state. A gap is a line `# TYPE HERE
 your own lines (delete the marker); compare with `diff $LAB/episodes/ep35/done/packer/ubuntu.pkr.hcl
 packer/ubuntu.pkr.hcl` (only what you typed wrong shows).
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands. A file you `source` (the store's keys) holds for that one terminal only: type `source store/.env` again in every terminal that runs `tofu` against the store, as each episode's commands show.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 35 | `ep35` | the QEMU source of `packer/ubuntu.pkr.hcl` (15 lines) |
@@ -129,7 +131,13 @@ and every VM starts from the same tested bits.
 
 ## Episode 38: the practice
 
-First copy the start set, before you change anything: `cp -r $LAB/episodes/ep38/start/. .` (it brings `check.sh`).
+A new terminal has no keys: type `source store/.env` first (nothing is printed), then copy the start set, before you change anything (it brings `check.sh`):
+
+```sh
+source store/.env
+cp -r $LAB/episodes/ep38/start/. .
+```
+
 The practice task: build version 2 of the image with one extra package, `tree`, next to nginx, and a file in the image
 that says which version it is. Add `tree` to the `apt-get install` line in `packer/ubuntu.pkr.hcl`, and add a line to the
 provisioner's `inline` list that writes `golden-` and the version into `/etc/golden-release` (Packer's own variable is

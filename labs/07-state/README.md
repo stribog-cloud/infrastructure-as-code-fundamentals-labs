@@ -36,6 +36,8 @@ cp -r $LAB/episodes/ep31/start/. .            # episode 31: the backend block
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds
 every file the earlier episodes built. The commands below run in your own folder.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands. A file you `source` (the store's keys) holds for that one terminal only: type `source store/.env` again in every terminal that runs `tofu` against the store, as each episode's commands show.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 31 | `ep31` | the backend block in `backend.tf` |
@@ -105,6 +107,8 @@ tofu plan
 #    where store/.env was NOT sourced:
 # Error: No valid credential sources found. The fix: source store/.env
 tofu plan
+# the fix: the keys, for this terminal: nothing is printed
+source store/.env
 
 # Drift: web-1 is shut down outside OpenTofu.
 virsh -c qemu:///system shutdown state-web-1
@@ -130,6 +134,8 @@ virsh -c qemu:///system list --all            # both VMs running
 
 # 6. Episode 33: a secret in the state, then encryption. Copy the start set (variables,
 #    outputs, .gitignore, tests/gitignore.sh and encryption.tf.migrating, ready-made).
+# a new terminal for this episode: the keys first, nothing is printed
+source store/.env
 cp -r $LAB/episodes/ep33/start/. .
 tofu apply                                    # type yes: the output demo_token is new
 tofu output                                   # demo_token = <sensitive>
@@ -168,11 +174,18 @@ Never on a lock that a running apply holds.
 
 ## Episode 34: the practice
 
-First copy the start set, before you change anything: `cp -r $LAB/episodes/ep34/start/. .` (it brings `check.sh`).
+A new terminal has no keys and no passphrase: type `source store/.env` first (nothing is printed; the file holds the state's passphrase too), then copy the
+start set, before you change anything (it brings `check.sh`):
+
+```sh
+source store/.env
+cp -r $LAB/episodes/ep34/start/. .
+```
+
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
 and repair it with OpenTofu, with the lock in the picture: in terminal 1 `tofu apply` waits at its prompt (it holds the
-lock); in terminal 2 `tofu plan 2>&1 | tee lock.txt` is refused, and `lock.txt` keeps the refusal, which names the lock on
+lock); in terminal 2 (it needs `source store/.env` too) `tofu plan 2>&1 | tee lock.txt` is refused, and `lock.txt` keeps the refusal, which names the lock on
 the new key; then answer `yes` in terminal 1.
 A worked solution is in `$LAB/../../solutions/07-state/` at the top of this repo: try the task first.
 

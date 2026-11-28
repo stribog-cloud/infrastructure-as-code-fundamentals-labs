@@ -45,6 +45,8 @@ cp -r $LAB/episodes/ep45/start/. .            # episode 45: network.tf, main.tf
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
 episodes built, so you continue from a known state. Your `lab_key` and your state are not in a start set: they stay.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands. A file you `source` (the store's keys) holds for that one terminal only: type `source store/.env` again in every terminal that runs `tofu` against the store, as each episode's commands show.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 45 | `ep45` | the back network in `network.tf`, the two networks in `locals` of `main.tf` |
@@ -90,6 +92,8 @@ tofu plan
 
 # 2. Episode 46: the machines, and the golden image, version 3 (nginx and PostgreSQL,
 #    switched off).
+# a new terminal for this episode: the keys again, nothing is printed
+source store/.env
 cp -r $LAB/episodes/ep46/start/. .            # type into the gaps, delete the marker lines
 tofu validate                                 # Error: Module not installed: two new module calls
 tofu init
@@ -107,6 +111,8 @@ cd ..
 tofu plan
 
 # 3. Episode 47: build it, configure it (the roles and the integration test are ready-made).
+# a new terminal for this episode: the keys again, nothing is printed
+source store/.env
 cp -r $LAB/episodes/ep47/start/. .
 tofu apply                                    # type yes
 tofu output -raw ansible_inventory > ansible/inventory.ini
@@ -141,6 +147,14 @@ This shows the pattern, not a production database: backups, TLS and monitoring a
 
 ### Episode 48: the worked change
 
+A new terminal has no keys and no `vm` function: type `source store/.env` and `source vm.sh` first (nothing is printed), then copy the start set:
+
+```sh
+source store/.env
+source vm.sh
+cp -r $LAB/episodes/ep48/start/. .
+```
+
 **The worked change.** Add a third web server through the variable only: `$LAB/episodes/ep48` has
 the one line (`"web-3"` in the default of `web` in `variables.tf`). `tofu apply` (`Plan: 5 to add`). Forget the
 inventory and the playbook, and web-3 is refused by the database: `vm web-3 psql -h db -U app -d app -c 'select 1'`
@@ -153,8 +167,15 @@ module, with its own Ansible role (it reads from the database and prints a numbe
 inventory group (`reporting`) and a `pg_hba.conf` line for it, while the load balancer is still refused.
 ### Episode 49: the practice
 
-The start set of episode 49 is a half-written solution (see `practice/README.md`):
-`cp -r $LAB/episodes/ep49/start/. .` and fill its gaps. `./check.sh` has the 8 checks of the final assessment and 7 for
+The start set of episode 49 is a half-written solution (see `practice/README.md`). A new terminal has no keys: type
+`source store/.env` first (nothing is printed), then copy the start set and fill its gaps:
+
+```sh
+source store/.env
+cp -r $LAB/episodes/ep49/start/. .
+```
+
+`./check.sh` has the 8 checks of the final assessment and 7 for
 the report machine. A worked solution is in `solutions/10-capstone/` at the top of this repo: try the task first.
 Stuck for 15 minutes? Open hint 1 (`./check.sh --hint 1`, or `solutions/10-capstone/HINTS.md`), and hint 2 and then
 hint 3 only if you are still stuck.

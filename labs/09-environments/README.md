@@ -48,6 +48,8 @@ cp -r $LAB/episodes/ep39/start/. .            # episode 39: the workspaces demo
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`): it holds every file the earlier
 episodes built, so you continue from a known state. Your `lab_key` and the state are not in a start set.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands. A file you `source` (the store's keys) holds for that one terminal only: type `source store/.env` again in every terminal that runs `tofu` against the store, as each episode's commands show.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 39 | `ep39` | `workspaces-demo/`: the state key, a network named with `terraform.workspace`, an output |
@@ -99,6 +101,8 @@ virsh -c qemu:///system net-list --all        # on your own: no ws-* network
 # values and state key left to type. Prod is applied from a saved plan: the plan is written to a file,
 # then exactly that plan is applied.
 cp -r $LAB/episodes/ep40/start/. .
+# a new terminal for this episode: the keys again, nothing is printed
+source store/.env
 # Successfully configured the backend "s3"; key unit9/dev/terraform.tfstate
 tofu -chdir=envs/dev init
 tofu -chdir=envs/prod init                    # key unit9/prod/terraform.tfstate
@@ -161,7 +165,13 @@ that has none leaves it out with `-filter=tests/unit.tftest.hcl`.
 
 ## Episode 44: the practice
 
-First copy the start set, before you change anything: `cp -r $LAB/episodes/ep44/start/. .` (it brings `check.sh`).
+A new terminal has no keys: type `source store/.env` first (nothing is printed), then copy the start set, before you change anything (it brings `check.sh`):
+
+```sh
+source store/.env
+cp -r $LAB/episodes/ep44/start/. .
+```
+
 QA needs a second web server in dev. Add `"web-2"` to `web` in `envs/dev/dev.auto.tfvars`. Run
 `tofu -chdir=envs/dev test`: it fails, because the dev test says dev has exactly one web server. That is the test doing its job.
 The change is deliberate, so change the test to say two (`dev_has_one_web_server` in `envs/dev/tests/dev.tftest.hcl`), run

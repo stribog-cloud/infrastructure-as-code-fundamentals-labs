@@ -49,6 +49,8 @@ cp -r $LAB/episodes/ep12/start/. .            # episode 12: the network and web-
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
 it holds every file the earlier episodes built, so you continue from a known state.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 12 | `ep12` | `network.tf`, web-1's network lines, the page line |

@@ -51,6 +51,8 @@ cp -r $LAB/episodes/ep15/start/. .            # episode 15
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
 it holds every file the earlier episodes built, so you continue from a known state.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 15 | `ep15` | the pool and the volume, web-1's second disk, `fs_setup` |

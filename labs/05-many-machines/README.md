@@ -64,6 +64,8 @@ cp -r $LAB/episodes/ep23/start/. .            # episode 23: variables.tf, main.t
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
 it holds every file the earlier episodes built, so you continue from a known state.
 
+Every episode may be a new terminal: it starts in your home folder with no variables, so type the `LAB=` line and the `cd` into your folder again before the episode's commands.
+
 | Episode | Start set | You type |
 |---|---|---|
 | 23 | `ep23` | the variable `web` and the first `for_each` lines in `main.tf` |

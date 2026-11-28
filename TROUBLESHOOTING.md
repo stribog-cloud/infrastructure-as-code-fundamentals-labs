@@ -147,8 +147,7 @@ sudo ufw route allow in on virbr+
 sudo ufw route allow out on virbr+
 ```
 
-Or switch ufw off while you do the labs: `sudo ufw disable`, and `sudo ufw enable`
-after.
+Keep ufw on: these three rules open only the lab bridges, nothing else.
 Then destroy and apply the lab again (section 6), so the VM asks for an address afresh.
 
 ## 6. Clean up a half-built lab

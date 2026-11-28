@@ -195,8 +195,7 @@ else
     fix "  sudo iptables -I DOCKER-USER -o virbr+ -j ACCEPT"
     fix "Fix, for good: put  \"ip-forward-no-drop\": true  in /etc/docker/daemon.json,"
     fix "  then: sudo systemctl restart docker && sudo iptables -P FORWARD ACCEPT"
-    fix "Or stop Docker while you do the labs: sudo systemctl stop docker docker.socket"
-    fix "  and reboot. See TROUBLESHOOTING.md."
+    fix "See TROUBLESHOOTING.md."
   fi
 fi
 
@@ -239,7 +238,6 @@ else
     fix "  sudo ufw allow in on virbr+"
     fix "  sudo ufw route allow in on virbr+"
     fix "  sudo ufw route allow out on virbr+"
-    fix "Or switch it off while you do the labs: sudo ufw disable"
     fix "See TROUBLESHOOTING.md."
   fi
 fi

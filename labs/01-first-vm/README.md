@@ -23,11 +23,6 @@ the ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
-# Episode 03: your ssh key pair, made once in the lab folder itself (git ignores it)
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-cd ~/iac-labs/labs/01-first-vm
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
-ls lab_key*                                   # lab_key (private) and lab_key.pub (public)
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/01-first-vm
 mkdir -p ~/first-vm && cd ~/first-vm
@@ -51,6 +46,11 @@ lab folder with the episode 07 line below.
 ## Commands
 
 ```sh
+# Episode 03: your ssh key pair, made once in the lab folder itself (git ignores it)
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
+cd ~/iac-labs/labs/01-first-vm
+ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ls lab_key*                                   # lab_key (private) and lab_key.pub (public)
 # Episode 05: the pins and the variables, then the first init
 # versions.tf holds three facts: OpenTofu 1.13.10, the provider dmacvicar/libvirt at
 # exactly 0.9.9, and where libvirt runs, qemu:///system (the gaps' hint lines say so)

@@ -1,6 +1,6 @@
 # Unit 9 lab: environments and testing
 
-Starts from unit 8's folder. Until now the lab had one folder, one state and one set of values. Here the same code builds
+Carries on from unit 8: the same module and store. Until now the lab had one folder, one state and one set of values. Here the same code builds
 two **environments**: `dev` (one small web server) and `prod` (two bigger ones). Each has its own folder (`envs/dev`,
 `envs/prod`), its own state object in the store, its own network and its own sizes. And the code is **tested**: `tofu test`
 checks the settings of both environments in seconds, with nothing built, and one more test really builds a VM and cleans
@@ -40,6 +40,8 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/09-environments
 mkdir -p ~/environments && cd ~/environments
+# your key pair from episode 03, carried from unit 8: one key pair for the course
+cp ~/golden/lab_key ~/golden/lab_key.pub .
 cp -r $LAB/episodes/ep39/start/. .            # episode 39: the workspaces demo
 ```
 
@@ -57,18 +59,24 @@ episodes built, so you continue from a known state. Your `lab_key` and the state
 
 `tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.
 
-Before you start: unit 7's host setup (the store's package, `jq`), 8 GiB of free memory for the VMs (dev 1 GiB; prod 2 x 2 GiB; one more
+Before you start: from units 1 to 8 you have OpenTofu and libvirt, your user in the `libvirt` and `kvm` groups, the
+Ubuntu cloud image from episode 3, `jq` (unit 5), the store's package and its data (unit 7), and your folder `~/golden`
+with your key pair from episode 03 and the store's keys in `~/golden/store/.env`. Nothing of unit 8 is running: unit 8
+ended with `tofu destroy` and `store/stop.sh` (`virsh -c qemu:///system list --all` shows no `golden-*` VM).
+8 GiB of free memory for the VMs (dev 1 GiB; prod 2 x 2 GiB; one more
 GiB during the apply test; the practice adds another dev server; `setup/host-check.sh` asks for
 10 GiB in all, so that your browser and editor fit too), 10 GiB free under `/var/lib/libvirt`, `/dev/kvm`
 usable by you, the Ubuntu cloud image from episode 3, and `10.20.9.0/24`, `10.20.19.0/24` and `10.20.99.0/24` free:
 `ip -4 route` must not show `10.20.9.0`, `10.20.19.0` or `10.20.99.0`.
 
-```sh
-# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
+What carries over from unit 8: your key pair (copied above), the store with its keys (episode 39 copies
+`~/golden/store/.env`: one store, one set of keys), and unit 8's `modules/vm`, unchanged in the start sets. Lost
+`~/golden`? `bash ~/iac-labs/solutions/08-golden-images/catch-up.sh` makes it again, with the store's keys.
 
+```sh
 # Episode 39: the store from units 7 and 8, then workspaces on a throwaway demo. The start set holds
 # workspaces-demo/ with its key, a network and an output left to type: type, delete the marker lines.
+cp ~/golden/store/.env store/                 # the store's keys from unit 8: the same store
 store/start.sh
 source store/.env                             # the keys, for this terminal: nothing is printed
 tofu fmt -check -recursive                    # on your own: no output: every file is formatted
@@ -153,6 +161,7 @@ that has none leaves it out with `-filter=tests/unit.tftest.hcl`.
 
 ## Episode 44: the practice
 
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep44/start/. .` (it brings `check.sh`).
 QA needs a second web server in dev. Add `"web-2"` to `web` in `envs/dev/dev.auto.tfvars`. Run
 `tofu -chdir=envs/dev test`: it fails, because the dev test says dev has exactly one web server. That is the test doing its job.
 The change is deliberate, so change the test to say two (`dev_has_one_web_server` in `envs/dev/tests/dev.tftest.hcl`), run
@@ -163,12 +172,12 @@ A worked solution is in `solutions/09-environments/` at the top of your clone: t
 yours from `$LAB/../../solutions/09-environments/` (see the README there).
 
 ```sh
-cp -r $LAB/episodes/ep44/start/. .            # the practice start set: check.sh comes ready-made
 ./check.sh                                    # the practice check: RESULT: PASS
 ./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
+# the unit ends: the code stays, the machines go; unit 10 builds its own from code
 tofu -chdir=envs/prod destroy                 # type yes: prod's network and two VMs
 tofu -chdir=envs/dev destroy                  # type yes: dev's network and its VMs
-# the store stops; its data and keys stay for later units
+# the store stops; its data and keys stay: unit 10 uses them
 store/stop.sh
 virsh -c qemu:///system list --all            # no dev-*, prod-*, itest-* or ws-* VMs
 virsh -c qemu:///system vol-list default      # no dev-*, prod-*, itest-* or ws-* volumes
@@ -215,7 +224,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 |---|---|---|
 | passwordless `sudo` for the `learner` user | `modules/web_stack/cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | the `lab_key` made above | a passphrase and an agent |
+| a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | dev and prod share one host, one store and one set of keys | `envs/*/backend.tf` | each environment has its own credentials or account, and reviewed plans |
 

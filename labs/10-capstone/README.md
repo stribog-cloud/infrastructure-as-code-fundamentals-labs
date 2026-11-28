@@ -37,6 +37,8 @@ file that episode needs (code, modules, roles, scripts, packer and store files).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/10-capstone
 mkdir -p ~/capstone && cd ~/capstone
+# your key pair from episode 03, carried from unit 9: one key pair for the course
+cp ~/environments/lab_key ~/environments/lab_key.pub .
 cp -r $LAB/episodes/ep45/start/. .            # episode 45: network.tf, main.tf
 ```
 
@@ -55,7 +57,7 @@ episodes built, so you continue from a known state. Your `lab_key` and your stat
 passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep47/done`;
 `ep48` is the worked change that is undone again).
 
-Starts from unit 8's folder. What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
+Carries on from unit 9 (and builds on unit 8's module and golden image). What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
 load balancer and the database; `modules/vm` takes a list of networks (`networks`, one card each, instead of one
 `network` name; a VM on one network passes a list of one) and gives DHCP to every card (a cloud-init network config);
 the module reports one address per network (`ips`); `main.tf` calls the module three times (`lb`, `web` with
@@ -63,15 +65,22 @@ the module reports one address per network (`ips`); `main.tf` calls the module t
 PostgreSQL, both installed but switched off); `ansible/` has three roles, `lb`, `web` and `db`; `vm.sh` knows every
 machine by name (`vm db <command>`); `check.sh` is the final assessment. The timing from unit 8 is gone.
 
-Before you start: unit 8's setup (Ansible, `jq`, Packer, `/dev/kvm`), about 6 GiB of free memory (four VMs: 1 GiB
+Before you start: from units 1 to 9 you have OpenTofu, Packer and libvirt, your user in the `libvirt` and `kvm` groups
+(so you may use `/dev/kvm`), the Ubuntu cloud image from episode 3, Ansible (unit 4), `jq` (unit 5), the store's
+package and its data (unit 7), and your folder `~/environments` with your key pair from episode 03 and the store's keys
+in `~/environments/store/.env`. Nothing of unit 9 is running: unit 9 ended with both environments destroyed and
+`store/stop.sh` (`virsh -c qemu:///system list --all` shows no `dev-*` or `prod-*` VM). About 6 GiB of free memory (four VMs: 1 GiB
 each for lb, web-1 and web-2, 2 GiB for db), about 15 GiB free under `/var/lib` (the image, the four disks and Packer's
 output), and `10.20.10.0/24` and `10.20.110.0/24` free: `ip -4 route` must show neither.
 
-```sh
-# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
+What carries over from unit 9: your key pair (copied above) and the store with its keys (episode 45 copies
+`~/environments/store/.env`: one store, one set of keys); from unit 8, the VM module and the Packer template, which
+the start sets hold in their capstone form. Lost `~/environments`?
+`bash ~/iac-labs/solutions/09-environments/catch-up.sh` makes it again, with the store's keys.
 
+```sh
 # 1. Episode 45: the networks. Type into the gaps of network.tf and main.tf, delete the markers.
+cp ~/environments/store/.env store/           # the store's keys from unit 9: the same store
 store/start.sh                                # the state store (unit 7's)
 # the keys, for this terminal: nothing is printed
 source store/.env
@@ -151,6 +160,7 @@ Stuck for 15 minutes? Open hint 1 (`./check.sh --hint 1`, or `solutions/10-capst
 hint 3 only if you are still stuck.
 
 ```sh
+# the course ends as every unit does: the code stays, the machines go
 # type yes: Destroy complete! Resources: 22 destroyed (27 after the practice)
 tofu destroy
 # or, if something went wrong and you want a clean slate (asks for yes): ./cleanup.sh
@@ -215,7 +225,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | passwordless `sudo` for the Packer build user, until the build ends | `packer/seed-user-data.pkrtpl`, `packer/ubuntu.pkr.hcl` | remove the user in the same way, and never reuse its key |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | the `-N ''` option of `ssh-keygen`, above | a passphrase and an agent |
+| a key without a passphrase | your key pair from episode 03; the `-N ''` option of the build key's `ssh-keygen`, above | a passphrase and an agent |
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | the database password in a plain file on the machine that runs Ansible (mode 600, git-ignored) | `ansible/group_vars/all.yml`, `ansible/db_password` | a secrets manager that the playbook asks at run time |
 | PostgreSQL's ready-made "snake-oil" TLS key, the same in every machine made from the image | the package, baked into the image | a certificate for each machine from your own certificate authority |

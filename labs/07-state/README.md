@@ -1,6 +1,6 @@
 # Unit 7 lab: state in a store, drift, and the lock
 
-Starts from unit 6's folder. Until now OpenTofu kept its **state** (its record of which real object belongs to which
+Carries on from unit 6: the same module and fleet. Until now OpenTofu kept its **state** (its record of which real object belongs to which
 block of code) in the file `terraform.tfstate` in this folder: the **local backend**. This unit moves it to a bucket in
 a small **S3-compatible store** that runs on your own machine, listening on `127.0.0.1` only. Then a VM is shut down
 behind OpenTofu's back (**drift**), a plan finds it, and the apply that repairs it holds the **lock** on the state while
@@ -28,6 +28,8 @@ compare with `diff` against the finished file.
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/07-state
 mkdir -p ~/state && cd ~/state
+# your key pair from episode 03, carried from unit 6: one key pair for the course
+cp ~/mod/lab_key ~/mod/lab_key.pub .
 cp -r $LAB/episodes/ep31/start/. .            # episode 31: the backend block
 ```
 
@@ -54,15 +56,21 @@ The store is Versity S3 Gateway (versitygw) 1.11.0. Everything that is special t
 `backend.tf.example`; the rest of the lab only knows "an S3-compatible store at `127.0.0.1:7070`". The store is not built
 by this lab's OpenTofu code: it holds that code's state, and a store cannot keep the state of the code that creates it.
 
-Before you start: unit 6's host setup is done (with Ansible and `jq`), 3 GiB of free memory (two 1 GiB VMs and the
+Before you start: from units 1 to 6 you have OpenTofu and libvirt, your user in the `libvirt` and `kvm` groups, the
+Ubuntu cloud image from episode 3, Ansible (unit 4), `jq` (unit 5), and your folder `~/mod` with your key pair from
+episode 03. Nothing of unit 6 is running: unit 6 ended with `tofu destroy` (`virsh -c qemu:///system list --all` shows
+no `mod-*` VM). 3 GiB of free memory (two 1 GiB VMs and the
 store), 5 GiB free under `/var/lib/libvirt`, 1 GiB free under `/srv`, and `10.20.7.0/24` is free: `ip -4 route` must
 not show `10.20.7.0`. `store/start.sh` uses `sudo`, downloads the store's package from GitHub and checks its sha256.
 
-```sh
-# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
+What carries over from unit 6: your key pair, copied from `~/mod` above, and the module code, which the start set of
+episode 31 holds with this unit's names (`state-*`, `10.20.7.0/24`). Lost `~/mod`?
+`bash ~/iac-labs/solutions/06-modules/catch-up.sh` makes it again. The store is new here, and it is the one store of the
+course: units 8, 9 and 10 use it again, with the same keys (they copy `store/.env` from your unit folder).
 
-# 1. The fleet, with the state in a local file, as before.
+```sh
+# 1. Episode 31 starts here: the start set (copied above) built, with the state in a local
+#    file, as before.
 tofu init
 tofu apply                                    # type yes: Plan: 9 to add
 # the record: the network, and module.web["web-1"]... and ["web-2"]...
@@ -75,8 +83,9 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 store/start.sh
 store/ls.sh                                   # bucket tfstate: (no objects)
 
-# 3. Episode 31: move the state into the store. Copy its start set (backend.tf with the block
-#    left for you, and the store's scripts), type the block into the gap, delete the marker.
+# 3. Then, still in episode 31: move the state into the store. Copy its start set again
+#    (backend.tf with the block left for you, and the store's scripts), type the block
+#    into the gap, delete the marker.
 cp -r $LAB/episodes/ep31/start/. .
 # compare: only what you typed differently shows
 diff $LAB/episodes/ep31/done/backend.tf backend.tf
@@ -159,6 +168,7 @@ Never on a lock that a running apply holds.
 
 ## Episode 34: the practice
 
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep34/start/. .` (it brings `check.sh`).
 The practice task: move the state to a new key in the same bucket, `practice/terraform.tfstate` (change the key in
 `backend.tf`, then `tofu init -migrate-state`). Then shut down web-2 behind OpenTofu's back, find the drift with a plan,
 and repair it with OpenTofu, with the lock in the picture: in terminal 1 `tofu apply` waits at its prompt (it holds the
@@ -170,11 +180,12 @@ A worked solution is in `$LAB/../../solutions/07-state/` at the top of this repo
 virsh -c qemu:///system shutdown state-web-2  # after the state has moved to the new key
 ./check.sh                                    # the practice check: RESULT: PASS
 ./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
+# the unit ends: the code stays, the machines go; unit 8 builds its own from code
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
 # the state objects stay: practice/terraform.tfstate is now empty
 store/ls.sh
-# the store stops; its data and keys stay for later units
+# the store stops; its data and its keys (store/.env here) stay: units 8 to 10 use them
 store/stop.sh
 virsh -c qemu:///system list --all            # no state-* VMs
 virsh -c qemu:///system vol-list default      # no state-* volumes
@@ -237,7 +248,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 |---|---|---|
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | the `ssh-keygen` line above | a passphrase and an agent |
+| a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf.example` | an encrypted, versioned bucket over `https` |
 | the state's passphrase kept in `store/.env`, next to the store's keys | `store/start.sh`, `encryption.tf.example` | a secrets manager or a KMS |
 

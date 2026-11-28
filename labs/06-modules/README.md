@@ -1,11 +1,12 @@
 # Unit 6 lab: one module, every machine
 
-Starts from unit 5's folder. The four blocks that describe a VM (its disk, its cloud-init disk and volume, and the
+Carries on from unit 5: the same fleet code. The four blocks that describe a VM (its disk, its cloud-init disk and volume, and the
 domain) move into a **module**, `modules/vm/`: one description of "a VM", with inputs for what can differ (name, host
 name, network, cloud-init text, image, memory, vCPUs, disk size) and outputs for what the rest of the code needs (its
 name and address). The root module (this folder) shrinks to the network and one `module "web"` block with `for_each`.
-Then the running VMs of unit 5 are moved into the module without rebuilding anything: a `moved` block for each object,
-and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `10.20.6.0/24` so that it does not clash
+Unit 5 ended with its VMs destroyed, so episode 27 first builds unit 5's code again, in your new folder (`before/`:
+unit 5's code with this unit's names). Then those running VMs are moved into the module without rebuilding anything: a
+`moved` block for each object, and the plan reads `0 to add, 0 to change, 0 to destroy`. The network moves to `10.20.6.0/24` so that it does not clash
 with unit 5's. Everything it creates is named `mod-*`.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
@@ -28,6 +29,8 @@ under it and delete the marker line; compare with `diff` against the finished fi
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/06-modules
 mkdir -p ~/mod && cd ~/mod
+# your key pair from episode 03, carried from unit 5: one key pair for the course
+cp ~/fleet/lab_key ~/fleet/lab_key.pub .
 cp -r $LAB/before/. .                         # unit 5's code, with this unit's names
 ```
 
@@ -52,16 +55,19 @@ has a `module "web"` block instead of the VM blocks; `outputs.tf` reads each cop
 eight `moved` blocks; `before/` is unit 5's code, the starting point you apply first and then refactor in the same
 folder; `pinned/` shows a module taken from git at a tag; `tests/` and `check.sh` are new versions.
 
-Before you start: unit 5's host setup is done (with Ansible and `jq`), 4 GiB of free memory (two 1 GiB VMs, and the
-2 GiB `jump` VM of the practice task), 5 GiB free under `/var/lib/libvirt`, and `10.20.6.0/24` is free:
-`ip -4 route` must not show `10.20.6.0`.
+Before you start: from units 1 to 5 you have OpenTofu and libvirt, your user in the `libvirt` and `kvm` groups, the
+Ubuntu cloud image from episode 3, Ansible (unit 4), `jq` (unit 5), and your folder `~/fleet` with your key pair from
+episode 03. Nothing of unit 5 is running: unit 5 ended with `./cleanup.sh` (`virsh -c qemu:///system list --all` shows
+no `fleet-*` VM). 4 GiB of free memory (two 1 GiB VMs, and the 2 GiB `jump` VM of the practice task), 5 GiB free under
+`/var/lib/libvirt`, and `10.20.6.0/24` is free: `ip -4 route` must not show `10.20.6.0`.
+
+What carries over from unit 5: your key pair, copied from `~/fleet` above, and unit 5's code, which `before/` holds with
+this unit's names (`mod-*`, `10.20.6.0/24`). Lost `~/fleet`? `bash ~/iac-labs/solutions/05-many-machines/catch-up.sh`
+makes it again.
 
 ```sh
-# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
-
-# 1. The starting point: unit 5's code (copied above), applied. Two real VMs, so that
-#    there is something to refactor. This folder keeps its state for the whole unit.
+# 1. Episode 27 starts here: unit 5's code (copied above), built again. Two real VMs, so
+#    that there is something to refactor. This folder keeps its state for the whole unit.
 tofu init
 # type yes: Plan: 9 to add (the network, and 4 objects for each of web-1 and web-2)
 tofu apply
@@ -70,7 +76,7 @@ source vm.sh
 ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 vm uptime -s                                  # when web-1 booted: remember this time
 
-# 2. Episode 27: the module itself, in the same folder. Copy its start set
+# 2. Then, still in episode 27: the module itself, in the same folder. Copy its start set
 #    over the files (the root .tf files are the same flat code, the state stays), type
 #    into its two gaps (the input name, the output ip), delete the marker lines. Type
 #    them before the init below: with the output ip still empty, init stops at
@@ -94,6 +100,9 @@ tofu plan
 # 3. Episode 29: tell OpenTofu the objects only moved. Copy the start set (moved.tf with its first block
 #    left for you), type the first moved block, delete the marker line.
 cp -r $LAB/episodes/ep29/start/. .
+# a new terminal: the helper and web-1's address again (the state still has them)
+source vm.sh
+ip=$(tofu output -json web_ips | jq -r '.["web-1"]')
 diff $LAB/episodes/ep29/done/moved.tf moved.tf   # no output: yours is the finished file
 # each object "has moved to module.web[...]", and 0 to add, 0 to change, 0 to destroy
 tofu plan
@@ -152,6 +161,7 @@ repository, `//` splits the repository from the folder inside it, `?ref=vm-v1.0.
 
 ### Episode 30: the practice
 
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep30/start/. .` (it brings `check.sh`).
 The practice task: add one more machine, `jump`, from the module, with 2048 MiB of memory (a second module block in
 `main.tf`, not a copy of the VM blocks), and add an output `hostname` to the module (`modules/vm/outputs.tf`) that
 the root module prints as the output `jump_hostname`. Apply it.
@@ -160,6 +170,7 @@ A worked solution is in `$LAB/../../solutions/06-modules/` at the top of this re
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
 ./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
+# the unit ends: the code stays, the machines go; unit 7 builds its own from code
 # type yes: web-1, web-2, jump and the network
 tofu destroy
 rm ansible/inventory.ini                      # generated files
@@ -209,7 +220,7 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 |---|---|---|
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| a key without a passphrase | the `ssh-keygen` line above | a passphrase and an agent |
+| a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 

@@ -9,9 +9,18 @@ What changed from unit 1: new `network.tf`; `main.tf` holds two copies of the VM
 (`web_1`, `web_2`) and the VMs use our network instead of `default`; the network name
 joins `wait_for_ip`; outputs per VM; memory 1 GiB.
 
-Before you start: unit 1's host setup is done. Check that `10.20.2.0/24` is free:
-`ip -4 route` must not show `10.20.2.0`. (libvirt's `default` network uses
-`192.168.122.0/24`.)
+Before you start: from unit 1 you have OpenTofu and libvirt (`setup/02-install.sh`),
+your user in the `libvirt` and `kvm` groups (so you may use `/dev/kvm`), the Ubuntu
+cloud image from episode 3 in the default pool, and your folder `~/first-vm` with your
+key pair (`lab_key`, `lab_key.pub`) from episode 03. Nothing of unit 1 is running: unit
+1 ended with `tofu destroy` (`virsh -c qemu:///system list --all` shows no
+`first-vm-web`). Check that `10.20.2.0/24` is free: `ip -4 route` must not show
+`10.20.2.0`. (libvirt's `default` network uses `192.168.122.0/24`.)
+
+What carries over from unit 1: your key pair, copied from `~/first-vm` below, and the
+habits of unit 1 (init, plan, apply, destroy). The code is new: the start set of
+episode 12 holds unit 1's code grown to a network and two VMs. Lost `~/first-vm`?
+`bash ~/iac-labs/solutions/01-first-vm/catch-up.sh` makes it again, then go on.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
 section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
@@ -32,9 +41,9 @@ ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/02-networks
 mkdir -p ~/networks && cd ~/networks
+# your key pair from episode 03, carried from unit 1: one key pair for the course
+cp ~/first-vm/lab_key ~/first-vm/lab_key.pub .
 cp -r $LAB/episodes/ep12/start/. .            # episode 12: the network and web-1
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 ```
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
@@ -91,7 +100,8 @@ The domains have a serial console: `virsh -c qemu:///system console networks-web
 
 ## Episode 14: the practice
 
-Add a third VM, `web-3`, on the same network: copy the `web_2` block (volume,
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep14/start/. .`
+(it brings `check.sh`). Then add a third VM, `web-3`, on the same network: copy the `web_2` block (volume,
 cloud-init disk, init volume, domain, address data source) in `main.tf`, rename it to
 `web-3` (the page then says "Hello from web-3"), and add the output `web_3_ip` to
 `outputs.tf`. Do not copy the `mac` line: a reservation would replace the network under
@@ -99,6 +109,16 @@ the running VMs. Predict the plan (`Plan: 4 to add`), `tofu apply`, then `./chec
 Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 `solutions/02-networks/HINTS.md`). A worked solution is in `solutions/02-networks/`:
 try the task first.
+
+The unit ends with the VMs and the network destroyed by you: the code in `~/networks`
+is what you keep, and unit 3 builds its own machines from code.
+
+```sh
+./check.sh                                    # RESULT: PASS
+tofu destroy                                  # type yes: the code stays, the VMs go
+virsh -c qemu:///system list --all            # no networks-web-1, -2, -3
+virsh -c qemu:///system net-list --all        # no networks-net
+```
 
 ## Seen, not taught
 
@@ -121,7 +141,7 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 |---|---|---|
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
-| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+| A key with no passphrase | your key pair from episode 03 | a passphrase and an ssh agent |
 
 ## Clean up
 

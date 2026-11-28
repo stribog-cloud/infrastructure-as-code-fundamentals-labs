@@ -59,6 +59,7 @@ ls .terraform.lock.hcl                        # the lock file: the provider's ex
 tofu validate                                 # Success! The configuration is valid.
 tofu fmt                                      # fixes the layout; lists the files it changed
 # Episode 06: cloud-init.yaml, checked before any VM exists
+cp -r $LAB/episodes/ep06/start/. .            # cloud-init.yaml with its gaps
 cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
 # Episode 07: your key pair from episode 03, then the start set (it replaces files of
@@ -68,13 +69,10 @@ cp $LAB/lab_key $LAB/lab_key.pub .            # both halves, from the lab folder
 cp -r $LAB/episodes/ep07/start/. .            # main.tf with its gaps
 # Plan: 4 to add, 0 to change, 0 to destroy
 tofu plan
-# Episode 09: apply, wait, check the VM from outside
+# Episode 09: the ready-made scripts, then apply, wait, check the VM from outside
+cp -r $LAB/episodes/ep09/start/. .            # vm.sh, verify.sh, cleanup.sh
 tofu apply                                    # type yes
 ./verify.sh "$(tofu output -raw vm_ip)"       # ssh, cloud-init, nginx, the web page
-tofu destroy                                  # type yes
-virsh -c qemu:///system list --all            # no first-vm-web
-# no first-vm-disk.qcow2, no first-vm-init.iso
-virsh -c qemu:///system vol-list default
 ```
 
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
@@ -87,6 +85,7 @@ domain uses the disk volume and the cloud-init volume, so those are built first,
 destroy runs backwards. These references are the arrows of the dependency graph:
 
 ```sh
+cp -r $LAB/episodes/ep08/start/. .            # outputs.tf with its gaps
 # after tofu init: one line for every arrow; "A -> B" means B is built before A
 # (the sed only makes the lines shorter: it takes out the [root] and (expand) noise)
 tofu graph | grep -- '->' |
@@ -115,6 +114,10 @@ tofu apply -var memory_mib=3072               # type yes
 ip=$(tofu output -raw vm_ip)                  # the address may have changed
 vm uptime -s                                  # a new time: the VM restarted
 tofu apply                                    # type yes: back to the default memory
+tofu destroy                                  # type yes
+virsh -c qemu:///system list --all            # no first-vm-web
+# no first-vm-disk.qcow2, no first-vm-init.iso
+virsh -c qemu:///system vol-list default
 ```
 
 The real-world answer to a restart you cannot afford is a rolling change: build the new
@@ -142,11 +145,26 @@ writes.)
 
 ## Episode 11: the practice
 
+First build the VM again from your code with `tofu apply` (episode 10 destroyed it),
+then copy the start set: `cp -r $LAB/episodes/ep11/start/. .` (it brings `check.sh`).
 Set the VM's memory to 1536 MiB in `variables.tf` (the same kind of change episode 10
 showed: the VM restarts, so `check.sh` waits for it), add the output `vm_memory_mib` (the domain's `memory`) to `outputs.tf`, run
 `tofu apply`, then `./check.sh`. Stuck for 15 minutes: open hint 1 with
 `./check.sh --hint 1` (or read `solutions/01-first-vm/HINTS.md`). A worked solution is
 in `solutions/01-first-vm/`: try the task first.
+
+The unit ends with the VM destroyed by you: the code in `~/first-vm` is what you keep,
+and unit 2 builds its own VMs from code. That also keeps memory free for the later units.
+
+```sh
+./check.sh                                    # RESULT: PASS
+tofu destroy                                  # type yes: the code stays, the VM goes
+virsh -c qemu:///system list --all            # no first-vm-web
+```
+
+Unit 2 carries `~/first-vm` forward: your key pair (`lab_key`, `lab_key.pub`) is copied
+from it. Lost the folder? `bash ~/iac-labs/solutions/01-first-vm/catch-up.sh` makes it
+again (the files and your key pair, no VM).
 
 ## Seen, not taught
 

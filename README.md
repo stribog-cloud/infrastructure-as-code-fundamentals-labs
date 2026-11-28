@@ -67,7 +67,7 @@ build (`release-20261108`) and checks its SHA256, not whatever Ubuntu publishes 
 | `labs/03-storage` | 3, Storage | The same two VMs, with a data disk of its own on `web-1`: rebuild the VM, keep the data, grow the disk, then destroy |
 | `labs/04-configuration` | 4, Configuration | The same two VMs, configured by an Ansible role instead of cloud-init: run it twice, the second run changes nothing, then destroy |
 | `labs/05-many-machines` | 5, Many machines from one definition | One `for_each` block for a fleet of identical VMs: grow from two to four, shrink back to two by changing the set of names, every VM checked, then destroy |
-| `labs/06-modules` | 6, Modules | The VM blocks packaged once as a module, used for every machine: unit 5's running VMs moved into it with `moved` blocks (the plan changes nothing), the module taken from git at a tag, one more machine added from it, then destroyed |
+| `labs/06-modules` | 6, Modules | The VM blocks packaged once as a module, used for every machine: unit 5's code built again, then its running VMs moved into it with `moved` blocks (the plan changes nothing), the module taken from git at a tag, one more machine added from it, then destroyed |
 | `labs/07-state` | 7, State | The state moved from a local file to a bucket in an S3-compatible store on your machine (the store is set up by `store/start.sh`), the state encrypted by OpenTofu itself with a passphrase, a VM shut down behind OpenTofu's back found by a plan and repaired, a second run refused while the first holds the lock, then destroyed |
 | `labs/08-golden-images` | 8, Golden images | A golden image built with Packer (nginx baked in), the fleet started from it with the state in the store, timed against the plain cloud image, then version 2 of the image built and the fleet moved to it, then destroyed |
 | `labs/09-environments` | 9, Environments and testing | A workspaces demo (episode 39: one empty network per workspace, its own state key), then the same code builds two environments, dev (one small web server) and prod (two bigger ones), each with its own state key in the store, its own network and its own sizes; `tofu test` checks both environments' settings with a mock provider, a deliberate failure is read and fixed, one apply test builds a VM for real and destroys it again, a second dev server is added after its test is changed on purpose, then both environments are destroyed |
@@ -81,6 +81,18 @@ The episodes are numbered 00 to 49. Unit 1 is episodes 00 to 11 (setup and the f
 15 to 18, unit 4 is 19 to 22, unit 5 is 23 to 26, unit 6 is 27 to 30, unit 7 is 31 to 34, unit 8 is 35 to 38,
 unit 9 is 39 to 44 and unit 10 is 45 to 49. In each lab folder `episodes/epNN/` holds the start set for an episode
 (what the episode starts from), and `README.md` says what you type.
+
+## One course on one computer
+
+The units follow each other on your computer. Each unit works in a folder of its own
+(`~/first-vm`, `~/networks`, and so on) and carries forward what the unit before it left:
+your one key pair (made in episode 03, copied from the previous unit's folder), and from
+unit 7 on the one state store with its keys (`store/.env`, copied the same way). Every
+unit ends with its machines destroyed by a command you type: the code is what you keep,
+and the next unit builds its own machines from code, so the memory and disk that
+`setup/host-check.sh` asks for are enough at every step. Lost a unit's folder, or
+starting at a later unit? `bash ~/iac-labs/solutions/NN-name/catch-up.sh` makes that
+unit's folder again (its files and your key pair, the store's keys from unit 7 on; no VM).
 
 ## Worked solutions
 

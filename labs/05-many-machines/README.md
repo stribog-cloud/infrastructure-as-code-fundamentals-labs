@@ -1,6 +1,6 @@
 # Unit 5 lab: many machines from one definition
 
-Starts from unit 4's folder. The copied blocks for `web-1` and `web-2` become one block
+Carries on from unit 4: the same VMs, configured by the same Ansible role. The copied blocks for `web-1` and `web-2` become one block
 of each kind, with `for_each` over a set of names, the variable `web`. Change the set
 and the fleet grows or shrinks: two VMs, then four, then two again. Only the VMs whose
 names come or go are touched; the others and the network stay as they are. The network
@@ -16,9 +16,20 @@ instead of one output per VM; `vm.sh` gains a name form (`vm web-3 hostname`);
 `verify.sh` takes no addresses, it walks over `web_ips`; `check.sh` is the practice
 check.
 
-Before you start: unit 4's host setup is done (with Ansible), 4 GiB of free memory for
-four 1 GiB VMs, 5 GiB free under `/var/lib/libvirt`, and `10.20.5.0/24` is free:
-`ip -4 route` must not show `10.20.5.0`. Install `jq`, a small tool that reads JSON
+Before you start: from units 1 to 4 you have OpenTofu and libvirt, your user in the
+`libvirt` and `kvm` groups, the Ubuntu cloud image from episode 3, Ansible (unit 4),
+and your folder `~/config-lab` with your key pair from episode 03. Nothing of unit 4 is
+running: unit 4 ended with `tofu destroy` (`virsh -c qemu:///system list --all` shows
+no `config-*` VM). 4 GiB of free memory for four 1 GiB VMs, 5 GiB free under
+`/var/lib/libvirt`, and `10.20.5.0/24` is free: `ip -4 route` must not show
+`10.20.5.0`.
+
+What carries over from unit 4: your key pair, copied from `~/config-lab` below. The code
+and the Ansible role of unit 4 come back in the start set of episode 23, with this
+unit's names (`fleet-*`, `10.20.5.0/24`). Lost `~/config-lab`?
+`bash ~/iac-labs/solutions/04-configuration/catch-up.sh` makes it again.
+
+Install `jq`, a small tool that reads JSON
 (OpenTofu prints outputs as JSON with `-json`):
 
 ```sh
@@ -45,6 +56,8 @@ ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/05-many-machines
 mkdir -p ~/fleet && cd ~/fleet
+# your key pair from episode 03, carried from unit 4: one key pair for the course
+cp ~/config-lab/lab_key ~/config-lab/lab_key.pub .
 cp -r $LAB/episodes/ep23/start/. .            # episode 23: variables.tf, main.tf
 ```
 
@@ -61,8 +74,6 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ## Commands
 
 ```sh
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 23: one block for the whole fleet
 tofu init
 tofu fmt -check                               # on your own: layout is right: no file is listed
@@ -122,7 +133,8 @@ tofu plan -var 'web=["web-1","web-2","web-3","web-4","web-5"]'  # Invalid value 
 
 ## Episode 26: the practice
 
-Change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep26/start/. .`
+(it brings `check.sh`). Then change the fleet to three VMs named `app-1`, `app-2` and `app-3`, through the variable
 only (`main.tf` stays as it is; the file `fleet.auto.tfvars` wins over the default in
 `variables.tf`). Lower the limit in the validation rule from four to three, and add a
 second `validation` block, on the variable `memory_mib`: it refuses a value outside 512 to 4096
@@ -136,6 +148,7 @@ task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
+# the unit ends with the machines gone; unit 6 builds its own from code
 ./cleanup.sh                                  # type yes: removes the fleet
 virsh -c qemu:///system list --all            # no fleet-* VMs
 virsh -c qemu:///system vol-list default      # no fleet-* volumes
@@ -163,7 +176,7 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 |---|---|---|
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh`, `inventory.tftpl` | keep both |
-| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+| A key with no passphrase | your key pair from episode 03 | a passphrase and an ssh agent |
 
 ## Notes
 

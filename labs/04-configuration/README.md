@@ -1,6 +1,6 @@
 # Unit 4 lab: configure the VMs with Ansible
 
-Starts from unit 3's folder. nginx and the web page leave cloud-init: an Ansible role
+Carries on from unit 3: the same two VMs, network and data disk. nginx and the web page leave cloud-init: an Ansible role
 does that now. cloud-init keeps the first-boot work (the user, its key, the data disk).
 Run the playbook once and nginx is installed on both VMs. Run it again and it reports
 `changed=0`: nothing left to change. The network moves to `10.20.4.0/24` so that it
@@ -13,8 +13,18 @@ What changed from unit 3: `cloud-init.yaml` loses `packages`, `write_files` and
 `roles/nginx` (`tasks`, `templates`, `handlers`); `verify.sh` also asks Ansible;
 `check.sh` is the practice check.
 
-Before you start: unit 1's host setup is done, 5 GiB are free under `/var/lib/libvirt`,
-and `10.20.4.0/24` is free: `ip -4 route` must not show `10.20.4.0`.
+Before you start: from units 1 to 3 you have OpenTofu and libvirt, your user in the
+`libvirt` and `kvm` groups (so you may use `/dev/kvm`), the Ubuntu cloud image from
+episode 3, and your folder `~/storage` with your key pair from episode 03. Nothing of
+unit 3 is running: unit 3 ended with `tofu destroy` (`virsh -c qemu:///system list
+--all` shows no `storage-*` VM). 5 GiB are free under `/var/lib/libvirt`, and
+`10.20.4.0/24` is free: `ip -4 route` must not show `10.20.4.0`. Ansible is new: this
+unit installs it (below).
+
+What carries over from unit 3: your key pair, copied from `~/storage` below. The code of
+units 2 and 3 comes back in the start set of episode 19, with this unit's names
+(`config-*`, `10.20.4.0/24`). Lost `~/storage`?
+`bash ~/iac-labs/solutions/03-storage/catch-up.sh` makes it again.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
 section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
@@ -35,6 +45,8 @@ the ready-made files that episode needs. It also holds the finished files
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/04-configuration
 mkdir -p ~/config-lab && cd ~/config-lab
+# your key pair from episode 03, carried from unit 3: one key pair for the course
+cp ~/storage/lab_key ~/storage/lab_key.pub .
 cp -r $LAB/episodes/ep19/start/. .            # episode 19
 ```
 
@@ -72,8 +84,6 @@ ansible --version                       # core 2.22.0
 ## Commands
 
 ```sh
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 19: first type the three gaps in inventory.tftpl, then build
 tofu init
 tofu validate
@@ -91,16 +101,20 @@ cd ansible                                    # run Ansible from this folder
 # episode 19 ends here: the ad-hoc command, two times "pong" (UNREACHABLE in the first
 # minute after the apply: the VMs are still booting; wait and run it again)
 ansible web -i inventory.ini -m ansible.builtin.ping
-# Episode 20: copy its start set to get site.yml and the role, type the play
-# (cd .. and back first); the first run shows PLAY RECAP with changed=3 on both VMs
+# Episode 20: a new terminal in ~/config-lab. Copy the start set to get site.yml and the
+# role, type the play; the first run shows PLAY RECAP with changed=3 on both VMs
+cp -r $LAB/episodes/ep20/start/. .
+cd ansible                                    # run Ansible from this folder
 ansible-playbook -i inventory.ini site.yml
 curl "http://$(tofu -chdir=.. output -raw web_1_ip)"          # Hello from web-1
 curl "http://$(tofu -chdir=.. output -raw web_2_ip)"          # Hello from web-2
 
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0 on both VMs
 
-# Episode 21: change the page template, then look before you leap:
-# shows the change, applies nothing
+# Episode 21: a new terminal in ~/config-lab. Copy the start set (the page template with
+# its one line to type), then look before you leap: shows the change, applies nothing
+cp -r $LAB/episodes/ep21/start/. .
+cd ansible
 ansible-playbook -i inventory.ini site.yml --check --diff
 # applies it: changed=2 (the template and the handler)
 ansible-playbook -i inventory.ini site.yml
@@ -121,6 +135,7 @@ to `ansible/roles/ncdu/`, fill the gaps, add `- ncdu` to `ansible/site.yml`. Run
 playbook twice: the first run changes 2 things on each VM, the second `changed=0`.
 
 ```sh
+cp -r $LAB/episodes/ep22/start/. .            # check.sh and practice/, first
 cp -r practice/ncdu-skeleton/roles/ncdu ansible/roles/
 ./check.sh                                    # first: RESULT: FAIL, with hints
 # fill the gaps, add "- ncdu" to ansible/site.yml, then look before you leap
@@ -131,6 +146,10 @@ ansible-playbook -i inventory.ini site.yml    # first run: changed=2 on each VM
 ansible-playbook -i inventory.ini site.yml    # second run: changed=0
 cd ..
 ./check.sh                                    # when the role works: RESULT: PASS
+# the unit ends: the code (and your ncdu role) stays, the machines go; unit 5 builds its
+# own from code
+tofu destroy                                  # type yes: VMs, network, pool and disks
+virsh -c qemu:///system list --all            # no config-web-1, config-web-2
 ```
 
 Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
@@ -191,7 +210,7 @@ a `LAB SHORTCUT:` comment where it sits.
 |---|---|---|
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh`, `inventory.tftpl` | keep both |
-| A key with no passphrase | `ssh-keygen` above | a passphrase and an agent |
+| A key with no passphrase | your key pair from episode 03 | a passphrase and an agent |
 
 ## Tests of the lab itself
 

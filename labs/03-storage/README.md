@@ -1,6 +1,6 @@
 # Unit 3 lab: a data disk that outlives its VM
 
-Starts from unit 2's folder. Adds a second disk to `web-1`: a data disk of its own
+Carries on from unit 2: the same two VMs on a private network. Adds a second disk to `web-1`: a data disk of its own
 (2 GiB), in a storage pool of its own, formatted and mounted at `/data` by cloud-init.
 Rebuild `web-1` and the data on the disk is still there. The network moves to
 `10.20.3.0/24` so that it does not clash with unit 2's. Everything it creates is named
@@ -11,9 +11,17 @@ What changed from unit 2: new `storage.tf` (pool of type `dir`, the data volume)
 `mounts`, for `web-1` only; variable `data_disk_gib`; `verify.sh` checks the disk;
 `check.sh` is the practice check.
 
-Before you start: unit 1's host setup is done, 5 GiB are free under
-`/var/lib/libvirt`, and `10.20.3.0/24` is free: `ip -4 route` must not show
-`10.20.3.0`.
+Before you start: from units 1 and 2 you have OpenTofu and libvirt, your user in the
+`libvirt` and `kvm` groups (so you may use `/dev/kvm`), the Ubuntu cloud image from
+episode 3, and your folder `~/networks` with your key pair from episode 03. Nothing of
+unit 2 is running: unit 2 ended with `tofu destroy` (`virsh -c qemu:///system list
+--all` shows no `networks-*` VM). 5 GiB are free under `/var/lib/libvirt`, and
+`10.20.3.0/24` is free: `ip -4 route` must not show `10.20.3.0`.
+
+What carries over from unit 2: your key pair, copied from `~/networks` below. The code
+of unit 2 comes back in the start set of episode 15, with this unit's names
+(`storage-*`, `10.20.3.0/24`), so that it never clashes with unit 2's. Lost
+`~/networks`? `bash ~/iac-labs/solutions/02-networks/catch-up.sh` makes it again.
 
 Something went wrong? [TROUBLESHOOTING.md](../../TROUBLESHOOTING.md) at the top of the repo has the fixes;
 section 8 lists the errors the course shows on purpose, section 9 the ones a typing slip
@@ -35,6 +43,8 @@ lines. The finished files are in `episodes/epNN/done`, the typed lines in
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/03-storage
 mkdir -p ~/storage && cd ~/storage
+# your key pair from episode 03, carried from unit 2: one key pair for the course
+cp ~/networks/lab_key ~/networks/lab_key.pub .
 cp -r $LAB/episodes/ep15/start/. .            # episode 15
 ```
 
@@ -51,8 +61,6 @@ it holds every file the earlier episodes built, so you continue from a known sta
 ## Commands
 
 ```sh
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
 # Episode 15: the data disk, in a pool of its own
 tofu init
 # Plan: 11 to add, 0 to change, 0 to destroy (unit 2: 9; the pool and the volume)
@@ -68,6 +76,8 @@ vm lsblk                                      # vdb is mounted at /data
 # Episode 16: the data outlives the VM, and grows. Copy the start set and type its one
 # gap (the lifecycle line in storage.tf) first.
 cp -r $LAB/episodes/ep16/start/. .
+# a new terminal: the helper and web-1's address again
+ip=$(tofu output -raw web_1_ip); source vm.sh
 # sync: write it to the disk now
 vm "echo 'written before the rebuild' | sudo tee /data/proof.txt; sync"
 
@@ -97,7 +107,9 @@ this line; the lab does not, so that `tofu destroy` and `./cleanup.sh` work.
 
 ## Episode 18: the practice
 
-Give `web-2` its own data disk, rebuild it, and grow the disk:
+Give `web-2` its own data disk, rebuild it, and grow the disk. First copy the start set,
+before you change anything: `cp -r $LAB/episodes/ep18/start/. .` (it brings
+`save-before.sh` and `check.sh`).
 
 1. In `storage.tf` add the volume `libvirt_volume.data_2` (1 GiB, the same pool, name
    `storage-web-2-data.qcow2`). In `main.tf` give `web-2` a second disk entry for it
@@ -115,6 +127,16 @@ Give `web-2` its own data disk, rebuild it, and grow the disk:
 Stuck for 15 minutes: open hint 1 with `./check.sh --hint 1` (or read
 `solutions/03-storage/HINTS.md`). A worked solution is in `solutions/03-storage/`: try
 the task first.
+
+The unit ends with the VMs, the pool and the data disks destroyed by you: the code in
+`~/storage` is what you keep, and unit 4 builds its own machines from code.
+
+```sh
+./check.sh                                    # RESULT: PASS
+tofu destroy                                  # type yes: the data disks go too
+virsh -c qemu:///system list --all            # no storage-web-1, storage-web-2
+virsh -c qemu:///system pool-list --all       # no storage-data
+```
 
 ## Seen, not taught
 
@@ -137,7 +159,7 @@ Shortcuts that are fine in a throwaway lab and wrong on real servers. Each one c
 |---|---|---|
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh` | keep both: ssh compares the key |
-| A key with no passphrase | `ssh-keygen` above | a passphrase and an ssh agent |
+| A key with no passphrase | your key pair from episode 03 | a passphrase and an ssh agent |
 
 ## Clean up
 

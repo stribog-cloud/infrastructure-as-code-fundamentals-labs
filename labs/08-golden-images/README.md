@@ -1,6 +1,6 @@
 # Unit 8 lab: golden images
 
-Starts from unit 7's folder. Until now every VM started from the plain Ubuntu cloud image, and nginx was installed on
+Carries on from unit 7: the same module, fleet and store. Until now every VM started from the plain Ubuntu cloud image, and nginx was installed on
 it after it booted. Here **Packer** builds a **golden image** once: the cloud image with nginx already in it. The fleet
 starts from that image: the VM module's input `base_image` points at it. Ansible still puts the page in place, and finds
 nginx already installed. Everything this lab creates is named `golden-*`; the network is `10.20.8.0/24`.
@@ -25,6 +25,8 @@ files (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/08-golden-images
 mkdir -p ~/golden && cd ~/golden
+# your key pair from episode 03, carried from unit 7: one key pair for the course
+cp ~/state/lab_key ~/state/lab_key.pub .
 cp -r $LAB/episodes/ep35/start/. .            # episode 35: the template, with its source to type
 ```
 
@@ -55,15 +57,21 @@ The image is copied into `/var/lib/libvirt/images` with `sudo install -m 0644`, 
 (`base_image`), as it took the cloud image's path since unit 1. The image stays a file that Packer made, not an object
 that OpenTofu manages: you remove it yourself at the end.
 
-Before you start: unit 7's host setup (Ansible, `jq`), 3 GiB of free memory (two 1 GiB VMs, or the 2 GiB build VM, and
+Before you start: from units 1 to 7 you have OpenTofu, Packer and libvirt (`setup/02-install.sh`), your user in the
+`libvirt` and `kvm` groups, the Ubuntu cloud image from episode 3, Ansible (unit 4), `jq` (unit 5), the store's package
+and its data (unit 7), and your folder `~/state` with your key pair from episode 03 and the store's keys in
+`~/state/store/.env`. Nothing of unit 7 is running: unit 7 ended with `tofu destroy` and `store/stop.sh`
+(`virsh -c qemu:///system list --all` shows no `state-*` VM). 3 GiB of free memory (two 1 GiB VMs, or the 2 GiB build VM, and
 the store), 15 GiB free under `/var/lib/libvirt` and in this folder (two images and Packer's output, about 2.4 GiB each),
 `/dev/kvm` usable by you (`setup/02-install.sh` put you in the `kvm` group), `xorriso` or `mkisofs` (for the build VM's
 seed disk), and `10.20.8.0/24` free: `ip -4 route` must not show `10.20.8.0`.
 
-```sh
-# LAB SHORTCUT: no passphrase on the key, so scripts never stop to ask; a real key has one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # on your own: a throwaway key (episode 07)
+What carries over from unit 7: your key pair (copied above), the store with its keys (episode 37 copies
+`~/state/store/.env`: one store, one set of keys for the whole course), and the module code, which the start set of
+episode 37 holds with this unit's names (`golden-*`, `10.20.8.0/24`). Lost `~/state`?
+`bash ~/iac-labs/solutions/07-state/catch-up.sh` makes it again, with the store's keys.
 
+```sh
 # 1. Packer and the image (see packer/README.md for every line). setup/02-install.sh
 #    installed Packer 1.16.3 and held it: check it, and check that you may use /dev/kvm.
 packer version                                # Packer v1.16.3
@@ -88,6 +96,8 @@ cd ..
 # 2. Episode 37: the store and the backend, the store from unit 7, this unit's key. Its start
 #    set brings the OpenTofu code, ansible/, store/ and the scripts (it keeps your build_key and image).
 cp -r $LAB/episodes/ep37/start/. .
+# the store's keys from unit 7: start.sh finds them and keeps them (one store, one key set)
+cp ~/state/store/.env store/
 store/start.sh
 # the keys, for this terminal: nothing is printed
 source store/.env
@@ -119,24 +129,26 @@ and every VM starts from the same tested bits.
 
 ## Episode 38: the practice
 
+First copy the start set, before you change anything: `cp -r $LAB/episodes/ep38/start/. .` (it brings `check.sh`).
 The practice task: build version 2 of the image with one extra package, `tree`, next to nginx, and a file in the image
 that says which version it is. Add `tree` to the `apt-get install` line in `packer/ubuntu.pkr.hcl`, and add a line to the
 provisioner's `inline` list that writes `golden-` and the version into `/etc/golden-release` (Packer's own variable is
 `var.version`), build with `-var version=2`, copy it as for v1, change the default of
 `base_image` in `variables.tf` to `golden-ubuntu-26.04-v2.qcow2`, then apply (the plan replaces every VM: a new base
 means a new disk) and run the playbook again. Version 1 stays as it is.
-Episode 38's start set brings `check.sh` (`cp -r $LAB/episodes/ep38/start/. .`). A worked solution is in
+A worked solution is in
 `solutions/08-golden-images/` at the top of your clone (`~/iac-labs`): try the task first.
 
 ```sh
 ./check.sh                                    # the practice check: RESULT: PASS
 ./check.sh --hint 1                           # stuck for 15 minutes: open hint 1
+# the unit ends: the code stays, the machines and images go; unit 9 builds from code
 tofu destroy                                  # type yes: web-1, web-2 and the network
 rm ansible/inventory.ini                      # a generated file
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2 \
   /var/lib/libvirt/images/golden-ubuntu-26.04-v2.qcow2
 rm -r packer/output-1 packer/output-2         # Packer's own copies
-# the store stops; its data and keys stay for later units
+# the store stops; its data and keys stay: units 9 and 10 use them
 store/stop.sh
 virsh -c qemu:///system list --all            # no golden-* VMs
 # no golden-* volumes (and no golden-* image files)
@@ -191,12 +203,13 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml`, `timing/` | a password, or `sudo` limited to named commands |
 | passwordless `sudo` for the `packer` build user, until the build ends | `packer/seed-user-data.pkrtpl`, the shutdown command | the same removal at the end, and a key that is not reused |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
-| keys made without a passphrase | the two `ssh-keygen` commands above | a passphrase and an agent |
+| keys made without a passphrase | your key pair from episode 03, the `ssh-keygen` of the build key above | a passphrase and an agent |
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh`, `backend.tf` | an encrypted, versioned bucket over `https` |
 
 `tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
-Every terminal that runs `tofu` needs `source store/.env` first. `store/start.sh` in this folder makes this folder's own
-`store/.env`: unit 7's folder keeps its own copy, and only the keys in the newest one work after a restart.
+Every terminal that runs `tofu` needs `source store/.env` first. `store/.env` here is a copy of unit 7's: one store and
+one set of keys for the whole course, so `store/start.sh` keeps them (it makes new keys only when `store/.env` is
+missing, and then the keys in the other unit folders stop working).
 `store/.env` is in `.gitignore`: never commit it, never show it.
 If a VM fails to start, an unfinished copy of it can stay defined: `virsh -c qemu:///system undefine golden-web-1 --nvram`.

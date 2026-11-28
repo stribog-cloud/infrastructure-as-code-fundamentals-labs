@@ -87,11 +87,14 @@ web2_answers() {
 no_drift() { tofu plan -detailed-exitcode -no-color > /dev/null; }
 # lock.txt: the refused plan of terminal 2, saved with tee. The lock it names must be
 # the one on the new key (a lock taken on the old key does not count).
+# tofu prints the refusal plain, or in a box ("│ " before every line) when it does not
+# write to a terminal, as `tee` makes it: lock_saved reads both.
 lock_saved() {
-  grep -q 'Error acquiring the state lock' lock.txt &&
-    grep -qE '^[[:space:]]*Lock Info' lock.txt &&
-    grep -qE '^[[:space:]]*ID:[[:space:]]+[0-9a-f-]{8,}' lock.txt &&
-    grep -qE "^[[:space:]]*Path:[[:space:]]+tfstate/$new_key\$" lock.txt
+  local t; t=$(sed -E 's/^(│|[[:space:]])+//' lock.txt) || return 1
+  grep -q 'Error acquiring the state lock' <<< "$t" &&
+    grep -qE '^Lock Info' <<< "$t" &&
+    grep -qE '^ID:[[:space:]]+[0-9a-f-]{8,}' <<< "$t" &&
+    grep -qE "^Path:[[:space:]]+tfstate/$new_key\$" <<< "$t"
 }
 
 check "backend.tf: the key is $new_key" \

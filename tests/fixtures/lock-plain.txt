@@ -1,0 +1,20 @@
+Error: Error acquiring the state lock
+
+Error message: operation error S3: PutObject, https response error
+StatusCode: 412, RequestID: EAEBU5BIRIB50MTF, HostID:
+kiBgT7aPU5ScqYY2zi7273Z+2QZkAezqO252EYnf2+a4TXqkZxAofqblKDPS6HrKG7vUohEwPKf1VFSdGwrHMAY=,
+api error PreconditionFailed: At least one of the pre-conditions you
+specified did not hold
+Lock Info:
+  ID:        95ed9c00-bf12-906b-ca8c-ab9b48dd8f73
+  Path:      tfstate/practice/terraform.tfstate
+  Operation: OperationTypeApply
+  Who:       learner@learner-pc
+  Version:   1.13.10
+  Created:   2026-11-28 15:36:40.280849412 +0000 UTC
+  Info:      
+
+
+OpenTofu acquires a state lock to protect the state from being written
+by multiple users at the same time. Please resolve the issue above and try
+again. For most commands, you can disable locking with the "-lock=false"

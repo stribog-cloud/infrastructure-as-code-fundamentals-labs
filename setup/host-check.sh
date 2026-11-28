@@ -97,11 +97,11 @@ else
     "off: switch on Intel VT-x or AMD-V in the firmware settings (BIOS), then reboot"
 fi
 
-# 3. The KVM device exists: /dev/kvm is the door libvirt uses to run VMs in hardware
+# 3. KVM: /dev/kvm is the door through which Linux runs VMs with the processor's help
 if [ -c "$KVM" ]; then
-  row PASS "3 KVM device" "$KVM is there: libvirt can run VMs at full speed"
+  row PASS "3 KVM" "$KVM is there: Linux can run VMs at full speed"
 else
-  row FAIL "3 KVM device" "$KVM is missing: VMs cannot run at full speed; fix check 2"
+  row FAIL "3 KVM" "$KVM is missing: Linux cannot run VMs at full speed; fix check 2"
 fi
 
 # 4. Names resolve

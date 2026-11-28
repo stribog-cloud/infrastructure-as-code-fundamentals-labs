@@ -20,9 +20,18 @@ IMG=ubuntu-26.04-server-cloudimg-amd64.img                        # its name at 
 LOCAL=ubuntu-26.04-cloudimg-${RELEASE#release-}.img                 # its name here
 DIR=/var/lib/libvirt/images
 
+# libvirt lists a pool's files from its own cache, which a file copied in behind its
+# back does not update: without this, "virsh vol-list default" stays empty. Refresh
+# tells the default pool to look again.
+refresh_pool() {
+  sudo virsh -c qemu:///system pool-refresh default >/dev/null ||
+    echo "Could not refresh the default pool: run setup/02-install.sh first." >&2
+}
+
 if [ -r "$DIR/$LOCAL" ] &&
   [ "$(sha256sum "$DIR/$LOCAL" | awk '{print $1}')" = "$SHA256" ]; then
   echo "$LOCAL ($RELEASE) is already in $DIR and matches its SHA256."
+  refresh_pool
   exit 0
 fi
 
@@ -41,4 +50,5 @@ want=$(awk -v f="*$IMG" '$2 == f {print $1}' SHA256SUMS)
 curl -fL --progress-bar -o "$IMG" "$URL/$IMG"
 echo "$SHA256  $IMG" | sha256sum -c -
 sudo install -m 0644 "$IMG" "$DIR/$LOCAL"
+refresh_pool
 echo "Installed $DIR/$LOCAL ($RELEASE)"

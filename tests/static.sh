@@ -20,7 +20,7 @@ for u in "$repo"/labs/[0-9]*; do
     run "$n $t" bash "$u/tests/$t.sh" $a
   done
 done
-for t in readme-paths long-lines setup-shortcuts host-check-fail-text undo-course-setup \
+for t in readme-paths long-lines gitignore-keys setup-shortcuts host-check-fail-text undo-course-setup \
   gap-hints-negative copies store-guards; do
   run "repo $t" bash "$repo/tests/$t.sh"
 done

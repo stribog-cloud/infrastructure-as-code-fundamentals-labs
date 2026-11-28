@@ -295,6 +295,8 @@ else
     present+="$(int2ip "$n")/$l $dev"$'\n'
   done < <(ip -4 -o addr show 2>/dev/null)
 fi
+# The same network is often seen twice, as a route and as an address: list it once.
+present=$(awk '!seen[$0]++' <<<"$present")
 clashes=()
 while read -r cidr where; do
   [ -n "$cidr" ] || continue

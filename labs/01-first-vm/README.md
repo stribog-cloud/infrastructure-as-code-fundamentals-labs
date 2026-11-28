@@ -23,6 +23,11 @@ the ready-made files that episode needs. It also holds the finished files
 (`episodes/epNN/done`) and the typed lines (`episodes/epNN/answers`).
 
 ```sh
+# Episode 03: your ssh key pair, made once in the lab folder itself (git ignores it)
+# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
+cd ~/iac-labs/labs/01-first-vm
+ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
+ls lab_key*                                   # lab_key (private) and lab_key.pub (public)
 # the lab in your clone of this repo
 LAB=~/iac-labs/labs/01-first-vm
 mkdir -p ~/first-vm && cd ~/first-vm
@@ -31,6 +36,8 @@ cp -r $LAB/episodes/ep05/start/. .            # episode 05: versions.tf, variabl
 
 Stuck at episode NN? Copy its start set again (`cp -r $LAB/episodes/epNN/start/. .`):
 it holds every file the earlier episodes built, so you continue from a known state.
+Your key pair is not in a start set (it is yours, and git ignores it): copy it from the
+lab folder with the episode 07 line below.
 
 | Episode | Start set | You type |
 |---|---|---|
@@ -51,13 +58,14 @@ tofu init                                     # downloads the provider from the 
 ls .terraform.lock.hcl                        # the lock file: the provider's exact build
 tofu validate                                 # Success! The configuration is valid.
 tofu fmt                                      # fixes the layout; lists the files it changed
-# Before episode 07: the key the VM lets in (episode 07's plan reads lab_key.pub)
-# LAB SHORTCUT: -N '' gives the throwaway key no passphrase. Real keys keep one.
-ssh-keygen -t ed25519 -N '' -f lab_key       # a throwaway key for this lab only
 # Episode 06: cloud-init.yaml, checked before any VM exists
 cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
-# Episode 07: the plan reads the references
+# Episode 07: your key pair from episode 03, then the start set (it replaces files of
+# the same name). The plan reads lab_key.pub; episode 09 logs in with lab_key
+cd ~/first-vm
+cp $LAB/lab_key $LAB/lab_key.pub .            # both halves, from the lab folder
+cp -r $LAB/episodes/ep07/start/. .            # main.tf with its gaps
 # Plan: 4 to add, 0 to change, 0 to destroy
 tofu plan
 # Episode 09: apply, wait, check the VM from outside

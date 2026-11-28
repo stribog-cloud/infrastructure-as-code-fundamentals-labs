@@ -1,6 +1,7 @@
 variable "name" {
   # TYPE HERE (3): the variable name: description, type, default
-  # names: description (your own words), type = string, default = "first-vm"
+  # names: description = "Prefix for every object this lab creates",
+  # names: type = string, default = "first-vm"
 }
 
 variable "memory_mib" {

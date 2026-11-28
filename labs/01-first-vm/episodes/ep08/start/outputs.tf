@@ -1,6 +1,6 @@
 output "vm_name" {
   # TYPE HERE (2): the output vm_name: description and value
-  # names: description (your own words), value = libvirt_domain.web.name
+  # names: description = "Name of the VM", value = libvirt_domain.web.name
 }
 
 output "vm_ip" {

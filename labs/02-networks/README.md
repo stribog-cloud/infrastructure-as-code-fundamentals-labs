@@ -100,7 +100,8 @@ The domains have a serial console: `virsh -c qemu:///system console networks-web
 
 ## Episode 14: the practice
 
-First copy the start set, before you change anything: `cp -r $LAB/episodes/ep14/start/. .`
+First build the two VMs again from your code with `tofu apply` (episode 13 destroyed them),
+then copy the start set, before you change anything: `cp -r $LAB/episodes/ep14/start/. .`
 (it brings `check.sh`). Then add a third VM, `web-3`, on the same network: copy the `web_2` block (volume,
 cloud-init disk, init volume, domain, address data source) in `main.tf`, rename it to
 `web-3` (the page then says "Hello from web-3"), and add the output `web_3_ip` to

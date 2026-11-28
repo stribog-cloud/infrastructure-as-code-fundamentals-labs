@@ -21,7 +21,7 @@ for u in "$repo"/labs/[0-9]*; do
   done
 done
 for t in readme-paths long-lines gitignore-keys setup-shortcuts host-check-fail-text undo-course-setup \
-  gap-hints-negative copies store-guards; do
+  gap-hints-negative copies store-guards cloud-init-header catch-up; do
   run "repo $t" bash "$repo/tests/$t.sh"
 done
 if command -v gitleaks > /dev/null 2>&1; then

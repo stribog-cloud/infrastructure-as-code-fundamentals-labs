@@ -16,6 +16,14 @@ correct answer, with only the files you change or add, and a README with the `cp
 | `09-environments` | 9, Environments and testing | a second dev web server, the dev test changed to say two, and a new test run that can fail |
 | `10-capstone` | 10, Capstone | a `report` machine on the back network |
 
+## `catch-up.sh`
+
+Units 1 to 9 also have a `catch-up.sh`: one command that makes that unit's folder again
+as the unit leaves it, so that the next unit can carry it forward (the files of its last
+episode, your key pair, and from unit 7 on the store's keys; no VM is built, and your
+own files stay). For example, before unit 3 without `~/networks`:
+`bash ~/iac-labs/solutions/02-networks/catch-up.sh`.
+
 ## `HINTS.md`
 
 Every folder has a `HINTS.md` with three hints, from a nudge to nearly the answer. Try for 15

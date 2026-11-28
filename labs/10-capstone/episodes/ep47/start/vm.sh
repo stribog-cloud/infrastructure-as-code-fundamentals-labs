@@ -13,8 +13,8 @@ vm() {
     jq -r --arg n "${1:-}" '.[$n] // empty' 2>/dev/null)
   if [ -n "$found" ]; then to=$found; shift; fi
 
-  # LAB SHORTCUT: no host-key check and no known_hosts file. Lab VMs are rebuilt on
-  # the same address with new host keys, which ssh would refuse. Never for real servers.
+  # LAB SHORTCUT: no host-key check and no known_hosts file. A rebuilt lab VM has
+  # new host keys, often a new address: ssh would refuse it. Never on real servers.
   local opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
   # -i lab_key     log in with the private key we generated
   # IdentitiesOnly=yes use only that key: an ssh agent with many keys would be refused

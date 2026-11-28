@@ -91,17 +91,17 @@ fi
 # 2. Hardware virtualisation switched on in the firmware (Intel VT-x = vmx, AMD-V = svm)
 n=$(grep -c -e vmx -e svm "$CPUINFO" 2>/dev/null || true)
 if [ "${n:-0}" -gt 0 ]; then
-  row PASS "2 virtualisation" "$n CPU threads report vmx or svm"
+  row PASS "2 virtualisation" "switched on: $n CPU threads can run VMs in hardware"
 else
   row FAIL "2 virtualisation" \
-    "no vmx or svm flag: switch on Intel VT-x or AMD-V in the firmware settings"
+    "off: switch on Intel VT-x or AMD-V in the firmware settings (BIOS), then reboot"
 fi
 
-# 3. The KVM device exists
+# 3. The KVM device exists: /dev/kvm is the door libvirt uses to run VMs in hardware
 if [ -c "$KVM" ]; then
-  row PASS "3 /dev/kvm" "$(ls -l "$KVM")"
+  row PASS "3 KVM device" "$KVM is there: libvirt can run VMs at full speed"
 else
-  row FAIL "3 /dev/kvm" "$KVM is missing: check check 2, then reboot"
+  row FAIL "3 KVM device" "$KVM is missing: VMs cannot run at full speed; fix check 2"
 fi
 
 # 4. Names resolve
@@ -120,7 +120,7 @@ srv_gib=$(df -P -BG "$SRV_PATH" 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print
 msg="$mem_gib GiB memory free (need $MIN_MEM_GIB), $CPUS cores (need $MIN_CPUS)"
 dmsg="disk: ${disk_gib:-0} GiB free in $DISK_PATH (need $MIN_DISK_GIB),"
 dmsg+=" ${home_gib:-0} GiB in your home folder (need $MIN_HOME_GIB)"
-dmsg2="disk: ${srv_gib:-0} GiB free in $SRV_PATH, the state store (need $MIN_SRV_GIB)"
+dmsg2="disk: ${srv_gib:-0} GiB free in $SRV_PATH, for a later unit (need $MIN_SRV_GIB)"
 if [ "$mem_gib" -ge "$MIN_MEM_GIB" ] && [ "${CPUS:-0}" -ge "$MIN_CPUS" ] &&
   [ "${disk_gib:-0}" -ge "$MIN_DISK_GIB" ] &&
   [ "${home_gib:-0}" -ge "$MIN_HOME_GIB" ] &&

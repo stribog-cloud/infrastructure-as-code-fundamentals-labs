@@ -60,6 +60,7 @@ tofu validate                                 # Success! The configuration is va
 tofu fmt                                      # fixes the layout; lists the files it changed
 # Episode 06: cloud-init.yaml, checked before any VM exists
 cp -r $LAB/episodes/ep06/start/. .            # cloud-init.yaml with its gaps
+# WARNING lines here are about system files only an administrator can read: ignore them
 cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
 # Episode 07: your key pair from episode 03, then the start set (it replaces files of
@@ -77,6 +78,11 @@ tofu apply                                    # type yes
 
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
 plan has four resources and no helper script.
+
+`cloud-init schema` prints `WARNING` lines (`insufficient permissions`, `Permission
+denied`) about system files only an administrator can read. They are not about your
+file and you can ignore them: read the last line, `Valid schema cloud-init.yaml`, or
+`Error: Cloud config schema errors` with the line to fix.
 
 ### Episode 08: the order of work, references and `depends_on`
 
@@ -133,10 +139,14 @@ Press `Ctrl` and `]` to leave.
 |---|---|
 | Is it running? | `virsh -c qemu:///system list --all` |
 | What does it print while booting? | `virsh -c qemu:///system console first-vm-web` |
-| Did cloud-init finish? | in the VM: `cloud-init status --long` |
-| What did cloud-init do? | in the VM: `sudo less /var/log/cloud-init-output.log` |
+| Did cloud-init finish? | `vm cloud-init status --long` |
+| What did cloud-init do? | `vm sudo tail -n 40 /var/log/cloud-init-output.log` |
 | What does OpenTofu know? | `tofu show` |
 | Is the YAML valid? | `cloud-init schema --config-file cloud-init.yaml` |
+
+`vm` is the helper of `vm.sh` (`source vm.sh`, with the VM's address in `$ip`): it runs one
+command on the VM over ssh, with no terminal, so a pager such as `less` cannot work with
+it. `tail -n 40` prints the last 40 lines and returns.
 
 To see the boot, restart the VM first: `virsh -c qemu:///system shutdown first-vm-web`,
 wait until `list --all` says "shut off", then `virsh -c qemu:///system start

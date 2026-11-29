@@ -3,7 +3,8 @@
 # libvirt lets QEMU read disks there.
 resource "libvirt_pool" "data" {
   # TYPE HERE (3): the pool: name, type dir, folder
-  # names: name = "${var.name}-data", type = "dir"
+  # names: name = "${var.name}-data"
+  # names: type = "dir"
   # shape: target = { path = "/var/lib/libvirt/images/${var.name}-data" }
 }
 
@@ -12,7 +13,9 @@ resource "libvirt_pool" "data" {
 # it, with the pool.
 resource "libvirt_volume" "data" {
   # TYPE HERE (4): the volume: name, pool, size, format
-  # names: name = "${var.name}-web-1-data.qcow2", pool = libvirt_pool.data.name
-  # names: capacity = var.data_disk_gib * 1024 * 1024 * 1024 (GiB to bytes)
+  # names: name = "${var.name}-web-1-data.qcow2"
+  # names: pool = libvirt_pool.data.name
+  # names: capacity = var.data_disk_gib * 1024 * 1024 * 1024
+  # hint: the variable is in GiB, the argument is in bytes
   # shape: target = { format = { type = "qcow2" } }
 }

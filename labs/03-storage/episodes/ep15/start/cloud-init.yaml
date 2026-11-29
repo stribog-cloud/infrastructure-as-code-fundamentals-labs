@@ -27,7 +27,8 @@ runcmd:
 # again and the data is gone.
 fs_setup:
   # TYPE HERE (4): one filesystem: label data, ext4, on /dev/vdb, partition auto
-  # names: a list item "- label: data", then filesystem, device and partition
+  # names: - label: data
+  # hint: then the keys filesystem, device and partition, one a line
   # values: ext4, /dev/vdb, auto
 
 # Mount it at /data now and at every boot. nofail: the VM still boots

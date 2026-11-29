@@ -27,7 +27,10 @@
 # shape: terraform { backend "s3" { ... } }: the s3 block sits in the terraform block
 # values: bucket = "tfstate", key = "lab/terraform.tfstate"
 # shape: endpoints = { s3 = "http://127.0.0.1:7070" }, region = "us-east-1"
-# names: use_path_style, skip_credentials_validation, skip_region_validation,
-# names: skip_requesting_account_id, skip_metadata_api_check: each = true
+# names: use_path_style = true
+# names: skip_credentials_validation = true
+# names: skip_region_validation = true
+# names: skip_requesting_account_id = true
+# names: skip_metadata_api_check = true
 # values: use_lockfile = true
 # hint: the whole block is typed here: until it exists, the state stays local

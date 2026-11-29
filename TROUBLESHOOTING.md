@@ -87,16 +87,24 @@ lab's README for the command):
 
 ```sh
 cloud-init status --long          # "status: done", or "error" with the reason
-sudo less /var/log/cloud-init-output.log    # what the commands printed (apt, runcmd)
-sudo less /var/log/cloud-init.log           # cloud-init's own step-by-step log
+sudo tail -n 40 /var/log/cloud-init-output.log    # what the commands printed (apt, runcmd)
+sudo tail -n 40 /var/log/cloud-init.log           # cloud-init's own step-by-step log
 sudo cloud-init schema --system   # is the user-data well-formed?
 ```
+
+From your own computer, put `vm` in front of the same command (`source vm.sh` first, with
+the VM's address in `$ip`): `vm sudo tail -n 40 /var/log/cloud-init-output.log`. That ssh
+has no terminal, so a pager such as `less` does not work there; `tail` prints and returns.
 
 On your own computer, before you apply, check a file:
 
 ```sh
 cloud-init schema --config-file cloud-init.yaml    # "Valid schema cloud-init.yaml"
 ```
+
+`cloud-init schema` prints `WARNING` lines (`insufficient permissions`, `Permission
+denied`) about system files only an administrator can read. They are not about your
+file and you can ignore them: read the last line.
 
 `status: error` with a "recoverable error" is normal when a package could not be
 downloaded: the usual cause is no internet in the VM (section 5).

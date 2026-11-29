@@ -8,7 +8,8 @@
 #   ranges    a VM without a reservation gets any free address from this range
 resource "libvirt_network" "lab" {
   # TYPE HERE (4): the network: name, autostart, NAT, DNS domain
-  # names: name = "${var.name}-net", autostart = true
+  # names: name = "${var.name}-net"
+  # names: autostart = true
   # shape: forward = { mode = "nat" }
   # shape: domain = { name = "${var.name}.internal", local_only = "yes" }
   # hint: "yes" is a quoted word here, not true

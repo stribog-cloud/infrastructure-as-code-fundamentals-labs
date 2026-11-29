@@ -9,7 +9,8 @@ variable "name" {
 # needs a set (or a map), not a list.
 variable "web" {
   # TYPE HERE (3): the description, the set type, the default
-  # names: description (your own words), type = set(string),
+  # hint: the description is in your own words
+  # names: type = set(string)
   # names: default = ["web-1", "web-2"]
 }
 

@@ -12,8 +12,10 @@ variable "memory_mib" {
 
 variable "web_2_mac" {
   # TYPE HERE (3): the variable web_2_mac: description, type, default
-  # names: description (your own words), type = string,
-  # names: default = "52:54:00:20:02:0a" (the MAC address of web-2's card)
+  # hint: the description is in your own words
+  # names: type = string
+  # names: default = "52:54:00:20:02:0a"
+  # hint: that is the MAC address of web-2's card
 }
 
 variable "base_image" {

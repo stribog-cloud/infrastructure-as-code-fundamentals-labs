@@ -1,8 +1,10 @@
 # The VM disk: a thin 10 GiB layer on top of the read-only Ubuntu image.
 resource "libvirt_volume" "disk" {
   # TYPE HERE (8): the volume: name, pool, size, format, backing file
-  # names: name = "${var.name}-disk.qcow2", pool = "default"
-  # names: capacity = 10 * 1024 * 1024 * 1024 (10 GiB, in bytes)
+  # names: name = "${var.name}-disk.qcow2"
+  # names: pool = "default"
+  # names: capacity = 10 * 1024 * 1024 * 1024
+  # hint: capacity is in bytes: 10 * 1024 * 1024 * 1024 is 10 GiB
   # shape: target = { format = { type = "qcow2" } }
   # shape: backing_store = { path = var.base_image, format = { type = "qcow2" } }
 }
@@ -10,7 +12,7 @@ resource "libvirt_volume" "disk" {
 # cloud-init settings, packed into a small ISO that the VM reads on first boot.
 resource "libvirt_cloudinit_disk" "init" {
   # TYPE HERE (8): the cloud-init disk: user data from the file and the key, meta data
-  # names: name = "${var.name}-init", then user_data and meta_data
+  # names: name = "${var.name}-init"
   # shape: user_data = templatefile("${path.module}/cloud-init.yaml", { ... })
   # shape: ... holds ssh_public_key = trimspace(file(<the key file>))
   # hint: the key file is "${path.module}/${var.ssh_public_key_file}"

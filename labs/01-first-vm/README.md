@@ -60,7 +60,8 @@ tofu validate                                 # Success! The configuration is va
 tofu fmt                                      # fixes the layout; lists the files it changed
 # Episode 06: cloud-init.yaml, checked before any VM exists
 cp -r $LAB/episodes/ep06/start/. .            # cloud-init.yaml with its gaps
-# WARNING lines here are about system files only an administrator can read: ignore them
+# WARNING lines are about system files only an administrator can read: ignore them,
+# and read the last line (Valid schema cloud-init.yaml, or the error with its line)
 cloud-init schema --config-file cloud-init.yaml
 tofu fmt -check                               # layout is right: no file is listed
 # Episode 07: your key pair from episode 03, then the start set (it replaces files of
@@ -78,11 +79,6 @@ tofu apply                                    # type yes
 
 OpenTofu waits for the VM's address by itself: the interface has `wait_for_ip`, so the
 plan has four resources and no helper script.
-
-`cloud-init schema` prints `WARNING` lines (`insufficient permissions`, `Permission
-denied`) about system files only an administrator can read. They are not about your
-file and you can ignore them: read the last line, `Valid schema cloud-init.yaml`, or
-`Error: Cloud config schema errors` with the line to fix.
 
 ### Episode 08: the order of work, references and `depends_on`
 
@@ -120,11 +116,20 @@ tofu apply -var memory_mib=3072               # type yes
 ip=$(tofu output -raw vm_ip)                  # the address may have changed
 vm uptime -s                                  # a new time: the VM restarted
 tofu apply                                    # type yes: back to the default memory
+# A new name cannot be made in place: libvirt knows each object by its name. Only read
+# this plan, never apply it: it would destroy the VM and build another one
+# Plan: 4 to add, 0 to change, 4 to destroy: four -/+ lines, each name "# forces replacement"
+tofu plan -var name=second-vm
 tofu destroy                                  # type yes
 virsh -c qemu:///system list --all            # no first-vm-web
 # no first-vm-disk.qcow2, no first-vm-init.iso
 virsh -c qemu:///system vol-list default
 ```
+
+`-/+` is the other kind of change: the object cannot be changed where it stands, so the
+plan destroys it and creates a new one. A line ending in `# forces replacement` names the
+setting that makes it so. A new name does it here, for the disk, the cloud-init disk and the
+VM alike. Nothing is applied: a plan only reads, and your VM is untouched.
 
 The real-world answer to a restart you cannot afford is a rolling change: build the new
 VM first, then remove the old one (`create_before_destroy`, a lifecycle setting that

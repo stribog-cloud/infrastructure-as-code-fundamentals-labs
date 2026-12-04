@@ -19,8 +19,4 @@ Run the playbook twice from the `ansible` folder: the first run changes 2 things
 each VM, the second must report `changed=0`. Then `./check.sh`.
 
 `ncdu-answers/` holds the typed lines of the half-written role in
-`practice/ncdu-skeleton/` (the repo's own test `tests/skeleton.sh` fills the gaps with
-them and compares the result with `ansible/roles/ncdu`). `wrong/` holds two answers
-that look right and are not: each one is a patch (`patch -p1 < wrong/NAME.patch`) and
-a `.expect` file with the checks that must FAIL when it is applied. They are for the
-repo's own tests (`tests/check-negative.sh`).
+`practice/ncdu-skeleton/`: filled in, they give `ansible/roles/ncdu`.

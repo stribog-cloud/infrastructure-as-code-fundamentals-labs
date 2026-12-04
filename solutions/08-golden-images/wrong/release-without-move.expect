@@ -1,4 +1,0 @@
-variables.tf: base_image is image v2
-virsh: every VM disk starts from image v2
-tree is installed on every VM
-/etc/golden-release says golden-2 on every VM

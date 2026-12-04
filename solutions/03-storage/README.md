@@ -27,8 +27,3 @@ virsh -c qemu:///system blockresize storage-web-2 vdb 2G
 vm sudo resize2fs /dev/vdb
 ./check.sh                                    # RESULT: PASS
 ```
-
-`wrong/` holds two answers that look right and are not (`destroy-all` and
-`reboot-only`): each one is a patch of the same file changes and a `.expect` file with
-the checks that must FAIL when it is done the wrong way. They are for the repo's own
-tests (`tests/check-negative.sh`).

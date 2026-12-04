@@ -23,5 +23,4 @@ dev to `/tmp`, changes the subnet there and requires `tofu test` to fail, so a r
 always passes (`condition = true`) does not count.
 
 Stuck for 15 minutes? Open `HINTS.md` hint 1 (or run `./check.sh --hint 1`), one hint at a
-time. `wrong/` holds two wrong answers the lab's own tests use to prove that `check.sh`
-can fail: you do not need them.
+time.

@@ -55,8 +55,7 @@ Every episode may be a new terminal: it starts in your home folder with no varia
 | 48 | `ep48` | the default of `web` in `variables.tf` |
 | 49 | `ep49` | the practice task; `check.sh` comes ready-made |
 
-`tests/skeleton.sh` (in this folder) proves that every skeleton plus its answers equals `done`, and that every set
-passes `tofu validate` and `tofu fmt -check`. This folder is the finished, proven lab (equal to `episodes/ep47/done`;
+This folder is the finished, proven lab (equal to `episodes/ep47/done`;
 `ep48` is the worked change that is undone again).
 
 Carries on from unit 9 (and builds on unit 8's module and golden image). What changed: `network.tf` has two networks, with two DHCP reservations (unit 2) for the
@@ -250,8 +249,6 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | the database password in a plain file on the machine that runs Ansible (mode 600, git-ignored) | `ansible/group_vars/all.yml`, `ansible/db_password` | a secrets manager that the playbook asks at run time |
 | PostgreSQL's ready-made "snake-oil" TLS key, the same in every machine made from the image | the package, baked into the image | a certificate for each machine from your own certificate authority |
-
-`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Every terminal that runs `tofu` needs `source store/.env` first. If a VM fails to start, an unfinished copy of it can
 stay defined: `virsh -c qemu:///system undefine cap-db --nvram`.

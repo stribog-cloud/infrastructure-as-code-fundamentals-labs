@@ -19,7 +19,3 @@ tofu output -raw ansible_inventory > ansible/inventory.ini
 (cd ansible && ansible-playbook -i inventory.ini site.yml)
 ./check.sh                                    # RESULT: PASS
 ```
-
-`wrong/` holds two answers that look right and are not: each one is a patch (`patch -p1
-< wrong/NAME.patch`) and a `.expect` file with the checks that must FAIL when it is
-applied. They are for the repo's own tests (`tests/check-negative.sh`).

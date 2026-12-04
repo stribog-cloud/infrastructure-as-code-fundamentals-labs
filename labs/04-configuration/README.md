@@ -213,10 +213,3 @@ a `LAB SHORTCUT:` comment where it sits.
 | Passwordless sudo for the lab user | `cloud-init.yaml` | sudo asks, or lists cmds |
 | No host-key check, no known_hosts | `vm.sh`, `inventory.tftpl` | keep both |
 | A key with no passphrase | your key pair from episode 03 | a passphrase and an agent |
-
-## Tests of the lab itself
-
-`tests/skeleton.sh` (start sets plus answers equal the finished files),
-`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
-practice check tells right from wrong) and `tofu test` (plan-only checks in
-`tests/vm.tftest.hcl`, run in this folder; your own folder has no `tests/`).

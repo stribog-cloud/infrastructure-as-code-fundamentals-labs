@@ -44,8 +44,6 @@ Every episode may be a new terminal: it starts in your home folder with no varia
 | 37 | `ep37` | nothing: the OpenTofu code, `ansible/`, `store/`, `verify.sh` come ready-made |
 | 38 | `ep38` | the practice task; `check.sh` comes ready-made |
 
-`tests/skeleton.sh` proves that every start set plus its answers equals its finished set.
-
 What changed from unit 7: `packer/` (the Packer template, see `packer/README.md`), `timing/` and `time-to-page.sh` (the
 timed comparison) are new; `base_image` now defaults to the golden image `golden-ubuntu-26.04-v1.qcow2`; a new
 variable `cloud_init_file` (used only by the timing); `backend.tf` is in place from the start, with this unit's own key
@@ -213,8 +211,6 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
 | keys made without a passphrase | your key pair from episode 03, the `ssh-keygen` of the build key above | a passphrase and an agent |
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh`, `backend.tf` | an encrypted, versioned bucket over `https` |
-
-`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Every terminal that runs `tofu` needs `source store/.env` first. `store/.env` here is a copy of unit 7's: one store and
 one set of keys for the whole course, so `store/start.sh` keeps them (it makes new keys only when `store/.env` is

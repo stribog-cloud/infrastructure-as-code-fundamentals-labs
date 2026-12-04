@@ -190,9 +190,3 @@ waiting in the VM's memory is lost, a file on the disk is not.
 its pool and the pool's folder. `virsh vol-resize` is not for a disk that a running VM
 uses; `virsh blockresize` is. If a VM fails to start, an unfinished copy of it can stay
 defined: `virsh -c qemu:///system undefine storage-web-1 --nvram`.
-
-## Tests of the lab itself
-
-`tests/skeleton.sh` (start sets plus answers equal the finished files),
-`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
-practice check tells right from wrong) and `tofu test`.

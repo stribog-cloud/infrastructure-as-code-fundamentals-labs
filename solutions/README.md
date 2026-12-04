@@ -29,13 +29,3 @@ own files stay). For example, before unit 3 without `~/networks`:
 Every folder has a `HINTS.md` with three hints, from a nudge to nearly the answer. Try for 15
 minutes before you open hint 1, and wait again before the next one. `./check.sh --hint 1` (or 2,
 or 3), run in the lab folder, prints the same text.
-
-## `wrong/`
-
-A `wrong/` folder holds answers that look right and are not. They are for the repo's own tests
-(`tests/check-negative.sh` in each lab), which apply each one to a copy of the lab and require
-the listed checks of `check.sh` to FAIL: proof that `check.sh` can fail. You do not need them.
-Each wrong answer is a patch (`NAME.patch`, applied with `patch -p1`) with a `NAME.expect` file
-that lists the checks that must fail (units 6 to 10 also have `NAME.run`, the commands that
-bring the lab to that state), and `untouched.expect` lists the checks that fail on the lab
-before you have done anything.

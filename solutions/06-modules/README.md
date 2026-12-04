@@ -17,5 +17,4 @@ cp $S/modules/vm/outputs.tf modules/vm/outputs.tf
 A new module call needs `tofu init` first. Then `tofu plan` and `tofu apply`.
 
 Stuck for 15 minutes? Open `HINTS.md` hint 1 (or run `./check.sh --hint 1`), one hint at a
-time. `wrong/` holds two wrong answers the lab's own tests use to prove that `check.sh`
-can fail: you do not need them.
+time.

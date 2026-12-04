@@ -157,10 +157,3 @@ remains. Anything of yours with another name stays. It never touches the Ubuntu 
 and pool in the list. If one is not in the state (made by hand, by a stopped run, or
 yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
 list and type `yes`.
-
-## Tests of the lab itself
-
-`tests/skeleton.sh` (start sets plus answers equal the finished files),
-`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the practice
-check tells right from wrong) and `tofu test` (plan-only checks in `tests/vm.tftest.hcl`,
-run in this folder; your own folder has no `tests/`).

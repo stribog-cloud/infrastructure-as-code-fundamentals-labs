@@ -47,8 +47,7 @@ Every episode may be a new terminal: it starts in your home folder with no varia
 
 The finished state is the same as `episodes/ep34/done/`, except that the two settings files are
 called `backend.tf.example` and `encryption.tf.example` in this folder: the lab starts with the
-state in a local file. `tests/skeleton.sh` proves that every start set plus its answers equals
-`done`.
+state in a local file.
 
 What changed from unit 6: `backend.tf.example` (the S3 backend block) and `store/` (the store's scripts) are new;
 `verify.sh` also checks where the state is and that there is no drift; `check.sh` is the new practice check; `start/`,
@@ -264,8 +263,6 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
 | the state store on plain `http`, no encryption, no versioning | `store/lib.sh`, `backend.tf.example` | an encrypted, versioned bucket over `https` |
 | the state's passphrase kept in `store/.env`, next to the store's keys | `store/start.sh`, `encryption.tf.example` | a secrets manager or a KMS |
-
-`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Every terminal that runs `tofu` needs `source store/.env` first. Without it: `No valid credential sources found`.
 `store/.env` is in `.gitignore`: never commit it, never show it. The keys are throwaway keys for this store only.

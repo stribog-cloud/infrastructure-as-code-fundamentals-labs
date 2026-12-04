@@ -59,8 +59,6 @@ Every episode may be a new terminal: it starts in your home folder with no varia
 | 43 | `ep43` | the apply test: the `provider` block, `command = apply` and the first assertion |
 | 44 | `ep44` | the practice task; `check.sh` comes ready-made |
 
-`tests/skeleton.sh` (in the lab folder, not in a start set) proves that every start set plus its answers equals `done`.
-
 Before you start: from units 1 to 8 you have OpenTofu and libvirt, your user in the `libvirt` and `kvm` groups, the
 Ubuntu cloud image from episode 3, `jq` (unit 5), the store's package and its data (unit 7), and your folder `~/golden`
 with your key pair from episode 03 and the store's keys in `~/golden/store/.env`. Nothing of unit 8 is running: unit 8
@@ -237,5 +235,3 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
 | the state store on plain `http`, the state not encrypted (unit 7's `encryption.tf` is not carried over), no versioning | `store/lib.sh` | an encrypted, versioned bucket over `https` |
 | dev and prod share one host, one store and one set of keys | `envs/*/backend.tf` | each environment has its own credentials or account, and reviewed plans |
-
-`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.

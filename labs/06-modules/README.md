@@ -50,7 +50,6 @@ Every episode may be a new terminal: it starts in your home folder with no varia
 
 The finished state is the same as `episodes/ep29/done/`, except that `moved.tf` is called
 `moved.tf.example` in this folder, so that you can read the plan without it first.
-`tests/skeleton.sh` proves that every start set plus its answers equals `done`.
 
 What changed from unit 5: `modules/vm/` is new (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`); `main.tf`
 has a `module "web"` block instead of the VM blocks; `outputs.tf` reads each copy's `ip`; `moved.tf.example` holds the
@@ -223,8 +222,6 @@ Things this lab does to stay short and repeatable, which you should not copy to 
 | passwordless `sudo` for the `learner` user | `cloud-init.yaml` | a password, or `sudo` limited to named commands |
 | host-key checking off, host keys not kept | `vm.sh`, `inventory.tftpl` | keep checking on and keep `known_hosts` |
 | a key without a passphrase | your key pair from episode 03 | a passphrase and an agent |
-
-`tests/shortcuts.sh` checks that every such line carries a `LAB SHORTCUT:` comment.
 
 Make a new `inventory.ini` after every `tofu apply` that adds or removes a web server.
 `tofu init` is needed again whenever a module block is added or its `source` changes ("Module not installed").

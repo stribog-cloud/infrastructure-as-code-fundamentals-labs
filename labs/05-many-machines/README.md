@@ -199,9 +199,3 @@ their disks and `fleet-net`: it prints the list first and asks), deletes `fleet.
 and pool in the list. If one is not in the state (made by hand, by a stopped run, or
 yours with the same name), it stops and deletes nothing: run `./cleanup.sh`, read the
 list and type `yes`.
-
-## Tests of the lab itself
-
-`tests/skeleton.sh` (start sets plus answers equal the finished files),
-`tests/shortcuts.sh` (every shortcut is tagged), `tests/check-negative.sh` (the
-practice check tells right from wrong) and `tofu test`.

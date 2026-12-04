@@ -16,7 +16,3 @@ tofu plan                                     # Plan: 4 to add, 0 to change, ...
 tofu apply                                    # type yes
 ./check.sh                                    # RESULT: PASS
 ```
-
-`wrong/` holds two answers that look right and are not: each one is a patch and a
-`.expect` file with the checks that must FAIL when it is applied. They are for the
-repo's own tests (`tests/check-negative.sh`).

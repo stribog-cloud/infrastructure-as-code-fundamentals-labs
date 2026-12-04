@@ -1,6 +1,0 @@
-main.tf: module "web" and module "jump" both use ./modules/vm
-modules/vm/outputs.tf: an output called hostname
-state: jump is built by the module (4 objects)
-jump: 2048 MiB of memory
-jump: answers over ssh, and its hostname is jump
-tofu output jump_hostname prints jump

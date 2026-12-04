@@ -1,3 +1,0 @@
-libvirt's maximum memory is 1572864 KiB
-the default of memory_mib in variables.tf is 1536
-tofu output vm_memory_mib prints 1536

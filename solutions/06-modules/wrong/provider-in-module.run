@@ -1,4 +1,0 @@
-# The module now holds a provider block and is called with for_each: OpenTofu refuses
-# the whole configuration, so the apply fails. Nothing else to do.
-tofu init -input=false >/dev/null 2>&1 || true
-tofu apply -auto-approve -input=false >/dev/null 2>&1 || true

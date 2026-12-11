@@ -39,9 +39,11 @@ packer validate -var version=1 .
 packer build -var version=1 .                                 # about a minute
 qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
+virsh -c qemu:///system pool-refresh default
 ```
 
-The last line copies the image to where libvirt's QEMU may read it. A new image gets a new version number
+The install line copies the image to where libvirt's QEMU may read it; the last line makes libvirt read the folder
+again, so `virsh -c qemu:///system vol-list default` lists the new image. A new image gets a new version number
 (`-var version=2`); version 1 is never overwritten.
 
 ## Start a VM from it

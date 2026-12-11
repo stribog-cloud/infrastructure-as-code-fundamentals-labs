@@ -55,7 +55,10 @@ that every VM has its own machine ID and host key; `check.sh` is the new practic
 
 The image is copied into `/var/lib/libvirt/images` with `sudo install -m 0644`, and the module takes its path
 (`base_image`), as it took the cloud image's path since unit 1. The image stays a file that Packer made, not an object
-that OpenTofu manages: you remove it yourself at the end.
+that OpenTofu manages: you remove it yourself at the end. libvirt keeps its own list of the files in a pool and reads
+the folder again only now and then (after some uploads, such as a cloud-init disk), so a file copied in or removed
+behind its back may or may not be in `virsh -c qemu:///system vol-list default`.
+`virsh -c qemu:///system pool-refresh default` after each copy and each removal makes the list match the folder.
 
 Before you start: from units 1 to 7 you have OpenTofu, Packer and libvirt (`setup/02-install.sh`), your user in the
 `libvirt` and `kvm` groups, the Ubuntu cloud image from episode 3, Ansible (unit 4), `jq` (unit 5), the store's package
@@ -91,6 +94,8 @@ packer build -var version=1 .
 packer build -var version=1 .                 # fix: a new version, -var version=2
 qemu-img info output-1/golden-ubuntu-26.04-v1.qcow2 | head -n 4
 sudo install -m 0644 output-1/golden-ubuntu-26.04-v1.qcow2 /var/lib/libvirt/images/
+# libvirt keeps its own list of the pool's files: make it read the folder again
+virsh -c qemu:///system pool-refresh default  # Pool default refreshed
 cd ..
 
 # 2. Episode 37: the store and the backend, the store from unit 7, this unit's key. Its start
@@ -153,6 +158,7 @@ tofu destroy                                  # type yes: web-1, web-2 and the n
 rm ansible/inventory.ini                      # a generated file
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v1.qcow2 \
   /var/lib/libvirt/images/golden-ubuntu-26.04-v2.qcow2
+virsh -c qemu:///system pool-refresh default  # libvirt's list forgets them too
 rm -r packer/output-1 packer/output-2         # Packer's own copies
 # the store stops; its data and keys stay: units 9 and 10 use them
 store/stop.sh

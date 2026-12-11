@@ -61,4 +61,10 @@ resource "libvirt_network" "back" {
       hosts = [{ mac = var.db_mac, name = "db", ip = cidrhost(local.back_cidr, 20) }]
     }
   }]
+
+  # libvirt names each network's bridge on the host itself (virbr1, virbr2, ...), and
+  # two networks made at the same moment can get the same name: the second then fails
+  # to start ("File exists"). Nothing in this network refers to the front one, so the
+  # order is set by hand (episode 08): OpenTofu makes this network after the front one.
+  depends_on = [libvirt_network.front]
 }

@@ -105,6 +105,7 @@ packer init .
 packer validate .   # on your own
 packer build .                                # a few minutes
 sudo install -m 0644 output-3/golden-ubuntu-26.04-v3.qcow2 /var/lib/libvirt/images/
+virsh -c qemu:///system pool-refresh default  # Pool default refreshed (as in unit 8)
 cd ..
 # Plan: 22 to add (2 networks, 4 machines x 5 objects)
 tofu plan
@@ -186,6 +187,7 @@ tofu destroy
 # or, if something went wrong and you want a clean slate (asks for yes): ./cleanup.sh
 rm ansible/inventory.ini ansible/db_password  # generated files
 sudo rm /var/lib/libvirt/images/golden-ubuntu-26.04-v3.qcow2
+virsh -c qemu:///system pool-refresh default  # libvirt's list forgets it too
 rm -r packer/output-3                         # Packer's own copy
 store/stop.sh                                 # the store stops; its data and keys stay
 virsh -c qemu:///system list --all            # no cap-* VMs
